@@ -13,6 +13,8 @@ What anyone working on this repository (a person, a session) needs first. The re
   `layers.test.ts` fails. Decision [0003](docs/decisions/0003-boundaries.md) (amended): four layers, and where a
   piece goes (would another world's game use it as it is: the engine; in the hash or only drawn: simulation or
   view; shared by several games: the library; one game's level, number or word: its cartridge).
+- **The engine's parts and how they talk:** [docs/architecture.md](docs/architecture.md): the modular engine as a
+  target, where each part stands (keep, adapt, refactor, replace, build) and the order of the changes.
 - **The code before the forest:** [docs/audits/the-code-before-the-forest.md](docs/audits/the-code-before-the-forest.md)
   and decision [0033](docs/decisions/0033-the-shape-before-the-forest.md) (stage 5.5).
 - **The tutorial (the book):** its own plan, [docs/tutorial-roadmap.md](docs/tutorial-roadmap.md).
