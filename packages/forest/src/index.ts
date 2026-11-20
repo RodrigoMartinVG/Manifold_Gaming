@@ -45,6 +45,7 @@ export {
 export { FOREST_BRAINS, foxBrain, PACK, packBrain, wolfBrain } from './brains';
 export { makeNest, MOTH, NEST, stings, SWARM, SWARM_SYSTEM, type Moth, type Nest } from './swarm';
 export { BARK, BRANCH, CANOPY_KIT } from './canopy';
+export { FAIRY, FAIRY_BODY, makeFairy } from './fairy';
 export { placeStag } from './stags';
 export { plantTrees, TREE_VARIANTS, TREES, TREES_RESOURCE, treesIn, treesOf, type Tree, type TreeVariant } from './trees';
 export { FOREST_TERRAINS, FOREST_VERSION, FOREST_ZONES, LAKE_SURFACE, PLACES, VALLEY } from './valley';

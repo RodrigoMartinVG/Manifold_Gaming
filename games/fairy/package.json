@@ -1,0 +1,27 @@
+{
+  "name": "@manifold/fairy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's fourth game (decisions 0032 and 0037, F9): the fairy who flies, light as her fuel; lanterns lit across the dark, the wind against her, the moths that hunt light.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts",
+    "./play": "./src/play.ts"
+  },
+  "dependencies": {
+    "@manifold/bots": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/forest": "0.0.0",
+    "@manifold/kit": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

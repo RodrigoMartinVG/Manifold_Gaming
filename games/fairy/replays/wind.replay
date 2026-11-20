@@ -1,0 +1,612 @@
+# Manifold replay 50
+rules fairy 1 forest 3 forest.light 1 shell 1
+# The fairy's level "wind", played to its end.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/fairy/src/references/fairy.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game fairy
+profile rapier-deterministic server 60
+birth fairy.level wind
+input 31 1 jump
+input 32 1
+input 33 1 move @85 jump
+input 34 1 move @85
+input 40 1 move @85 jump
+input 41 1 move @85
+input 47 1 move @85 jump
+input 48 1 move @85
+input 54 1 move @85 jump
+input 55 1 move @85
+input 61 1 move @85 jump
+input 62 1 move @85
+input 73 1 move @85 crouch
+input 113 1 move @86 crouch
+input 171 1 move @87 crouch
+input 177 1 move @87
+input 182 1 move @87 jump
+input 183 1 move @87
+input 189 1 move @87 jump
+input 190 1 move @87
+input 204 1 move @88
+input 227 1 move @89
+input 241 1 move @90
+input 250 1 move @90 jump
+input 251 1 move @90
+input 252 1 move @91
+input 262 1 move @92
+input 272 1 move @92 jump
+input 273 1 move @93
+input 284 1 move @94
+input 289 1 move @94 jump
+input 290 1 move @94
+input 293 1 move @5
+input 301 1 move @5 jump
+input 302 1 move @6
+input 305 1 move @7
+input 307 1 move @8
+input 310 1 move @9
+input 312 1 move @10
+input 315 1 move @11
+input 317 1 move @12
+input 319 1 move @13
+input 322 1 move @14
+input 324 1 move @15
+input 326 1 move @16
+input 329 1 move @17
+input 331 1 move @18
+input 333 1 move @19
+input 335 1 move @20
+input 338 1 move @21 jump
+input 339 1 move @22
+input 341 1 move @23
+input 343 1 move @115
+input 346 1 move @116
+input 347 1 move @117
+input 349 1 move @118
+input 351 1 move @119
+input 353 1 move @120
+input 354 1 move @31
+input 357 1 move @32
+input 359 1 move @33
+input 361 1 move @34
+input 363 1 move @35
+input 366 1 move @36
+input 368 1 move @37
+input 370 1 move @38
+input 373 1 move @39
+input 375 1 move @40
+input 378 1 move @41
+input 380 1 move @42
+input 381 1 move @42 jump
+input 382 1 move @43
+input 384 1 move @44
+input 386 1 move @45
+input 388 1 move @46
+input 390 1 move @47
+input 392 1 move @48
+input 394 1 move @49
+input 396 1 move @50
+input 399 1 move @51
+input 401 1 move @52
+input 404 1 move @143
+input 406 1 move @144
+input 409 1 move @145
+input 412 1 move @146
+input 415 1 move @57
+input 419 1 move @58
+input 423 1 move @59
+input 427 1 move @60
+input 431 1 move @61
+input 435 1 move @62
+input 440 1 move @63
+input 444 1 move @64
+input 449 1 move @65
+input 453 1 move @66
+input 458 1 move @67
+input 463 1 move @68
+input 465 1 move @158
+input 469 1 move @159
+input 471 1 move @159 jump
+input 472 1 move @159
+input 475 1 move @160
+input 476 1 move @70
+input 481 1 move @71
+input 488 1 move @72
+input 492 1 move @72 jump
+input 493 1 move @73
+input 497 1 move @74
+input 500 1 move @75
+input 504 1 move @76
+input 508 1 move @77
+input 512 1 move @78
+input 516 1 move @79
+input 520 1 move @80
+input 524 1 move @81
+input 526 1 move @172
+input 533 1 move @173
+input 537 1 move @84
+input 544 1 move @85
+input 549 1 move @86
+input 555 1 move @87
+input 561 1 move @88
+input 566 1 move @89
+input 572 1 move @90
+input 578 1 move @91
+input 584 1 move @92 jump
+input 585 1 move @92
+input 587 1 move @183
+input 591 1 move @184
+input 595 1 move @185
+input 598 1 move @96
+input 603 1 move @97
+input 608 1 move @98
+input 613 1 move @99
+input 617 1 move @100
+input 622 1 move @101
+input 627 1 move @102
+input 631 1 move @102 jump
+input 632 1 move @103
+input 635 1 move @104
+input 638 1 move @105
+input 641 1 move @106
+input 645 1 move @107
+input 648 1 move @198
+input 652 1 move @199
+input 657 1 move @200
+input 659 1 move @111
+input 666 1 move @112
+input 671 1 move @113
+input 675 1 move @114
+input 680 1 move @115
+input 685 1 move @116
+input 690 1 move @117
+input 695 1 move @118
+input 700 1 move @119
+input 705 1 move @120
+input 709 1 move @211
+input 715 1 move @212
+input 720 1 move @123
+input 727 1 move @124
+input 733 1 move @125
+input 735 1 move @125 jump
+input 736 1 move @125
+input 737 1 move @126
+input 741 1 move @127
+input 744 1 move @128
+input 747 1 move @129
+input 751 1 move @130
+input 755 1 move @131
+input 758 1 move @132
+input 762 1 move @133
+input 765 1 move @134
+input 769 1 move @135
+input 770 1 move @225
+input 773 1 move @226
+input 774 1 move @226 jump
+input 775 1 move @226
+input 777 1 move @227
+input 781 1 move @228
+input 785 1 move @229
+input 790 1 move @230
+input 794 1 move @231
+input 799 1 move @232
+input 804 1 move @233
+input 809 1 move @234
+input 814 1 move @235
+input 819 1 move @236
+input 824 1 move @237
+input 829 1 move @238
+input 832 1 move @238 jump
+input 833 1 move @238
+input 835 1 move @239
+input 840 1 move @240
+input 845 1 move @241
+input 849 1 move @242
+input 854 1 move @243
+input 858 1 move @244
+input 863 1 move @245
+input 867 1 move @246
+input 869 1 move @246 jump
+input 870 1 move @247
+input 874 1 move @248
+input 877 1 move @249
+input 880 1 move @250
+input 882 1 move @251
+input 884 1 move @252
+input 886 1 move @252 crouch
+input 887 1 move @254 crouch
+input 890 1 move @255 crouch
+input 892 1 move @257 crouch
+input 893 1 move @257
+input 894 1 move @258
+input 895 1 move @259
+input 896 1 move @260
+input 897 1 move @261
+input 898 1 move @262
+input 899 1 move @263
+input 900 1 move @265
+input 901 1 move @266
+input 902 1 move @268
+input 903 1 move @270
+input 904 1
+input 966 1 jump
+input 967 1
+input 968 1 move @92 jump
+input 969 1 move @92
+input 975 1 move @92 jump
+input 976 1 move @92
+input 982 1 move @92 jump
+input 983 1 move @91
+input 989 1 move @91 jump
+input 990 1 move @91
+input 1007 1 move @91 crouch
+input 1010 1 move @90 crouch
+input 1042 1 move @89 crouch
+input 1073 1 move @88 crouch
+input 1084 1 move @88
+input 1090 1 move @88 jump
+input 1091 1 move @88
+input 1105 1 move @87
+input 1138 1 move @87 jump
+input 1139 1 move @87
+input 1153 1 move @86
+input 1264 1 move @86 jump
+input 1265 1 move @86
+input 1313 1 move @86 jump
+input 1314 1 move @86
+input 1320 1 move @86 jump
+input 1321 1 move @86
+input 1335 1 move @87
+input 1353 1 move @88
+input 1355 1 move @88 jump
+input 1356 1 move @88
+input 1364 1 move @88 jump
+input 1365 1 move @88
+input 1368 1 move @89
+input 1373 1 move @359
+input 1381 1 move @0
+input 1391 1 move @1
+input 1398 1 move @1 jump
+input 1399 1 move @2
+input 1403 1 move @3
+input 1407 1 move @4
+input 1411 1 move @5
+input 1415 1 move @6
+input 1416 1 move @6 jump
+input 1417 1 move @6
+input 1419 1 move @7
+input 1421 1 move @8
+input 1423 1 move @99
+input 1428 1 move @100
+input 1431 1 move @101
+input 1434 1 move @12
+input 1438 1 move @13
+input 1442 1 move @14
+input 1445 1 move @15
+input 1449 1 move @16
+input 1453 1 move @17
+input 1457 1 move @18
+input 1461 1 move @19
+input 1465 1 move @20
+input 1469 1 move @21
+input 1474 1 move @22
+input 1478 1 move @23
+input 1483 1 move @24
+input 1484 1 move @114
+input 1487 1 move @115
+input 1492 1 move @116
+input 1495 1 move @27
+input 1503 1 move @28
+input 1509 1 move @29
+input 1511 1 move @29 jump
+input 1512 1 move @29
+input 1514 1 move @30
+input 1518 1 move @31
+input 1522 1 move @32
+input 1526 1 move @33
+input 1531 1 move @34
+input 1535 1 move @35
+input 1540 1 move @36
+input 1545 1 move @127
+input 1551 1 move @128
+input 1556 1 move @39
+input 1561 1 move @39 jump
+input 1562 1 move @39
+input 1563 1 move @40
+input 1567 1 move @41
+input 1572 1 move @42
+input 1577 1 move @43
+input 1582 1 move @44
+input 1587 1 move @45
+input 1593 1 move @46
+input 1599 1 move @47
+input 1605 1 move @48
+input 1606 1 move @138
+input 1612 1 move @139
+input 1617 1 move @50
+input 1629 1 move @51
+input 1637 1 move @52
+input 1646 1 move @53
+input 1655 1 move @54
+input 1664 1 move @55
+input 1667 1 move @145
+input 1668 1 move @145 jump
+input 1669 1 move @145
+input 1673 1 move @146
+input 1675 1 move @146 jump
+input 1676 1 move @146
+input 1678 1 move @56
+input 1685 1 move @57
+input 1697 1 move @58
+input 1708 1 move @59
+input 1719 1 move @60
+input 1728 1 move @151
+input 1738 1 move @151 jump
+input 1739 1 move @62
+input 1754 1 move @63
+input 1760 1 move @63 jump
+input 1761 1 move @63
+input 1764 1 move @64
+input 1770 1 move @65
+input 1778 1 move @66
+input 1785 1 move @67
+input 1789 1 move @158
+input 1802 1 move @159
+input 1814 1 move @160
+input 1828 1 move @161
+input 1848 1 move @161 jump
+input 1849 1 move @162
+input 1879 1 move @162 jump
+input 1880 1 move @162
+input 1929 1 move @161
+input 1944 1 move @160
+input 1955 1 move @159
+input 1965 1 move @158
+input 1974 1 move @157
+input 1981 1 move @156
+input 1988 1 move @156 jump
+input 1989 1 move @155
+input 1995 1 move @154
+input 2001 1 move @153
+input 2007 1 move @152
+input 2012 1 move @151
+input 2017 1 move @150
+input 2021 1 move @149
+input 2025 1 move @148
+input 2029 1 move @147
+input 2033 1 move @146
+input 2037 1 move @145
+input 2041 1 move @144
+input 2044 1 move @143
+input 2048 1 move @142
+input 2051 1 move @141
+input 2054 1 move @140
+input 2057 1 move @139
+input 2060 1 move @138
+input 2063 1 move @137
+input 2065 1 move @136
+input 2068 1 move @135
+input 2071 1 move @134
+input 2073 1 move @133
+input 2076 1 move @132
+input 2078 1 move @131
+input 2081 1 move @130
+input 2083 1 move @129
+input 2085 1 move @128
+input 2087 1 move @127
+input 2090 1 move @126
+input 2092 1 move @125
+input 2094 1 move @124
+input 2096 1 move @123 jump
+input 2097 1 move @123
+input 2098 1 move @122
+input 2100 1 move @121
+input 2102 1 move @120
+input 2104 1 move @119
+input 2106 1 move @118
+input 2108 1 move @117
+input 2109 1 move @116
+input 2111 1 move @115
+input 2113 1 move @114
+input 2114 1 move @113
+input 2116 1 move @112
+input 2118 1 move @110
+input 2120 1 move @110 crouch
+input 2121 1 move @109 crouch
+input 2122 1 move @108 crouch
+input 2124 1 move @106 crouch
+input 2126 1 move @105 crouch
+input 2128 1 move @103 crouch
+input 2130 1 move @102
+input 2132 1 move @100
+input 2134 1 move @99
+input 2135 1 move @98
+input 2137 1 move @96
+input 2139 1 move @94
+input 2141 1 move @93
+input 2142 1 move @92
+input 2143 1 move @91
+input 2145 1 move @89
+input 2147 1 move @87
+input 2149 1 move @86
+input 2150 1 move @85
+input 2151 1 move @84
+input 2152 1 move @83
+input 2153 1 move @82 jump
+input 2154 1 move @82
+input 2155 1 move @80
+input 2157 1 move @78
+input 2159 1 move @76
+input 2161 1 move @74
+input 2163 1 move @72
+input 2165 1 move @70
+input 2167 1 move @68
+input 2168 1 move @67
+input 2169 1 move @66
+input 2170 1 move @65
+input 2171 1 move @64
+input 2172 1 move @63
+input 2173 1 move @61 crouch
+input 2175 1 move @59 crouch
+input 2177 1 move @57 crouch
+input 2178 1 move @56 crouch
+input 2179 1 move @54 crouch
+input 2181 1 move @52 crouch
+input 2182 1 move @51 crouch
+input 2183 1 move @49 crouch
+input 2184 1 move @48 crouch
+input 2185 1 move @47 crouch
+input 2186 1
+input 2256 1 jump
+input 2257 1
+input 2258 1 move @99 jump
+input 2259 1 move @99
+input 2265 1 move @99 jump
+input 2266 1 move @99
+input 2289 1 move @99 crouch
+input 2350 1 move @98 crouch
+input 2356 1 move @98
+input 2361 1 move @98 jump
+input 2362 1 move @98
+input 2368 1 move @98 jump
+input 2369 1 move @98
+input 2375 1 move @99
+input 2387 1 move @99 jump
+input 2388 1 move @99
+input 2389 1 move @100
+input 2401 1 move @101
+input 2415 1 move @102 jump
+input 2416 1 move @102
+input 2431 1 move @103
+input 2450 1 move @104
+input 2463 1 move @104 jump
+input 2464 1 move @104
+input 2476 1 move @105
+input 2586 1 move @105 jump
+input 2587 1 move @105
+input 2598 1 move @104
+input 2610 1 move @103
+input 2621 1 move @102
+input 2632 1 move @101
+input 2643 1 move @100 jump
+input 2644 1 move @100
+input 2654 1 move @99
+input 2664 1 move @98
+input 2675 1 move @97
+input 2685 1 move @96
+input 2695 1 move @95
+input 2705 1 move @94
+input 2714 1 move @93
+input 2724 1 move @92
+input 2733 1 move @91
+input 2742 1 move @90
+input 2751 1 move @89
+input 2760 1 move @88
+input 2761 1 move @88 jump
+input 2762 1 move @88
+input 2769 1 move @87
+input 2777 1 move @86
+input 2785 1 move @85
+input 2789 1 move @85 crouch
+input 2793 1 move @84 crouch
+input 2799 1 move @83 crouch
+input 2802 1 move @83
+input 2805 1 move @82
+input 2810 1 move @81
+input 2815 1 move @80
+input 2819 1 move @79
+input 2822 1 move @79 jump
+input 2823 1 move @79
+input 2824 1 move @78
+input 2827 1 move @77
+input 2830 1 move @76
+input 2833 1 move @75
+input 2836 1 move @74
+input 2837 1
+input 2934 1 jump
+input 2935 1
+input 2936 1 move @99 jump
+input 2937 1 move @99
+input 2943 1 move @99 jump
+input 2944 1 move @99
+input 2969 1 move @99 crouch
+input 3024 1 move @99
+input 3032 1 move @99 jump
+input 3033 1 move @99
+input 3103 1 move @98
+input 3146 1 move @98 jump
+input 3147 1 move @98
+input 3151 1 move @97
+input 3188 1 move @96
+input 3221 1 move @95
+input 3251 1 move @94
+input 3256 1 move @94 jump
+input 3257 1 move @94
+input 3278 1 move @93
+input 3302 1 move @92
+input 3323 1 move @91
+input 3343 1 move @90
+input 3361 1 move @89
+input 3364 1 move @89 jump
+input 3365 1 move @89
+input 3377 1 move @88
+input 3386 1 move @88 crouch
+input 3391 1 move @87 crouch
+input 3393 1 move @87
+input 3401 1 move @86
+input 3409 1 move @85
+input 3416 1 move @84
+input 3422 1 move @83
+input 3427 1
+input 3485 1 jump
+input 3486 1
+input 3487 1 move @108 jump
+input 3488 1 move @108
+input 3494 1 move @108 jump
+input 3495 1 move @108
+input 3501 1 move @108 jump
+input 3502 1 move @108
+input 3517 1 move @108 crouch
+input 3572 1 move @107 crouch
+input 3601 1 move @107
+input 3606 1 move @107 jump
+input 3607 1 move @107
+input 3612 1 move @106
+input 3613 1 move @106 jump
+input 3614 1 move @106
+input 3638 1 move @105
+input 3658 1 move @104
+input 3676 1 move @103
+input 3692 1 move @102
+input 3707 1 move @101
+input 3721 1 move @100
+input 3735 1 move @99
+input 3747 1 move @98
+input 3759 1 move @97
+input 3764 1 move @97 jump
+input 3765 1 move @97
+input 3771 1 move @96
+input 3781 1 move @95
+input 3791 1 move @94
+input 3800 1 move @93
+input 3808 1 move @92
+input 3816 1 move @91
+input 3824 1 move @90
+input 3831 1 move @89
+input 3833 1 move @89 crouch
+input 3838 1 move @88 crouch
+input 3844 1 move @87 crouch
+input 3845 1 move @87 jump
+input 3846 1 move @87 crouch
+input 3849 1 move @86 crouch
+input 3853 1 move @85 crouch
+input 3856 1 move @85
+input 3857 1 move @84
+input 3860 1 move @83
+input 3863 1 move @82
+input 3866 1 move @81
+input 3868 1 move @80
+input 3870 1 move @79
+input 3873 1 move @77
+input 3876 1 move @76
+end 3876 ea6035fe

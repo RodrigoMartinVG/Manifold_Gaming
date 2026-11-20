@@ -50,6 +50,7 @@ export const WORKSPACES = {
       'creatures-view.ts': 'view',
       'beam-view.ts': 'view',
       'swarm-view.ts': 'view',
+      'fairy-view.ts': 'view',
       'brains.ts': 'brain',
     },
   },
@@ -70,6 +71,11 @@ export const WORKSPACES = {
   'games/adventure': { name: '@manifold/adventure', layer: 'cartridge', files: { 'index.ts': 'view' } },
   'games/canopy': {
     name: '@manifold/canopy',
+    layer: 'cartridge',
+    files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
+  },
+  'games/fairy': {
+    name: '@manifold/fairy',
     layer: 'cartridge',
     files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
   },

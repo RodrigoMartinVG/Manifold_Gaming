@@ -1,0 +1,17 @@
+# Manifold level 11
+# The lanterns (the forest's F9, decisions 0032 and 0037): night is falling on the valley, and a spark of the spring's
+# light, the fairy, flies down the creek to light its lanterns before the dark is whole. Lit, a lantern fills her light
+# and is where she comes back to; between them the dark drains it, and the breeze from the east pushes her west.
+title The lanterns
+terrain valley  0 0 0  name ground
+spawn -1 11.2 -156
+facing 0 0 1
+ambient 0.05
+sky 20.6
+sensor well  -1 11.2 -156  2 2 2  name start
+lamp -1 12.4 -160  8 1.2  name spring_light
+sensor lantern  -8 11.1 -140  1.8 1.8 1.8  name lantern_1
+sensor lantern  -12 8.5 -110  1.8 1.8 1.8  name lantern_2
+sensor lantern  -16 10.3 -75  1.8 1.8 1.8  name lantern_3
+sensor lantern  -19 9.3 -35  1.8 1.8 1.8  name lantern_4
+sensor lantern  -10 8.8 -3  1.8 1.8 1.8  name lantern_5

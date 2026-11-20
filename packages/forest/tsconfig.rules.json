@@ -15,6 +15,7 @@
     "src/look.ts",
     "src/creatures-view.ts",
     "src/beam-view.ts",
-    "src/swarm-view.ts"
+    "src/swarm-view.ts",
+    "src/fairy-view.ts"
   ]
 }

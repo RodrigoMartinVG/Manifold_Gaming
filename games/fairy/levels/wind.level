@@ -1,0 +1,17 @@
+# Manifold level 11
+# Against the wind (the forest's F9): from the old forest's edge, high on the valley's west side, east to the bridge, into
+# the breeze. Her speed through the air is what holds her up and what the air takes; going against it, she beats more
+# and goes slower, and her light runs out sooner: from lantern to lantern.
+title Against the wind
+terrain valley  0 0 0  name ground
+spawn -150 13.5 -20
+facing 1 0 0
+ambient 0.08
+sky 20.2
+sensor well  -150 13.5 -20  2 2 2  name start
+lamp -150 15 -21  8 1.2  name start_light
+sensor lantern  -125 14.85 -22  1.8 1.8 1.8  name lantern_1
+sensor lantern  -95 14.55 -18  1.8 1.8 1.8  name lantern_2
+sensor lantern  -65 11.35 -10  1.8 1.8 1.8  name lantern_3
+sensor lantern  -35 9.5 -5  1.8 1.8 1.8  name lantern_4
+sensor lantern  -8 8.1 4  1.8 1.8 1.8  name lantern_5
