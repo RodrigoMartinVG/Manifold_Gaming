@@ -15,6 +15,7 @@ export {
   mechanismAt,
   progressOf,
 } from './world';
+export { ENGINE_SYSTEMS, scheduleOf, type System } from './schedule';
 export { FULL_GRIP, MATERIAL_NAME, MATERIALS, materialProblem, tractionOf, type Material } from './materials';
 export { HIT_HEARD, hitRadius, STEP_HEARD, stepRadius, STRIDE } from './sound';
 export {

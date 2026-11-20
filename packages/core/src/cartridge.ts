@@ -3,6 +3,7 @@ import type { InputAction } from './input';
 import type { Profile } from './profile';
 import type { KitPieces, ZoneKinds } from './level';
 import type { Progress } from './saved';
+import type { System } from './schedule';
 import type { Damage, Entity, Event, PlayerInput } from './types';
 import type { World } from './world';
 
@@ -34,6 +35,12 @@ export interface Cartridge {
   readonly versions?: Versions;
   /** Its kit of level pieces (stage 4.5e, decision 0026), if it has one: its levels' `kit` lines build with it. */
   readonly kit?: KitPieces;
+  /**
+   * THE SYSTEMS IT PUTS IN THE STEP (stage R2), each in its place, right after or before a named one (`System`,
+   * `schedule.ts`): a mechanism of the engine's or of a library's that runs at every step (a rope, buoyancy), which
+   * this game chooses to use. Its package's version goes in `versions`. Without them, the engine's only.
+   */
+  readonly systems?: readonly System[];
   /**
    * Its variables and commands (decision 0010): what this game lets people change and do. Each
    * game decides what it exposes: the Dojo, everything; a competitive game, maybe nothing. Called

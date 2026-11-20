@@ -1,5 +1,5 @@
 import { Random, quat, vec3, type Quat, type Vec3 } from '@manifold/common';
-import { moveCharacter, stopMotion } from './character';
+import { stopMotion } from './character';
 
 import { COMPONENT_NAME, COMPONENT_NAMES, MAKERS } from './components';
 import { withoutDefaults } from './defaults';
@@ -30,15 +30,9 @@ import type {
   SignalOp,
 } from './types';
 import { SIMULATION_VERSION } from './version';
-import { spin, move } from './systems/kinematics';
-import { readBack } from './systems/readback';
-import { remember } from './systems/history';
-import { fly } from './systems/projectiles';
-import { shatter, breakApart } from './systems/breaks';
-import { lightAt, transmission, illuminate } from './systems/light';
-import { compute } from './systems/signals';
-import { sense } from './systems/zones';
-import { tell } from './systems/story';
+import { breakApart } from './systems/breaks';
+import { scheduleOf, type System } from './schedule';
+import { lightAt, transmission } from './systems/light';
 import { signalReadsProblem, WORD } from './words';
 
 /** A body's mass, from its density (the physics' own, 1, without one) and its shape's volume: what Rapier gives it. */
@@ -228,35 +222,8 @@ export function copyData<T>(x: T): T {
  * counter and ITS randomness. A hundred worlds can be created at once without noticing each other.
  */
 /**
- * THE STEP'S PHASES (stage 2.5b): what is the engine's, in the order it always runs.
- *
- *   1. spin: what spins without a body turns here;
- *   2. kinematics: every kinematic body gets the velocity of this step (a moving platform, the one
- *      that takes it where it has to be at its end, stage 2d);
- *   3. characters: each one decides where it can go, with what its player asks for (character.ts);
- *   4. physics: Rapier advances one step (gravity, collisions, bounces; the characters move);
- *   4b. breaks: what a hit with enough energy touched breaks (stage 3e), read with the velocities the
- *      bodies came with, before the next phase reads the ones the hit left;
- *   5. readBack: every moving body's pose and velocities go to its components;
- *   5b. history: every character's pose, as it ends this step, at the end of its history (stage 4c,
- *      decision 0022): what a shot looks back at;
- *   5c. projectiles: each one a segment of ray on, and what it strikes it hurts (stage 4c);
- *   6. zones: who came into each zone, and who left (stage 2a);
- *   7. light: every lamp on or off as its signal was, how lit every character is, and who every watcher
- *      sees (stage 3d);
- *   8. signals: every signal, from what the zones noticed and the watchers saw, in the order declared
- *      (stage 3c, decision 0018); mechanisms and lamps read them at the next step.
- *   9. story: an active objective whose signal is on is done, and the one after it becomes active; a
- *      scene whose signal is on plays, once (stage 4f).
- *
- * Each phase is a system of its own (stage 5.5e: `systems/`, a function of the world; they were private methods
- * of a world of 1,350 lines): `kinematics.ts` (spin, move), `readback.ts`, `history.ts`, `projectiles.ts`,
- * `breaks.ts`, `light.ts`, `signals.ts`, `zones.ts`, `story.ts`; the characters' is `character.ts`. A new
- * phase (buoyancy, a rope) is a new module and a line in `PHASES`.
- *
- * A game hooks in around them, never inside (mechanism and policy, decision 0000): before
- * (`Cartridge.beforeStep`: what these phases will use at this step: a bot's inputs, a mechanism's
- * target, what a character carries) and after (`Cartridge.onStep`: its rules, on the step's events).
+ * THE STEP'S PHASES (stage 2.5b): the names of the engine's systems, in the order they always run. What each does,
+ * and how a game puts a system of its own between them (stage R2), is in `schedule.ts`.
  */
 export const PHASES = [
   'spin',
@@ -790,14 +757,16 @@ export class World {
   filterDamage: ((world: World, damage: Damage) => number) | null = null;
 
   /**
-   * WHAT A WORLD TAKES FROM ITS GAME (stage 5.5a): its damage filter and its kit, set in one place for
+   * WHAT A WORLD TAKES FROM ITS GAME (stage 5.5a): its damage filter, its kit and (stage R2) the systems it puts
+   * in the step (`Cartridge.systems`, in their places: `schedule.ts`), set in one place for
    * every world a game is in: born with the session, loaded from a save or a match joined, born again to
    * compare (`level.diff`). Before, each of those set what it remembered: a loaded world lost its kit
    * (and refused the host's `add kit`), and `level.diff`'s world was born without one (and threw).
    */
-  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit'>): this {
+  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit' | 'systems'>): this {
     this.filterDamage = cartridge.filterDamage?.bind(cartridge) ?? null;
     this.kit = cartridge.kit ?? {};
+    this.systems = scheduleOf(cartridge.systems);
     return this;
   }
 
@@ -844,26 +813,16 @@ export class World {
   step() {
     this.stepEvents = [];
     this.tick++;
-    for (const phase of PHASES) this.phases[phase]();
+    for (const system of this.systems) system.run(this);
   }
 
-  /** What each phase does (see `PHASES`). */
-  private readonly phases: Record<Phase, () => void> = {
-    spin: () => spin(this),
-    kinematics: () => move(this),
-    characters: () => {
-      for (const e of this.with('character')) if (e.body?.type === 'character') moveCharacter(this, e, STEP);
-    },
-    physics: () => this.physics.step(),
-    breaks: () => shatter(this),
-    readBack: () => readBack(this),
-    history: () => remember(this),
-    projectiles: () => fly(this),
-    zones: () => sense(this),
-    light: () => illuminate(this),
-    signals: () => compute(this),
-    story: () => tell(this),
-  };
+  /** What runs in its step, in order (stage R2): the engine's systems, and its game's in their places (`attach`). */
+  private systems: readonly System[] = scheduleOf();
+
+  /** The names of what runs in its step, in order (stage R2). */
+  get schedule(): readonly string[] {
+    return this.systems.map((s) => s.name);
+  }
 
   /**
    * Breaks something (stage 3e; the console or a game may, too): it is broken (a lamp gives no light),
