@@ -1,0 +1,319 @@
+# Manifold replay 50
+rules character 1 forest 2 forest.light 1 kit 1 shell 1 spring 1
+# The spring's level "ruins", played to its goal.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/spring/src/references/spring.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game spring
+profile rapier-deterministic server 60
+birth spring.level ruins
+input 1 100 move @315
+input 14 100
+input 31 1 move @72
+input 67 100 move @17
+input 68 100 move @19
+input 69 100 move @20
+input 70 100 move @21
+input 71 100 move @23
+input 73 100 move @25
+input 74 100 move @26
+input 75 100 move @28
+input 77 100 move @30
+input 78 100 move @31
+input 79 100 move @32
+input 80 100 move @33
+input 81 100
+input 87 100 move @41
+input 89 100 move @43
+input 91 100 move @45
+input 93 100 move @46
+input 95 100 move @48
+input 97 100
+input 100 100 move @51
+input 102 100 move @52
+input 103 100
+input 106 100 move @55
+input 109 100 move @56
+input 110 100
+input 113 100 move @58
+input 115 100 move @59
+input 117 100
+input 119 100 move @61
+input 121 100
+input 124 100 move @62
+input 127 100 move @63
+input 129 100
+input 132 100 move @65
+input 137 100
+input 139 100 move @66
+input 141 100
+input 143 100 move @67
+input 145 100
+input 147 100 move @67
+input 149 100
+input 151 100 move @68
+input 153 100
+input 155 100 move @69
+input 157 100
+input 157 1 move @73
+input 159 100 move @69
+input 161 100
+input 163 100 move @69
+input 165 100
+input 167 100 move @70
+input 169 100
+input 171 100 move @70
+input 173 100
+input 175 100 move @71
+input 177 100
+input 179 100 move @71
+input 181 100
+input 183 100 move @71
+input 185 100
+input 187 100 move @71
+input 189 100
+input 191 100 move @72
+input 194 100
+input 196 100 move @72
+input 198 100
+input 200 100 move @72
+input 202 100
+input 204 100 move @72
+input 206 100
+input 208 100 move @72
+input 210 100
+input 212 100 move @72
+input 214 100
+input 216 100 move @72
+input 218 100
+input 220 100 move @73
+input 222 100
+input 224 100 move @73
+input 226 100
+input 228 100 move @73
+input 230 100
+input 232 100 move @73
+input 234 100
+input 236 100 move @73
+input 238 100
+input 240 100 move @73
+input 242 100
+input 244 100 move @73
+input 246 100
+input 247 1 face @0 forest.shine
+input 248 1
+input 328 1 move @20
+input 334 100 move @67
+input 336 100 move @65
+input 337 100 move @64
+input 338 100 move @63
+input 339 100 move @62
+input 340 100 move @61
+input 341 100 move @59
+input 343 100 move @57
+input 345 100 move @55
+input 347 100 move @53
+input 349 100 move @52
+input 350 100 move @51
+input 351 100 move @50
+input 352 100
+input 356 100 move @46
+input 357 100 move @45
+input 358 100 move @44
+input 360 100
+input 363 100 move @40
+input 366 100
+input 368 100 move @37
+input 369 100
+input 370 100 move @36
+input 372 100
+input 374 100 move @34
+input 376 100
+input 378 100 move @33
+input 380 100
+input 382 100 move @31
+input 384 100
+input 386 100 move @30
+input 388 100
+input 389 100 move @29
+input 390 100
+input 392 100 move @28
+input 394 100
+input 395 100 move @27
+input 396 100
+input 398 100 move @27
+input 401 100
+input 403 100 move @25
+input 405 100
+input 407 100 move @25
+input 409 100
+input 411 100 move @24
+input 413 100
+input 415 100 move @24
+input 415 1 move @21
+input 417 100
+input 419 100 move @23
+input 421 100
+input 423 100 move @23
+input 425 100
+input 427 1 move @20
+input 429 1 move @19
+input 431 1 move @18
+input 433 100 move @26
+input 438 100 move @25
+input 444 100 move @24
+input 449 100 move @23
+input 456 100 move @22
+input 462 100 move @21
+input 463 100 move @20
+input 464 100 move @19
+input 465 1 face @27.4 forest.shine
+input 466 100 move @18
+input 466 102 move @207 run
+input 467 1 face @27.5 forest.shine
+input 469 100 move @17
+input 470 100
+input 479 1 face @27.6 forest.shine
+input 492 1 face @27.7 forest.shine
+input 502 1 face @27.8 forest.shine
+input 510 1 face @27.9 forest.shine
+input 516 102 move @208 run
+input 516 1 face @28 forest.shine
+input 546 102 move @208
+input 557 102 move @28 run
+input 557 1 move @326
+input 559 102 move @29 run
+input 560 102 move @30 run
+input 561 102 move @32 run
+input 562 102 move @34 run
+input 563 102 move @36 run
+input 564 102 move @38 run
+input 565 102 move @40 run
+input 566 102 move @43 run
+input 567 100 move @6
+input 567 102 move @45 run
+input 568 102 move @47 run
+input 569 100 move @4
+input 569 102 move @49 run
+input 570 100 move @3
+input 570 102 move @52 run
+input 571 102 move @54 run
+input 572 100 move @1
+input 572 102 move @56 run
+input 573 102 move @57 run
+input 574 100 move @359
+input 574 102 move @59 run
+input 575 102 move @61 run
+input 576 100 move @357
+input 576 102 move @63 run
+input 577 102 move @64 run
+input 578 100 move @356
+input 578 102 move @66 run
+input 579 100 move @355
+input 579 102 move @67 run
+input 580 102 move @69 run
+input 581 100 move @353
+input 581 102 move @70 run
+input 582 102 move @72 run
+input 583 100 move @352
+input 584 102 move @74 run
+input 585 100 move @350
+input 585 102 move @75 run
+input 586 102 move @76 run
+input 587 100 move @349
+input 587 102 move @77 run
+input 588 102 move @78 run
+input 589 100
+input 589 102 move @79 run
+input 590 102 move @80 run
+input 591 102 move @81 run
+input 592 100 move @346
+input 593 100 move @345
+input 593 102 move @83 run
+input 595 100
+input 595 102 move @84 run
+input 596 102 move @85 run
+input 598 100 move @342
+input 598 102 move @86 run
+input 599 102 move @87 run
+input 601 100 move @341
+input 601 102 move @88 run
+input 602 100
+input 603 102 move @90 run
+input 605 100 move @339
+input 606 102 move @91 run
+input 608 100 move @338
+input 608 102 move @92 run
+input 609 100
+input 610 102 move @93 run
+input 611 100 move @337
+input 612 102 move @94 run
+input 613 100
+input 615 102 move @95 run
+input 616 100 move @335
+input 616 1 move @327
+input 617 102 move @96 run
+input 620 100 move @334
+input 620 102 move @97 run
+input 621 100
+input 622 102 move @98 run
+input 623 100 move @333
+input 625 100
+input 625 102 move @99 run
+input 627 100 move @333
+input 628 102 move @100 run
+input 629 100
+input 631 100 move @332
+input 632 102 move @101 run
+input 633 100
+input 635 102 move @102 run
+input 636 100 move @331
+input 637 102 move @103 run
+input 640 102 move @104 run
+input 641 100
+input 643 100 move @330
+input 643 102 move @105 run
+input 645 100
+input 646 102 move @106 run
+input 647 100 move @330
+input 648 102 move @107 run
+input 649 100
+input 651 100 move @329
+input 651 102 move @108 run
+input 653 100
+input 654 102 move @109 run
+input 655 100 move @329
+input 657 100
+input 657 102 move @110 run
+input 659 100 move @329
+input 660 102 move @111 run
+input 661 100
+input 663 100 move @329
+input 663 102 move @112 run
+input 664 1 face @0
+input 665 100
+input 666 102 move @113 run
+input 672 102 move @114 run
+input 678 102 move @115 run
+input 684 102 move @116 run
+input 684 1 face @0 forest.order
+input 685 100 move @349 run
+input 685 1
+input 690 102 move @117 run
+input 696 102 move @118 run
+input 702 102 move @119 run
+input 707 102 move @120 run
+input 712 100 move @349
+input 713 102 move @121 run
+input 718 102 move @122 run
+input 724 102 move @123 run
+input 729 102 move @124 run
+input 734 102 move @125 run
+input 742 100 move @348
+input 748 100
+input 797 102
+input 803 1 move @96
+input 895 1 move @95
+input 934 1 move @90
+input 1015 1 move @91
+end 1019 3c46cb3c

@@ -1,0 +1,43 @@
+# Manifold replay 50
+rules character 1 forest 2 forest.light 1 kit 1 shell 1 spring 1
+# The spring's level "spring", played to its goal.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/spring/src/references/spring.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game spring
+profile rapier-deterministic server 60
+input 31 1 move @357
+input 113 1 move @358
+input 179 1 move @359
+input 209 1 face @357 forest.shine
+input 269 1 move @49
+input 433 1 move @50
+input 510 1 move @49
+input 515 1 face @49.3 forest.shine
+input 575 1 move @322
+input 687 1 move @321
+input 700 1 face @321.6 forest.shine
+input 760 1 move @19
+input 899 1 face @18.2 forest.shine
+input 900 100 move @198 run
+input 918 1 face @18.3 forest.shine
+input 932 1 face @18.4 forest.shine
+input 944 1 face @18.5 forest.shine
+input 954 1 face @18.6 forest.shine
+input 961 1 face @18.7 forest.shine
+input 967 1 face @18.8 forest.shine
+input 973 1 face @18.9 forest.shine
+input 977 100 move @199 run
+input 977 1 face @19 forest.shine
+input 980 100 move @199
+input 1000 1 face @18.9 forest.shine
+input 1001 100 move @19 run
+input 1001 1 move @189
+input 1006 100 move @18 run
+input 1008 100 move @17 run
+input 1012 100 move @16 run
+input 1017 100 move @15 run
+input 1028 100 move @14 run
+input 1053 100 move @13 run
+input 1137 100 move @12 run
+end 1196 c7824ccb

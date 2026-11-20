@@ -18,5 +18,10 @@
     "what": "The canopy's pieces (the forest's F4d): the old tree's crown (a walkway of planks 24 m up round its trunk, its leaves, the branch a liana hangs from) and a pillar of bark to climb. Beside it, canopy.json: each piece's boxes, size and triangles.",
     "madeBy": "art/canopy.py",
     "sha256": "29c9902a31dcbaa7dd4a014cc70fdcea28ee0bae4751c3cc6a423ecb9b533343"
+  },
+  "spring.glb": {
+    "what": "The spring's pieces (the forest's F5): the wolf and the fox, each a node whose children are its four legs (their origins at the hips) and its tail, swung by the view; a mirror in a frame of stone, a crystal on its plinth (its material glows when lit), a stone for the Rot, and the shard of light. Beside it, spring.json: each creature's hips, leg, shoulder and length, each piece's half extents and triangles.",
+    "madeBy": "art/spring.py",
+    "sha256": "b6b1205b2a9a28fda89d2354f99ce03324f60392f13a1a542b1bdfb03ba34e0d"
   }
 }

@@ -43,7 +43,14 @@ export const WORKSPACES = {
   'packages/forest': {
     name: '@manifold/forest',
     layer: 'library',
-    files: { 'view.ts': 'view', 'cover.ts': 'view', 'look.ts': 'view' },
+    files: {
+      'view.ts': 'view',
+      'cover.ts': 'view',
+      'look.ts': 'view',
+      'creatures-view.ts': 'view',
+      'beam-view.ts': 'view',
+      'brains.ts': 'brain',
+    },
   },
   'packages/arms': { name: '@manifold/arms', layer: 'library', files: { 'models.ts': 'view', 'brain.ts': 'brain' } },
   'packages/shell': {
@@ -62,6 +69,11 @@ export const WORKSPACES = {
   'games/adventure': { name: '@manifold/adventure', layer: 'cartridge', files: { 'index.ts': 'view' } },
   'games/canopy': {
     name: '@manifold/canopy',
+    layer: 'cartridge',
+    files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
+  },
+  'games/spring': {
+    name: '@manifold/spring',
     layer: 'cartridge',
     files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
   },

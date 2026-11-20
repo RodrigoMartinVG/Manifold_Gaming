@@ -1,0 +1,27 @@
+{
+  "name": "@manifold/spring",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's adventure, its first half (decision 0032, F5): the spring at dusk, the ruins and the cave; its heart the shield's light, life, weapon and key; the wolves of the Rot and the fox that obeys.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts",
+    "./play": "./src/play.ts"
+  },
+  "dependencies": {
+    "@manifold/bots": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/forest": "0.0.0",
+    "@manifold/kit": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

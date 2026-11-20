@@ -1,6 +1,7 @@
 import type { Look } from '@manifold/presentation';
 import canopy from '../assets/canopy.glb?url';
 import knight from '../assets/knight.glb?url';
+import spring from '../assets/spring.glb?url';
 import stag from '../assets/stag.glb?url';
 import trees from '../assets/trees.glb?url';
 
@@ -27,4 +28,8 @@ export const FOREST_MODELS: Readonly<Record<string, string>> = {
   'forest.trees': trees,
   'forest.crown': `${canopy}#crown`,
   'forest.pillar': `${canopy}#pillar`,
+  'forest.mirror': `${spring}#mirror`,
+  'forest.crystal': `${spring}#crystal`,
+  'forest.stone': `${spring}#stone`,
+  'forest.shard': `${spring}#shard`,
 };

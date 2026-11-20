@@ -10,6 +10,9 @@
     "./view": "./src/view.ts",
     "./cover": "./src/cover.ts",
     "./look": "./src/look.ts",
+    "./brains": "./src/brains.ts",
+    "./creatures-view": "./src/creatures-view.ts",
+    "./beam-view": "./src/beam-view.ts",
     "./assets": "./assets/assets.json"
   },
   "dependencies": {
