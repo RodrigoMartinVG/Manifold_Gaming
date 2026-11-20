@@ -13,8 +13,15 @@ beforeAll(initPhysics);
 
 /** THE VIEW'S SHAPE (stage 5.5g): what owns the budget, what indexes the world, what gives back what a piece added. */
 describe("the view's shape (stage 5.5g)", () => {
-  test('one tier, the floor: decision 0026’s budget and every knob in one place', () => {
-    expect(Object.keys(TIERS)).toEqual(['floor']);
+  test('the tiers: the floor (decision 0026’s budget) and the high tier (0035), every knob in one place', () => {
+    // (F3a, decision 0035) And the high tier: four samples on the scene, 0032's targets; its machine still to be chosen.
+    expect(Object.keys(TIERS)).toEqual(['floor', 'high']);
+    expect([TIERS.high.samples, TIERS.high.fxaa, TIERS.high.budget.draws, TIERS.high.budget.triangles]).toEqual([
+      4,
+      false,
+      700,
+      1_000_000,
+    ]);
     expect(FLOOR.budget).toEqual({ draws: 300, triangles: 50_000 });
     // (F1, decision 0035) No samples a pixel on the floor: FXAA instead (on the Iris Plus, 10.4 ms against 15 for the look with nothing drawn).
     expect([FLOOR.lights, FLOOR.pixelRatio, FLOOR.samples, FLOOR.fxaa, FLOOR.cell, FLOOR.shadows]).toEqual([

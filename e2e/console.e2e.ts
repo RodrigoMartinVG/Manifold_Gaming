@@ -67,6 +67,7 @@ const VIEW_VALUES: Record<string, string> = {
   'view.paused': 'on',
   'controls.scheme': 'tank',
   'view.camera': 'aim',
+  'view.quality': 'high',
 };
 
 // The console is the engine's: its page lists every command and variable the engine declares, and the

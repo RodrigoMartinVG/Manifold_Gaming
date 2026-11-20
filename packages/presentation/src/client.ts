@@ -20,6 +20,7 @@ import { pieceCaller } from './pieces';
 import { mountPlayerControls, type GameButton } from './player';
 import { mountProbe } from './probe';
 import { mountReplays } from './replays';
+import { FLOOR, QUALITY_VARIABLE, TIERS } from './quality';
 import { createStage, GLOW_VARIABLE, type Look } from './stage';
 import { mountStats } from './stats';
 import { mountAmbience } from './ambience';
@@ -322,6 +323,11 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
     stage.atmosphere(o.atmosphere);
     page.registry.declareVariable({ ...GLOW_VARIABLE, onChange: (v) => stage.glow(v === true) });
   }
+  // (F3a, decision 0035) Which tier it draws with, every page's, with a look or not.
+  page.registry.declareVariable({
+    ...QUALITY_VARIABLE,
+    onChange: (v) => stage.setQuality(TIERS[v as keyof typeof TIERS] ?? FLOOR),
+  });
   // The player's settings (stage 3i), once every piece declared its variables: before any recipe.
   pieces.push(mountSettings(page));
 

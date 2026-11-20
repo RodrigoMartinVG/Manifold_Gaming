@@ -3,7 +3,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { describe, expect, test } from 'vitest';
-import { createPostChain, CountedRenderPass, SANITIZE_SHADER } from './post';
+import { createPostChain, CountedRenderPass, FinishPass } from './post';
+import { SANITIZE_SHADER } from './shaders';
 import { FLOOR } from './quality';
 import { ATMOSPHERE } from './stage';
 
@@ -39,7 +40,7 @@ describe('the finished image’s passes (stage 5j; made sound in 5.5a)', () => {
 
   test('with FXAA (the floor’s, F1), the finished image is smoothed in one pass, after the tone', () => {
     expect(chain(8, { samples: 0, fxaa: true }).composer.passes.at(-1)?.constructor.name).toBe('FXAAPass');
-    expect(chain(8, { samples: 4, fxaa: false }).composer.passes.at(-1)?.constructor.name).toBe('OutputPass');
+    expect(chain(8, { samples: 4, fxaa: false }).composer.passes.at(-1)).toBeInstanceOf(FinishPass);
   });
 
   test('what cannot be a colour is made one before the glow spreads it; the vignette never goes below 0', () => {
@@ -50,14 +51,20 @@ describe('the finished image’s passes (stage 5j; made sound in 5.5a)', () => {
         : p instanceof UnrealBloomPass
           ? 'glow'
           : p === vignette
-            ? 'vignette'
+            ? 'finish'
             : p instanceof ShaderPass && (p.material as THREE.ShaderMaterial).fragmentShader === SANITIZE_SHADER.fragmentShader
               ? 'sanitize'
               : p.constructor.name,
     );
-    expect(kinds).toEqual(['scene', 'sanitize', 'glow', 'vignette', 'OutputPass']);
+    // (F3a) The vignette and the output in one pass: four passes over the screen where there were five.
+    expect(kinds).toEqual(['scene', 'sanitize', 'glow', 'finish']);
+    // The vignette before the tone, as it was applied before it, and towards 1 − darkness.
+    const shader = vignette.material.fragmentShader;
+    expect(shader.indexOf('1.0 - darkness')).toBeGreaterThan(0);
+    expect(shader.indexOf('1.0 - darkness')).toBeLessThan(shader.indexOf('ToneMapping( gl_FragColor.rgb )'));
     expect(SANITIZE_SHADER.fragmentShader).toMatch(/isnan/);
     expect(vignette.uniforms.darkness!.value).toBeLessThanOrEqual(1);
+    expect(new FinishPass({ offset: 1, darkness: 1.4 }).uniforms.darkness!.value).toBe(1);
     expect(ATMOSPHERE.vignette.darkness).toBeLessThanOrEqual(1);
   });
 });

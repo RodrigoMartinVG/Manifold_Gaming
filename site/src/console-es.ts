@@ -45,6 +45,8 @@ export const CONSOLE_ES: Readonly<Record<string, string>> = {
   'view.subtitles': 'subtítulos de los sonidos: cada sonido cerca de la cámara, escrito abajo, con una flecha hacia donde vino',
   'view.sky':
     'la hora que muestra el cielo en esta página, de 0 a 24 (etapa 5a): `view.sky 6` un amanecer, `view.sky 20.5` la hora azul, `view.sky 0` una noche con estrellas; solo el dibujo (cuánta luz hay sigue siendo la del nivel); −1, la hora del nivel',
+  'view.quality':
+    'con qué nivel dibuja la página (decisión 0035): `floor`, el del Iris Plus (sin muestras por píxel, suavizado en una pasada), o `high` (cuatro muestras por píxel en la escena, más partículas y voces)',
   'view.hud': 'lo que el juego muestra arriba a la izquierda: en el Dojo, el tiempo, las caídas y las estrellas de un nivel',
   'view.timescale': 'mostrar el mundo más lento (0.2) o más rápido (2), sin cambiar la física',
   'view.paused': 'el mundo frenado (con `step` avanza de a un paso)',

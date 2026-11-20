@@ -91,6 +91,8 @@ export interface CameraEffects {
 export interface Stage {
   /** The quality tier it draws at (stage 5.5g, quality.ts): what a frame may cost, and every knob that decides it. */
   readonly quality: Tier;
+  /** Another tier, from now on (`view.quality`, F3a): its resolution, its finished image's samples and smoothing. */
+  setQuality(tier: Tier): void;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;

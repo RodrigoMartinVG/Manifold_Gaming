@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PARTICLE_FRAGMENT, PARTICLE_VERTEX } from './shaders';
 
 /**
  * PARTICLES (stage 5k, decision 0031: explosions far better): many small quads, each always facing the
@@ -50,107 +51,6 @@ interface Particle extends Required<Omit<ParticleSpec, 'velocity' | 'at'>> {
   age: number;
   seed: number;
 }
-
-const VERTEX = /* glsl */ `
-attribute vec3 offset;
-attribute vec4 tint;
-attribute vec4 shape; // size, turn, kind, seed
-attribute vec3 streak;
-varying vec2 vUv;
-varying vec4 vTint;
-varying float vKind;
-varying float vSeed;
-#include <fog_pars_vertex>
-void main() {
-  vUv = position.xy + 0.5;
-  vTint = tint;
-  vKind = shape.z;
-  vSeed = shape.w;
-  vec4 mvPosition;
-  if (shape.z > 2.5) {
-    // Flat on the ground.
-    float c = cos(shape.y), s = sin(shape.y);
-    vec2 p = mat2(c, s, -s, c) * position.xy * shape.x;
-    mvPosition = modelViewMatrix * vec4(offset + vec3(p.x, 0.0, p.y), 1.0);
-  } else {
-    mvPosition = modelViewMatrix * vec4(offset, 1.0);
-    vec2 corner;
-    if (shape.z > 0.5 && shape.z < 1.5) {
-      // A streak: along its velocity as the screen sees it.
-      vec4 end = modelViewMatrix * vec4(offset - streak, 1.0);
-      vec2 d = mvPosition.xy - end.xy;
-      float len = length(d);
-      vec2 along = len > 1e-5 ? d / len : vec2(1.0, 0.0);
-      vec2 across = vec2(-along.y, along.x);
-      corner = along * position.x * (shape.x + len) + across * position.y * shape.x;
-      mvPosition.xy -= d * 0.5;
-    } else {
-      float c = cos(shape.y), s = sin(shape.y);
-      corner = mat2(c, s, -s, c) * position.xy * shape.x;
-    }
-    mvPosition.xy += corner;
-  }
-  gl_Position = projectionMatrix * mvPosition;
-  #include <fog_vertex>
-}
-`;
-
-const FRAGMENT = /* glsl */ `
-uniform vec3 light;
-varying vec2 vUv;
-varying vec4 vTint;
-varying float vKind;
-varying float vSeed;
-#include <fog_pars_fragment>
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-void main() {
-  vec2 p = vUv * 2.0 - 1.0;
-  float r = length(p);
-  float a;
-  vec3 color = vTint.rgb;
-  if (vKind < 0.5 || vKind > 3.5) {
-    // A puff (or a scorch): a soft disc, its edge ragged by noise.
-    float n = 0.65 * noise(p * 2.3 + vSeed * 17.0) + 0.35 * noise(p * 5.1 + vSeed * 29.0);
-    a = smoothstep(1.0, 0.25, r + (n - 0.5) * 0.7);
-    // Denser towards its middle: a little darker there, not a flat disc.
-    color *= mix(0.75, 1.0, smoothstep(0.0, 0.8, r + 0.3 * n));
-  } else if (vKind < 1.5) {
-    a = smoothstep(1.0, 0.0, abs(p.y)) * smoothstep(1.0, 0.5, abs(p.x));
-  } else if (vKind < 2.5) {
-    float angle = atan(p.y, p.x);
-    float rays = pow(abs(cos(angle * 2.5 + vSeed * 6.28)), 16.0) * exp(-r * 2.2);
-    a = clamp(exp(-r * r * 7.0) + 0.8 * rays, 0.0, 1.0);
-  } else {
-    // A ring: a band near its edge.
-    a = smoothstep(0.22, 0.0, abs(r - 0.78)) * smoothstep(1.0, 0.95, r);
-  }
-  #ifdef COVERS
-  color *= light;
-  #endif
-  gl_FragColor = vec4(color, vTint.a * a);
-  if (gl_FragColor.a < 0.003) discard;
-  #ifdef USE_FOG
-  #ifdef FOG_EXP2
-  float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
-  #else
-  float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
-  #endif
-  #ifdef COVERS
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
-  #else
-  // Light in fog fades out; it does not turn into fog.
-  gl_FragColor.a *= 1.0 - fogFactor;
-  #endif
-  #endif
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}
-`;
 
 /** A system of particles: what it holds, made into one draw. */
 export interface Particles {
@@ -204,8 +104,8 @@ export function createParticles(capacity: number, adds: boolean): Particles {
   geometry.setAttribute('streak', streak);
   geometry.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
+    vertexShader: PARTICLE_VERTEX,
+    fragmentShader: PARTICLE_FRAGMENT,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { light: { value: new THREE.Color(1, 1, 1) } }]),
     defines: adds ? {} : { COVERS: '' },
     transparent: true,

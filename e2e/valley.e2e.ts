@@ -39,3 +39,15 @@ test('the valley room: the character stands at the entrance, what is drawn withi
   expect(py!).toBeGreaterThan(heightAt(VALLEY, (await position(page, 'player'))[0]!, pz!));
   expect(list).toEqual([]);
 });
+
+test('view.quality: the high tier from the console, its budget said on the page; back to the floor', async ({ page }) => {
+  const list = errors(page);
+  await page.goto('jugar/dojo/valley/#recipe=view.quality+high');
+  await expect(page.locator('#game')).toHaveAttribute('data-quality', 'high', { timeout: 30_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-budget-draws', '700');
+  await afterSteps(page, 30);
+  await page.goto('jugar/dojo/valley/#recipe=view.quality+floor');
+  await expect(page.locator('#game')).toHaveAttribute('data-quality', 'floor', { timeout: 30_000 });
+  await afterSteps(page, 30);
+  expect(list).toEqual([]);
+});

@@ -15,6 +15,7 @@ import { NAV_COMMANDS, NAV_VARIABLES } from './nav';
 import { REPLAY_COMMANDS } from './replays';
 import { SIGNALS_COMMANDS, SIGNALS_VARIABLES } from './signals';
 import { STATS_VARIABLES } from './stats';
+import { QUALITY_VARIABLE } from './quality';
 import { VIEWS_VARIABLES } from './views';
 
 /**
@@ -41,6 +42,8 @@ export const PRESENTATION_VARIABLES: readonly VariableInfo[] = [
   SHAKE_VARIABLE,
   // (Stage 5k: every page has the walk's sway, in first person.)
   SWAY_VARIABLE,
+  // (The forest's F3a, decision 0035: every page draws with a tier.)
+  QUALITY_VARIABLE,
 ];
 
 export const PRESENTATION_COMMANDS: readonly CommandInfo[] = [

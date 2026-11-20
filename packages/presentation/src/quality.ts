@@ -55,7 +55,35 @@ export const TIERS = {
     voices: 32,
     animation: { near: 15, far: 40, every: 3 },
   },
+  /**
+   * THE HIGH TIER (decision 0035): the floor's look with four samples a pixel on the scene alone, and 0032's targets
+   * (700 draw calls, a million triangles). Its machine is still to be chosen: nothing is designed that only it shows.
+   */
+  high: {
+    name: 'high',
+    budget: { draws: 700, triangles: 1_000_000 },
+    pixelRatio: 1,
+    samples: 4,
+    fxaa: false,
+    lights: 6,
+    anisotropy: 16,
+    particles: { adds: 1800, covers: 1800 },
+    cell: 16,
+    shadows: false,
+    voices: 48,
+    animation: { near: 30, far: 80, every: 2 },
+  },
 } as const satisfies Record<string, Tier>;
 
 /** The tier every page has today. */
 export const FLOOR: Tier = TIERS.floor;
+
+/** WHICH TIER THE PAGE DRAWS WITH (the forest's F3a, decision 0035): the floor, as it comes; the high tier on a machine that takes it. */
+export const QUALITY_VARIABLE = {
+  name: 'view.quality',
+  description:
+    "Which tier the page draws with (decision 0035): `floor`, the Iris Plus's (no samples a pixel, smoothed in one pass), or `high` (four samples a pixel on the scene, more particles and voices).",
+  scope: 'view',
+  type: { kind: 'option', options: ['floor', 'high'] },
+  default: 'floor',
+} as const;

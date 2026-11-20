@@ -5,9 +5,9 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { finishShader, SANITIZE_SHADER } from './shaders';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
-import { VignetteShader } from 'three/addons/shaders/VignetteShader.js';
 
 /**
  * THE SCENE'S PASS, COUNTED (stage 5j): three counts what each `render` draws and starts again at the next;
@@ -61,32 +61,6 @@ export class CountedRenderPass extends RenderPass {
 }
 
 /**
- * WHAT CANNOT BE A COLOUR, MADE ONE (stage 5.5a), between the scene and the glow: a NaN, a colour below 0 or
- * an infinity. A shader that takes a power of something negative gives a NaN, and the glow, which blurs
- * the bright over its neighbours, spreads it until the screen is black (the forest's demo did, decision
- * 0032); a NaN becomes black here, a negative 0, an infinity the brightest a half float holds. (`isnan` is
- * GLSL ES 3.0's: three draws with WebGL 2.)
- */
-export const SANITIZE_SHADER = {
-  name: 'SanitizeShader',
-  uniforms: { tDiffuse: { value: null } },
-  vertexShader: /* glsl */ `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }`,
-  fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse;
-    varying vec2 vUv;
-    float clean(float x) { return isnan(x) ? 0.0 : clamp(x, 0.0, 65504.0); }
-    void main() {
-      vec4 c = texture2D(tDiffuse, vUv);
-      gl_FragColor = vec4(clean(c.r), clean(c.g), clean(c.b), c.a);
-    }`,
-};
-
-/**
  * What the chain is made of: the glow's numbers, the vignette's, how many samples a pixel of the scene takes, and
  * whether the finished image is smoothed in one pass instead (FXAA: its edges, after the tone).
  */
@@ -97,17 +71,32 @@ export interface PostOptions {
   fxaa?: boolean;
 }
 
+/**
+ * THE FINISHED IMAGE'S LAST PASS (the forest's F3a): three's output (tone mapping, the screen's colour space) with
+ * the vignette in it (`shaders.ts`), one pass over the screen where there were two.
+ */
+export class FinishPass extends OutputPass {
+  constructor(vignette: { offset: number; darkness: number }) {
+    super();
+    this.uniforms.offset = { value: vignette.offset };
+    this.uniforms.darkness = { value: Math.min(1, vignette.darkness) };
+    this.material.fragmentShader = finishShader(this.material.fragmentShader);
+    this.material.needsUpdate = true;
+  }
+}
+
 /** The chain, made: its composer and the passes the stage changes or reads. */
 export interface PostChain {
   composer: EffectComposer;
   scene: CountedRenderPass;
   bloom: UnrealBloomPass;
-  vignette: ShaderPass;
+  /** The last pass, which holds the vignette's numbers. */
+  vignette: FinishPass;
 }
 
 /**
  * THE FINISHED IMAGE'S PASSES (stage 5j; made sound in 5.5a): the scene, what cannot be a colour made one,
- * the glow, the vignette, and the output (tone mapping and the screen's colour space).
+ * the glow, and (one pass since F3a) the vignette and the output (tone mapping and the screen's colour space).
  *   - **Anti-aliasing:** the scene is drawn into a target of `samples` samples a pixel (multisampling, as
  *     the canvas does without the chain), its own and no other pass's (F1, above); or, with `fxaa`, the
  *     finished image smoothed in one pass. From 5j to 5.5a every game with the atmosphere was drawn with
@@ -134,11 +123,8 @@ export function createPostChain(
   composer.addPass(new ShaderPass(SANITIZE_SHADER));
   const bloom = new UnrealBloomPass(size, o.glow.strength, o.glow.radius, o.glow.threshold);
   composer.addPass(bloom);
-  const vignette = new ShaderPass(VignetteShader);
-  vignette.uniforms.offset!.value = o.vignette.offset;
-  vignette.uniforms.darkness!.value = Math.min(1, o.vignette.darkness);
+  const vignette = new FinishPass(o.vignette);
   composer.addPass(vignette);
-  composer.addPass(new OutputPass());
   if (o.fxaa) composer.addPass(new FXAAPass());
   composer.setSize(size.x, size.y);
   return { composer, scene: scenePass, bloom, vignette };
