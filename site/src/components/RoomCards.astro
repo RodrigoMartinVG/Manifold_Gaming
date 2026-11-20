@@ -14,8 +14,14 @@ import { BASE } from '../sections';
 const GROUPS: Record<RoomGroup, { title: string; about: string }> = {
   start: { title: 'Para empezar', about: 'El personaje en su nivel chico, y el Dojo como viene.' },
   demos: { title: 'Las demostraciones', about: 'Lo que cerró cada fase, todo junto en una sala.' },
-  character: { title: 'El personaje', about: 'Lo que sabe hacer, y lo que le hacen el piso y la cámara.' },
-  world: { title: 'El mundo que responde', about: 'Máquinas, luz que se ve, niveles dibujados y armados desde la consola.' },
+  character: {
+    title: 'El personaje',
+    about: 'Lo que sabe hacer (también nadar, montar y volar), y lo que le hacen el piso y la cámara.',
+  },
+  world: {
+    title: 'El mundo que responde',
+    about: 'Máquinas, luz que se ve, la del escudo y sus espejos, niveles dibujados y armados desde la consola.',
+  },
   engine: { title: 'El motor por dentro', about: 'El azar con semilla, la gravedad, el tiempo, cuánto aguanta y qué dibuja.' },
 };
 

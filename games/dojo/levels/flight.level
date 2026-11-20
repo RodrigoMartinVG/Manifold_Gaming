@@ -1,0 +1,38 @@
+# Manifold level 11
+# Flight (the forest's F10a, decision 0032: a room for each mechanism, opened by its measure): flying as the engine has
+# it since the forest's F9 (`fly`, decision 0037): off the ground, the air's drag on one's speed through it, the lift
+# of that speed, each jump a wing beat that spends one's light, crouched the wings folded; the light filled by the
+# light round one and drained in the dark. One starts on a tower 20 m high, by a lamp, in the dark (ambient 0.05).
+# Posts along the way, 10 to 160 m from the tower, each named by its distance (`inspect reach_040`). What it measures:
+# off the tower with no beat, one lands 13 m out in 4.3 s; hovering takes about three beats a second, but flying on,
+# the lift of one's speed holds one up (above about 6 m/s, all of it), so a beat every second and a half keeps one
+# level and a full light lasts some 25 s, past the perch at 84 m (10 m high, its own lamp) to the post at 160. Still
+# air: the wind is each game's (`Cartridge.wind`, El hada's breeze), and the Dojo has none. Under it all, the void's
+# zone: off the floor, one is back on the tower.
+title Flight
+spawn 0 21 0
+facing 0 0 -1
+sky 20.6
+ambient 0.05
+
+box 0 -0.5 -80   30 0.5 100  grid  name floor
+
+# The tower, its lamp.
+box 0 10 0       2 10 2      color #6a6458  name tower
+lamp 0 22 0      9 1.3       name lamp_tower
+
+# Posts beside the way, 20 m tall: 10 to 160 m from the tower's middle.
+box 3 10 -10     0.15 10 0.15  color #d8d0b8  name reach_010
+box 3 10 -20     0.15 10 0.15  color #d8d0b8  name reach_020
+box 3 10 -40     0.15 10 0.15  color #d8d0b8  name reach_040
+box 3 10 -60     0.15 10 0.15  color #d8d0b8  name reach_060
+box 3 10 -80     0.15 10 0.15  color #d8d0b8  name reach_080
+box 3 10 -120    0.15 10 0.15  color #d8d0b8  name reach_120
+box 3 10 -160    0.15 10 0.15  color #d8d0b8  name reach_160
+
+# The perch at 84 m, its lamp.
+box 0 5 -84      2 5 2       color #6a6458  name perch
+lamp 0 11.5 -84  9 1.3       name lamp_perch
+
+# The void, under it all.
+sensor fall  0 -15 -80  200 3 200

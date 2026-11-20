@@ -1,0 +1,43 @@
+# Manifold level 11
+# The pool (the forest's F10a, decision 0032: a room for each mechanism, opened by its measure): water as the engine
+# has it since the forest's F6, a zone with a density, 10 × 20 m, its surface half a metre under the deck. Three
+# depths along it: wading (0.6 m, z = 0 to 4: one walks), shallow (1.2 m, z = −6 to 0: one swims) and deep (4 m,
+# z = −16 to −6: one dives). In the deep end, three crates of a size, cork, wood and stone, held up by what of each is
+# under (`WATER_SYSTEM`): cork a quarter under, wood seven tenths, stone on the bottom. Along the east edge, banks
+# 0.3 to 1 m over the water, each named by its height (`inspect bank_080`): a swimmer's jump hops out over half a
+# metre (the deck), not 0.8 (a second jump from the edge its round bottom touches at the top of the hop takes it
+# higher, as on land: the capsule stands on an edge, stage 3a).
+# Under it all, the void's zone: off the deck, one is back where it started.
+title The pool
+spawn 0 1 8
+facing 0 0 -1
+sky 14
+material cork  friction 0.6  bounce 0.1  density 250  drag 2
+
+# The deck, round the pool, 5 m deep: its top at y = 0.
+box 0 -2.5 10      12 2.5 6    grid  name deck_south
+box 0 -2.5 -22     12 2.5 6    grid  name deck_north
+box -8.5 -2.5 -6   3.5 2.5 10  color #9a958c  name deck_west
+box 8.5 -2.5 -6    3.5 2.5 10  color #9a958c  name deck_east
+
+# Its bottom: wading, shallow, deep.
+box 0 -3.05 2      5 1.95 2    color #5f7f8a  name wading
+box 0 -3.35 -3     5 1.65 3    color #557583  name shallow
+box 0 -4.75 -11    5 0.25 5    color #4b6b7b  name deep
+
+# Its water: a medium of 1000 kg/m³, its top at y = −0.5.
+sensor water  0 -2.75 -6  5 2.25 10  density 1000  name water
+
+# Banks along the east edge of the deep end, over the water: 0.3 m (in the water, against the wall), 0.8 and 1 m
+# (on the deck); the deck itself is half a metre.
+box 4.6 -2.35 -8    0.4 2.15 1    color #b8a888  name bank_030
+box 6 0.15 -11      1 0.15 1      color #b8a888  name bank_080
+box 6 0.25 -14      1 0.25 1      color #b8a888  name bank_100
+
+# What floats, in the deep end: three crates of 0.8 m, cork, wood and stone.
+box -2.5 -0.5 -11   0.4 0.4 0.4  dynamic  material cork   color #c8a878  name cork
+box 0 -0.5 -11      0.4 0.4 0.4  dynamic  material wood   color #8a6a4a  name wood
+box 2.5 -0.5 -11    0.4 0.4 0.4  dynamic  material stone  color #8a8a86  name stone
+
+# The void, under it all.
+sensor fall  0 -12 -6  60 2 60

@@ -1,0 +1,8 @@
+# The paddock: riding the young stag
+# group: character
+# The forest's F6, the engine's riding: press `use` (E) beside the young stag to get on it, and again to get off. Ridden,
+# it goes where you ask with its own numbers: 5 m/s walking, 11 running (Shift), a jump of 7.5 m/s. The fences at
+# z = 0 are 1 to 3 m high (`inspect fence_250`): on foot you clear 2 m, on the stag 2.5. The gaps between the
+# platforms to the east (2 m up, x = 20 and 26) are 12 and 16 m: past your run on foot (10 m), within the stag's.
+seed 5
+dojo.level paddock

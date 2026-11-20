@@ -1,0 +1,11 @@
+# Flight: wings, and light as fuel
+# group: character
+# The forest's F9, the engine's flight. Jump off the tower: in the air each jump (Space) is a wing beat, up and the way
+# you ask; crouched (C) your wings fold and you dive. Your light (on the HUD) fills by the lamp in two seconds and
+# drains in the dark, each beat spending some. Off the tower with no beat, you land 13 m out. Hovering takes about
+# three beats a second; flying on, your speed through the air holds you up, and a beat every second and a half keeps
+# you level: a full light lasts some 25 s that way, past the perch at 84 m (its own lamp) towards the post at 160
+# (`inspect reach_160`). Out of light, you can only glide down. The air is still: the wind is each game's.
+seed 5
+dojo.level flight
+dojo.fly on

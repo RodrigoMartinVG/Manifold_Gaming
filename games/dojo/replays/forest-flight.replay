@@ -1,0 +1,38 @@
+# Manifold replay 50
+rules arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+# Flight: off the tower, on along the posts beating, then the wings folded down to the floor.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/rooms.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth seed 5
+birth dojo.level flight
+birth dojo.fly on
+input 61 1 move @0 jump
+input 62 1 move @0
+input 141 1 move @0 jump
+input 142 1 move @0
+input 221 1 move @0 jump
+input 222 1 move @0
+input 301 1 move @0 jump
+input 302 1 move @0
+input 381 1 move @0 jump
+input 382 1 move @0
+input 461 1 move @0 jump
+input 462 1 move @0
+input 541 1 move @0 jump
+input 542 1 move @0
+input 621 1 move @0 jump
+input 622 1 move @0
+input 701 1 move @0 jump
+input 702 1 move @0
+input 781 1 move @0 jump
+input 782 1 move @0
+input 861 1 move @0 jump
+input 862 1 move @0
+input 941 1 move @0 jump
+input 942 1 move @0
+input 962 1 move @0 crouch
+input 1120 1
+end 1149 44caca6f

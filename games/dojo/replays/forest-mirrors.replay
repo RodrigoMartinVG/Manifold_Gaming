@@ -1,0 +1,62 @@
+# Manifold replay 50
+rules arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+# The mirrors: the crystal at 10 m, the mirror’s, the periscope’s, and the Rot purified.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/rooms.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth seed 5
+birth dojo.level mirrors
+birth dojo.shield on
+input 31 1 move @259
+input 101 1 move @260
+input 140 1 move @355
+input 141 1 move @357
+input 142 1 move @0
+input 143 1 move @1
+input 144 1 move @3
+input 145 1 move @4
+input 146 1 move @5
+input 148 1 move @6
+input 161 1 move @7
+input 164 1 move @0:0.01
+input 184 1 forest.shine
+input 244 1 move @97
+input 391 1 move @96
+input 433 1 move @3
+input 434 1 move @1
+input 435 1 move @359
+input 436 1 move @357
+input 437 1 move @355
+input 438 1 move @354
+input 439 1 move @353
+input 443 1 move @352
+input 457 1 move @0:0.01
+input 477 1 forest.shine
+input 537 1 move @103
+input 604 1 move @104
+input 634 1 move @4
+input 635 1 move @2
+input 636 1 move @0
+input 637 1 move @358
+input 638 1 move @356
+input 639 1 move @355
+input 640 1 move @354
+input 642 1 move @353
+input 654 1 move @352
+input 658 1 move @0:0.01
+input 678 1 forest.shine
+input 738 1 move @266
+input 987 1 move @267
+input 1073 1 move @356
+input 1074 1 move @359
+input 1075 1 move @1
+input 1076 1 move @3
+input 1077 1 move @4
+input 1078 1 move @5
+input 1079 1 move @6
+input 1082 1 move @7
+input 1096 1 move @0:0.01
+input 1116 1 forest.shine
+end 1265 624e3030

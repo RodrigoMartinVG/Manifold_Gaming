@@ -118,6 +118,12 @@ export const CONSOLE_ES: Readonly<Record<string, string>> = {
   'dojo.arc':
     'el salto del juego de plataformas (etapa 5c, el de la torre): 2 m en 0,42 s, con su propia gravedad, más fuerte al soltar y al caer, una velocidad máxima de caída y corrección en las esquinas',
   'dojo.roll': 'rodar: con la V, en el piso, el personaje rueda hacia donde se le pide ir, bajo, unos 3 m (prendido de entrada)',
+  'dojo.swim':
+    'nadar: en el agua más honda que la mitad de su altura, los personajes nadan, sostenidos por lo que tienen bajo el agua; agachados se zambullen, y bajo la superficie se les acaba el aliento (la F6 del bosque; la pileta)',
+  'dojo.fly':
+    'volar: lejos del piso, el aire los frena y su velocidad los sostiene; cada salto es un aleteo que gasta su luz, agachados pliegan las alas, y la luz se llena con la luz de alrededor y se vacía en lo oscuro (la F9 del bosque; el vuelo)',
+  'dojo.shield':
+    'el escudo del bosque, con la Q: su luz, un cono de rayos que los espejos reflejan, que enciende cristales y limpia la podredumbre; acá nunca se gasta (la F5 del bosque; los espejos)',
   'dojo.crouch':
     'agacharse: con la C apretada, en el piso, el personaje va más lento, pasa por donde parado no cabe, y se lo ve y se lo oye menos (prendido de entrada)',
   'dojo.air': 'cuánto se puede corregir un salto en el aire, en m/s²',

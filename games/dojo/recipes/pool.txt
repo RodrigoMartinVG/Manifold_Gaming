@@ -1,0 +1,12 @@
+# The pool: swimming, diving, what floats
+# group: character
+# The forest's F6, the engine's water: a zone with a density. Walk in from the deck: past half your height under, you
+# swim, held up by what of you is under (your body 800 kg/m³ to the water's 1000: a fifth of you out). Crouch (C) to
+# dive, jump (Space) under the water to come up; your breath (on the HUD) lasts 20 s under the surface, and out of it
+# you are back at the deck. The three crates are held up the same way: cork a quarter under, wood seven tenths,
+# stone on the bottom (`inspect wood`). To climb out, jump against a bank: half a metre (the deck) you clear in one
+# hop, the banks of 0.8 and 1 m you do not (`inspect bank_080`); jump again at the top of the hop, and you leave
+# from the bank's edge, as on land.
+seed 5
+dojo.level pool
+dojo.swim on

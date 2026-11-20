@@ -1,6 +1,19 @@
 import { quat, vec3, type Vec3 } from '@manifold/common';
 import { characterParts, PLATFORMER, CHARACTER_VERSION } from '@manifold/character';
-import { FOREST_TERRAINS, FOREST_VERSION, plantTrees } from '@manifold/forest';
+import {
+  BEAM_SYSTEM,
+  beamPieces,
+  FOREST_LIGHT_VERSION,
+  FOREST_TERRAINS,
+  FOREST_VERSION,
+  FOREST_ZONES,
+  makeYoungStag,
+  plantTrees,
+  SHIELD,
+  shieldOf,
+  SHINE_INPUT,
+  type Shield,
+} from '@manifold/forest';
 import { KIT, KIT_VERSION } from '@manifold/kit';
 import { followPlayers, notice as tell, SHELL_VERSION } from '@manifold/shell/run';
 import {
@@ -42,19 +55,21 @@ import {
   aimOf,
   carryAlong,
   buildLevel,
+  dismount,
   component,
   DEFAULT_MOVEMENT,
   GRID_COLOR,
   isDown,
   NO_INPUT,
   released,
+  RIDE_SYSTEM,
   setComponent,
   STEP,
   upAt,
+  WATER_SYSTEM,
   type Brain,
   type Capabilities,
   type Cartridge,
-  type Character,
   type Entity,
   type Event,
   type Level,
@@ -126,14 +141,17 @@ export const charge = (e: Entity) => component<Charge>(e, CHARGE_COMPONENT);
 export const chargeOf = (steps: number) => Math.min(1, Math.max(0, steps - 1) / (CHARGE.full - 1));
 
 /** A character: a capsule 1.6 m tall, and its runner for the level's loop. */
-function character(world: World, player: number, at: Vec3, facing: Vec3, color: number, like?: Character) {
+function character(world: World, player: number, at: Vec3, facing: Vec3, color: number, like?: Entity) {
   // The games' character (stage 4a: @manifold/character): its body, its poses, the mannequin.
   const parts = characterParts({ player, facing, color });
   world.createEntity({
     transform: { position: [...at], rotation: quat.identity() },
     body: parts.body,
     // (Like another one, if given: a copy of the numbers it moves with and of what it can do.)
-    character: { ...parts.character, ...(like ? { movement: copyMovement(like.movement), can: { ...like.can } } : {}) },
+    character: {
+      ...parts.character,
+      ...(like?.character ? { movement: copyMovement(like.character.movement), can: { ...like.character.can } } : {}),
+    },
     appearance: parts.appearance,
     // (Stage 4e: a guard can fight it; down, it is back at its checkpoint three seconds later.)
     health: { most: HERO.health },
@@ -141,9 +159,27 @@ function character(world: World, player: number, at: Vec3, facing: Vec3, color: 
       [RUNNER]: { spawn: [...at], checkpoint: [...at], start: world.tick, finish: -1, falls: 0, stars: 0 } satisfies Runner,
       [CHARGE_COMPONENT]: { steps: 0 } satisfies Charge,
       [WEAPON]: { kind: 'none', ready: 0, strike: 0, struck: [] } satisfies Weapon,
+      // (The forest's F10a) Its shield's light, if the one it is like has it: `dojo.shield`.
+      ...(like && component(like, SHIELD) ? { [SHIELD]: lightOf() } : {}),
     },
   });
 }
+
+/**
+ * (The forest's F10a) A SHIELD FOR THE DOJO (`dojo.shield`): the forest's, its light never spent (`drain` 0). What the
+ * light costs, and what fills it, is each game's (the spring's: life, weapon and key); the Dojo shows the beam alone.
+ */
+const lightOf = (): Shield => shieldOf(100, 0);
+
+/**
+ * (The forest's F10a) THE PLAYER NUMBERS OF THE ROOMS' MOUNTS (a young stag drives a character that nobody's inputs
+ * do, until it is ridden): from 100, as the spring's bots, past those who join.
+ */
+const MOUNTS = 100;
+
+/** (The forest's F10a) Where a room's mount stood at the start: off the void, it is back there. */
+type Home = { at: Vec3 };
+const HOME = 'dojo.home';
 
 /** A player's character (stage 4e): its health, and how many steps it stays down (then, at its checkpoint). */
 export const HERO = Object.freeze({ health: 100, back: 180 });
@@ -200,6 +236,15 @@ function buildDojoLevel(world: World, level: Level) {
     );
   // (The forest's F3b) On the valley's ground, its trees: planted by the forest's library, in the hash like the rest.
   if (level.terrains.some((t) => t.layout === 'valley')) plantTrees(world);
+  // (The forest's F10a) What its things are for, as the shield's light reads them (mirrors, crystals, the Rot); and
+  // where a `mount` zone is, a young stag (the forest's), looking where the zone says.
+  beamPieces(world);
+  let mounts = MOUNTS;
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'mount')) {
+    const f = zone.sensor.params.facing ?? [0, -1];
+    const stag = makeYoungStag(world, mounts++, zone.transform!.position, [f[0]!, 0, f[1]!]);
+    setComponent(stag, HOME, { at: [...zone.transform!.position] } satisfies Home);
+  }
   // (The forest's F2d) Its water: the zone drawn as the water it is, its top its surface (swimming in it is F6's).
   for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'water')) {
     const half = zone.sensor.half;
@@ -248,6 +293,10 @@ export const DOJO_ZONES: ZoneKinds = {
   gunner: { kind: 1 },
   /** A weapon to pick up (stage 4c), walking into it: its `kind`, 1 a dart, 2 a bolt, 3 a stick. */
   weapon: { kind: 1 },
+  /** (The forest's F10a) Where a young stag stands, to ride (`use` beside it): `facing`, its x and z. */
+  mount: { facing: 2 },
+  /** (The forest's F2d, F6) The forest's water: a medium, its `density` (kg/m³), its top its surface. */
+  ...FOREST_ZONES,
 };
 
 /**
@@ -275,12 +324,21 @@ function levelLoop(world: World, events: readonly Event[]) {
     }
     if (ev.type !== 'sensorEntered') continue;
     const zone = world.entities.get(ev.sensor);
-    const e = world.entities.get(ev.entity);
+    // (The forest's F10a) A mount ridden that comes in brings its rider in (its own body given up, the rider's
+    // senses nothing); off the void, the mount is back where it stood, and its rider, off it, at its checkpoint.
+    const came = world.entities.get(ev.entity);
+    const mount = came?.mount ? came : null;
+    const e = mount?.mount?.rider != null ? world.entities.get(mount.mount.rider) : came;
     if (!zone?.sensor || !zone.transform || !e) continue;
     const run = runner(e);
     const player = e.character?.player;
     switch (zone.sensor.kind) {
       case 'fall':
+        if (mount) {
+          const home = component<Home>(mount, HOME);
+          if (e !== mount) dismount(world, e);
+          if (home) world.place(mount, home.at);
+        }
         // What the physics moves (a cube, a ball) is gone; what the program moves (a platform) is not
         // the void's (closing phase 2: before, a platform whose center dipped into it was deleted).
         if (!e.character) {
@@ -347,6 +405,7 @@ function joinedPlayers(world: World) {
   // Next to where the first one started, each one 1.2 m further to the right (the library's: stage 5.5h).
   followPlayers(world, {
     needsFirst: true,
+    ours: (e) => !e.mount,
     spawn: (first) => runner(first!)?.spawn ?? [0, 1, 6],
     make: (p, at, first) =>
       character(
@@ -356,10 +415,11 @@ function joinedPlayers(world: World) {
         first!.character!.facing,
         PLAYER_COLORS[(p - 2) % PLAYER_COLORS.length]!,
         // It moves like the first one, and can do what it can (whatever `dojo.air`, `dojo.climb`… made of it).
-        first!.character!,
+        first!,
       ),
-    // (Player 0 drives nothing: a training dummy, stage 4c, stays; a bot's brain drives it, stage 4e.)
-    stays: (e) => e.character!.player === 0 || !!e.brain,
+    // (Player 0 drives nothing: a training dummy, stage 4c, stays; a bot's brain drives it, stage 4e; a mount, the
+    // forest's F10a, is driven by its rider.)
+    stays: (e) => e.character!.player === 0 || !!e.brain || !!e.mount,
   });
 }
 
@@ -393,11 +453,23 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
   return {
     id: 'dojo',
     title: 'Dojo',
-    versions: { dojo: DOJO_VERSION, ...SHELL_VERSION, ...ARMS_VERSION, ...CHARACTER_VERSION, ...KIT_VERSION, ...FOREST_VERSION },
+    versions: {
+      dojo: DOJO_VERSION,
+      ...SHELL_VERSION,
+      ...ARMS_VERSION,
+      ...CHARACTER_VERSION,
+      ...KIT_VERSION,
+      ...FOREST_VERSION,
+      ...FOREST_LIGHT_VERSION,
+    },
     // The games' kit of level pieces (stage 4.5e): its levels' `kit` lines build with it.
     kit: KIT,
     // (The forest's F2d) The forest's terrains: the valley room's `terrain` line builds with them.
     terrains: FOREST_TERRAINS,
+    // (The forest's F10a) The forest's mechanisms, each with a room: the shield's light (the forest's library), riding
+    // and water that holds things up (the engine's modules, decision 0036). Each does nothing in a room without its
+    // things (a shield, a mount, a medium), so no other room's hash changed.
+    systems: [BEAM_SYSTEM, RIDE_SYSTEM, WATER_SYSTEM],
     // Its guards' brains (stage 4e): given here by whoever hosts its matches (the page, a test); a
     // replay, which only plays the inputs they gave, does not need them.
     brains,
@@ -410,6 +482,8 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
       },
       // (Its weapons', the games' since stage 5e: `arms.attack`.)
       ...ARMS_INPUTS,
+      // (The forest's F10a) The shield held up, with `dojo.shield on`.
+      SHINE_INPUT,
     ],
     // A lab: in a match, everybody may change the world (another game may let only its host).
     mayChange: () => true,
@@ -443,7 +517,8 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
           type: { kind: 'boolean' },
           default: on,
           onWorld(world, value) {
-            for (const e of world.entities.values()) if (e.character) e.character.can[key] = value === true;
+            // (Not a mount's, the forest's F10a: a young stag ridden moves as its own body does.)
+            for (const e of world.entities.values()) if (e.character && !e.mount) e.character.can[key] = value === true;
           },
         });
       capability(
@@ -494,6 +569,31 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
         'Pressing V on the ground, the characters roll: a dodge, low, the way they are asked to go (stage 4b).',
         true,
       );
+      capability(
+        'dojo.swim',
+        'swim',
+        "In water deeper than half their height, the characters swim: held up by what of them is under, crouched they dive, their breath runs out under the surface (the forest's F6; the pool).",
+      );
+      capability(
+        'dojo.fly',
+        'fly',
+        "Off the ground, the characters fly: carried by the air, held up by their speed through it, each jump a wing beat that spends their light, crouched their wings folded; their light filled by the light round them and drained in the dark (the forest's F9; the flight room).",
+      );
+      registry.declareVariable({
+        name: 'dojo.shield',
+        description:
+          "The characters hold up the forest's shield (Q, held): its light, a cone of rays that mirrors reflect, that lights crystals and cleans the Rot. Its light is never spent here (the forest's F5; the mirrors).",
+        scope: 'world',
+        type: { kind: 'boolean' },
+        default: false,
+        onWorld(world, value) {
+          for (const e of world.entities.values()) {
+            if (!e.character || e.mount || e.brain) continue;
+            if (value === true) setComponent(e, SHIELD, lightOf());
+            else if (e.game) delete e.game[SHIELD];
+          }
+        },
+      });
       registry.declareVariable({
         name: 'dojo.air',
         description:
@@ -630,6 +730,15 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
           const thrown = source && component<Thrown>(source, THROWN);
           world.hurt(ev.against, impactDamage(ev.energy), { from: thrown?.by ?? null, kind: 'impact' });
         }
+      // (The forest's F10a) Its breath out under the water (the pool): back at its checkpoint, as from a fall.
+      for (const e of [...world.with('character')]) {
+        const run = runner(e);
+        if (e.character.breath !== 0 || !run) continue;
+        delete e.character.breath;
+        world.place(e, run.checkpoint);
+        run.falls++;
+        tell(world, e.character.player, 'dojo.breath');
+      }
       // Down three seconds, it is back on its feet (a dummy; a guard, ten); a player's, at its checkpoint.
       for (const e of world.entities.values())
         if (e.health && e.health.down >= 0 && world.tick - e.health.down >= downFor(e)) {

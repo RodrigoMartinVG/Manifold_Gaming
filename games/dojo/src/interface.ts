@@ -1,4 +1,4 @@
-import { STEP, type Entity, type World } from '@manifold/core';
+import { FLY, SWIM, STEP, type Entity, type World } from '@manifold/core';
 import { openDialog, timeIn, type GamePage, type Hud, type Piece, type Tool, type Words } from '@manifold/presentation';
 import { armsTool, weapon } from '@manifold/arms';
 import { charge, chargeOf, downFor, runner } from './rules';
@@ -12,6 +12,7 @@ export const DOJO_WORDS = {
     'dojo.seen': 'El vigía te ve',
     'dojo.lost': 'El vigía te perdió',
     'dojo.fell': 'Te caíste: de vuelta al punto de control',
+    'dojo.breath': 'Sin aliento: de vuelta al punto de control',
     'dojo.checkpoint': 'Punto de control',
     // Whole sentences for each form of the numbers (decision 0019, after the tutorial's pass: "1 tomadas").
     'dojo.star': {
@@ -39,6 +40,8 @@ export const DOJO_WORDS = {
     'dojo.hud.of': '{0} de {1}',
     'dojo.hud.charge': 'Fuerza',
     'dojo.hud.weapon': 'Arma',
+    'dojo.hud.breath': 'Aliento',
+    'dojo.hud.light': 'Luz',
     'dojo.hud.health': 'Vida',
     'dojo.hud.down': 'Caído',
     'dojo.hud.back': 'volvés en {0} s',
@@ -65,6 +68,7 @@ export const DOJO_WORDS = {
     'dojo.seen': 'the watcher sees you',
     'dojo.lost': 'the watcher lost you',
     'dojo.fell': 'you fell: back to the checkpoint',
+    'dojo.breath': 'out of breath: back to the checkpoint',
     'dojo.checkpoint': 'checkpoint',
     'dojo.star': {
       by: 1,
@@ -82,6 +86,8 @@ export const DOJO_WORDS = {
     'dojo.hud.of': '{0} of {1}',
     'dojo.hud.charge': 'Strength',
     'dojo.hud.weapon': 'Weapon',
+    'dojo.hud.breath': 'Breath',
+    'dojo.hud.light': 'Light',
     'dojo.hud.health': 'Health',
     'dojo.hud.down': 'Down',
     'dojo.hud.back': 'back in {0} s',
@@ -106,6 +112,12 @@ export const DOJO_WORDS = {
   },
 } as const satisfies Words;
 
+/** How much is left, of all: ten marks, filled as much as it is. */
+const tenths = (share: number) => {
+  const filled = Math.round(10 * Math.min(1, Math.max(0, share)));
+  return '▮'.repeat(filled) + '▯'.repeat(10 - filled);
+};
+
 /** Whether the world has a goal (a level with a loop to run: the course, the circuit). */
 const hasGoal = (world: World) => [...world.with('sensor')].some((e) => e.sensor.kind === 'goal');
 /** How many stars are left in the world. */
@@ -129,7 +141,13 @@ export const dojoHud: Hud = ({ world, hero, say, language }) => {
     strength.push({ label: say('dojo.hud.health'), value: say('dojo.hud.of', [Math.ceil(health.points), health.most]) });
   const held = hero ? charge(hero) : undefined;
   const filled = held && held.steps > 0 ? Math.round(10 * chargeOf(held.steps)) : -1;
-  if (filled >= 0) strength.push({ label: say('dojo.hud.charge'), value: '▮'.repeat(filled) + '▯'.repeat(10 - filled) });
+  if (filled >= 0) strength.push({ label: say('dojo.hud.charge'), value: tenths(filled / 10) });
+  // (The forest's F10a) Under the water, its breath (as much as is left); flying, its light (its fuel).
+  const c = hero?.character;
+  if (c?.breath !== undefined)
+    strength.push({ label: say('dojo.hud.breath'), value: tenths(c.breath / (c.movement.swim?.breath ?? SWIM.breath)) });
+  if (c?.can.fly)
+    strength.push({ label: say('dojo.hud.light'), value: tenths((c.fuel ?? FLY.most) / (c.movement.fly?.most ?? FLY.most)) });
   // What it carries (stage 4c), once it picked something up.
   const carried = hero ? weapon(hero) : undefined;
   if (carried && carried.kind !== 'none')

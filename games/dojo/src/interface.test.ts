@@ -109,4 +109,25 @@ describe("the Dojo's interface (stage 3i)", () => {
     expect(hud()).toEqual([]);
     session.world.dispose();
   });
+
+  test('its HUD (the forest’s F10a): under the water, the breath left; flying, the light left; ten marks each', () => {
+    const say = sayer([DOJO_WORDS, ENGINE_WORDS], 'es');
+    const rows = (room: string, act: (s: Session, hero: Entity) => void) => {
+      const registry = registryFor(DojoCartridge);
+      registry.run(ROOMS[room]!.text, 'recipe');
+      const session = new Session(DojoCartridge, { registry });
+      session.step();
+      const hero = [...session.world.entities.values()].find((e) => e.character?.player === 1) as Entity;
+      act(session, hero);
+      const shown = dojoHud({ world: session.world, hero, say, language: 'es' });
+      session.world.dispose();
+      return shown;
+    };
+    // Half its breath gone, under the water.
+    expect(rows('pool', (_s, hero) => (hero.character!.breath = 10))).toEqual([{ label: 'Aliento', value: '▮▮▮▮▮▯▯▯▯▯' }]);
+    // On the tower, its light full; nothing of breath on dry land.
+    expect(rows('flight', () => {})).toEqual([{ label: 'Luz', value: '▮▮▮▮▮▮▮▮▮▮' }]);
+    // In a room where it neither swims nor flies, neither.
+    expect(rows('gym', () => {})).toEqual([]);
+  });
 });

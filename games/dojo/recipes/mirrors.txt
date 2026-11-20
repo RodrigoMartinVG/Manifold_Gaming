@@ -1,0 +1,10 @@
+# The mirrors: the shield's light
+# group: world
+# The forest's F5, its shield's light: hold Q to raise it, a cone of nine rays where you look, tilted 5° down, 9° wide,
+# 14 m long (its light is never spent here: what it costs is each game's). Stand on a mark and look ahead (−Z): of
+# the crystals 10, 13 and 16 m away, the first two light their lamps and the third does not; a mirror turned 45°
+# sends the light to a crystal to the side, and two of them take it round two corners; the stone of the Rot, 6 m
+# ahead, is cleaned while the light is on it and purified (`inspect rot`).
+seed 5
+dojo.level mirrors
+dojo.shield on

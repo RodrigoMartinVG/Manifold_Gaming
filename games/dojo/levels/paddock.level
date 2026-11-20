@@ -1,0 +1,36 @@
+# Manifold level 11
+# The paddock (the forest's F10a, decision 0032: a room for each mechanism, opened by its measure): riding, as the
+# engine has it since the forest's F6 (`RIDE_SYSTEM`): `use` beside the young stag to get on and off it; ridden, it
+# goes where its rider asks, with its own body's numbers (5 m/s walking, 11 running, a jump of 7.5 m/s). Five fences
+# across lanes at z = 0, 1 to 3.5 m high, each named by its height (`inspect fence_250`): the knight's jump clears
+# 2 m, the stag's 2.5, neither 3.5; and three gaps between platforms 2 m up (x = 19, 24 and 29), 12, 16 and 20 m: the
+# knight's run (10 m) clears none, the stag's the first two. A wall round it all, 4 m high: what the stag does not jump.
+title The paddock
+spawn 0 1 20
+facing 0 0 -1
+sky 16
+
+box 0 -0.5 0     32 0.5 32   grid  name floor
+box 0 2 -32.25      32.5 2 0.25   color #6a6458  name wall_north
+box 0 2 32.25       32.5 2 0.25   color #6a6458  name wall_south
+box -32.25 2 0      0.25 2 32     color #6a6458  name wall_west
+box 32.25 2 0       0.25 2 32     color #6a6458  name wall_east
+
+# The young stag, beside where one starts.
+sensor mount  3 0.9 17  0.5 0.5 0.5  facing 0 -1  name stag_stands
+
+# Fences across lanes, 4 m wide: 1 to 3.5 m high. (Not 3: the stag's round bottom catches a fence's top edge a hand
+# over its jump's top, and walks over it, from right against it.)
+box -12 0.5 0     2 0.5 0.1   color #8a6a4a  name fence_100
+box -6 0.75 0     2 0.75 0.1  color #8a6a4a  name fence_150
+box 0 1 0         2 1 0.1     color #8a6a4a  name fence_200
+box 6 1.25 0      2 1.25 0.1  color #8a6a4a  name fence_250
+box 12 1.75 0     2 1.75 0.1  color #8a6a4a  name fence_350
+
+# Gaps between platforms 2 m up: a runway of 12 m (z = 2 to 14), the gap, a landing of 8 m.
+box 19 1 8        1.5 1 6     color #7a746a  name runway_12
+box 19 1 -14      1.5 1 4     color #8a8378  name gap_12
+box 24 1 8        1.5 1 6     color #7a746a  name runway_16
+box 24 1 -18      1.5 1 4     color #8a8378  name gap_16
+box 29 1 8        1.5 1 6     color #7a746a  name runway_20
+box 29 1 -22      1.5 1 4     color #8a8378  name gap_20

@@ -1,0 +1,138 @@
+# Manifold replay 50
+rules arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+# The pool: in from the deck, a swim to the deep end, a dive, up, and out onto the west deck.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/rooms.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth seed 5
+birth dojo.level pool
+birth dojo.swim on
+input 31 1 move @0
+input 339 1 crouch
+input 519 1 jump
+input 520 1
+input 521 1 jump
+input 522 1
+input 523 1 jump
+input 524 1
+input 525 1 jump
+input 526 1
+input 527 1 jump
+input 528 1
+input 529 1 jump
+input 530 1
+input 531 1 jump
+input 532 1
+input 533 1 jump
+input 534 1
+input 535 1 jump
+input 536 1
+input 537 1 jump
+input 538 1
+input 539 1 jump
+input 540 1
+input 541 1 jump
+input 542 1
+input 543 1 jump
+input 544 1
+input 545 1 jump
+input 546 1
+input 547 1 jump
+input 548 1
+input 549 1 jump
+input 550 1
+input 551 1 jump
+input 552 1
+input 553 1 jump
+input 554 1
+input 555 1 jump
+input 556 1
+input 557 1 jump
+input 558 1
+input 559 1 jump
+input 560 1
+input 561 1 jump
+input 562 1
+input 563 1 jump
+input 564 1
+input 565 1 jump
+input 566 1
+input 567 1 jump
+input 568 1
+input 569 1 jump
+input 570 1
+input 571 1 jump
+input 572 1
+input 573 1 jump
+input 574 1
+input 575 1 jump
+input 576 1
+input 577 1 jump
+input 578 1
+input 579 1 jump
+input 580 1
+input 581 1 jump
+input 582 1
+input 583 1 jump
+input 584 1
+input 585 1 jump
+input 586 1
+input 587 1 jump
+input 588 1
+input 589 1 jump
+input 590 1
+input 591 1 jump
+input 592 1
+input 593 1 jump
+input 594 1
+input 595 1 jump
+input 596 1
+input 597 1 jump
+input 598 1
+input 599 1 jump
+input 600 1
+input 601 1 jump
+input 602 1
+input 603 1 jump
+input 604 1
+input 605 1 jump
+input 606 1
+input 607 1 jump
+input 608 1
+input 609 1 jump
+input 610 1
+input 611 1 jump
+input 612 1
+input 613 1 jump
+input 614 1
+input 615 1 jump
+input 616 1
+input 617 1 jump
+input 618 1
+input 619 1 jump
+input 620 1
+input 621 1 jump
+input 622 1
+input 623 1 jump
+input 624 1
+input 625 1 jump
+input 626 1
+input 627 1 jump
+input 628 1
+input 629 1 jump
+input 630 1
+input 631 1 jump
+input 632 1
+input 633 1 jump
+input 634 1
+input 635 1 jump
+input 636 1
+input 637 1 jump
+input 638 1
+input 639 1 move @268
+input 733 1 move @270
+input 853 1 move @270 jump
+input 854 1 move @270
+end 943 711da42d

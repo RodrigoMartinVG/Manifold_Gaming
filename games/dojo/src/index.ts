@@ -12,7 +12,11 @@ import { ARMS_FEEL, ARMS_MODELS } from '@manifold/arms/models';
 // The door (stage 3c), made by art/door.py: what the machines room's door is drawn with.
 import door from '../assets/door.glb?url';
 // The lamp (stage 3e), whole and broken, made by art/lamp.py.
+import { SHINE } from '@manifold/forest';
+import { mountBeam } from '@manifold/forest/beam-view';
 import { mountCover } from '@manifold/forest/cover';
+import { mountCreatures } from '@manifold/forest/creatures-view';
+import { FOREST_MODELS } from '@manifold/forest/look';
 import { mountTrees } from '@manifold/forest/view';
 import lamp from '../assets/lamp.glb?url';
 
@@ -58,14 +62,18 @@ export async function startDojo(container: HTMLElement, o: DojoOptions = {}): Pr
       { action: 'dojo.throw', keys: ['KeyF'], pad: 2 },
       // (A click, while `view.camera aim` holds the mouse: `Mouse0`.)
       { action: ATTACK, keys: ['KeyX', 'Mouse0'], pad: 5 },
+      // (The forest's F10a) The shield held up, in the mirrors (`dojo.shield on`): Q, or the left shoulder.
+      { action: SHINE, keys: ['KeyQ'], pad: 4 },
     ],
     // Its models, by the name its appearances give (stage 2e).
-    models: { ...CHARACTER_MODELS, ...KIT_MODELS, ...ARMS_MODELS, 'dojo.door': door, 'dojo.lamp': lamp },
+    // (The forest's F10a: its mirrors, stones and the young stag, for the forest's rooms.)
+    models: { ...CHARACTER_MODELS, ...KIT_MODELS, ...ARMS_MODELS, ...FOREST_MODELS, 'dojo.door': door, 'dojo.lamp': lamp },
     // Its words, its HUD and the box at the goal (stage 3i).
     words: DOJO_WORDS,
     hud: dojoHud,
-    // (The forest's F3b, F3c) The valley room's trees, drawn in batches, and its ground's cover.
-    pieces: [dojoGoal, mountTrees, mountCover],
+    // (The forest's F3b, F3c) The valley room's trees, drawn in batches, and its ground's cover; (F10a) the young stag
+    // and its legs, the shield's light.
+    pieces: [dojoGoal, mountTrees, mountCover, mountCreatures, mountBeam],
     // What each character carries, drawn in its hands (stage 4c).
     tools: dojoTool,
     // How its weapons feel (stage 5.5g: the arms library's).

@@ -1,0 +1,23 @@
+# Manifold replay 50
+rules arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+# The paddock: on the young stag, over the fence of 2.5 m, and off it.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/rooms.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth seed 5
+birth dojo.level paddock
+input 31 1 move @34
+input 67 1 move @33
+input 78 1 use
+input 79 1
+input 80 1 move @31
+input 151 1 move @0
+input 181 1 move @0 run
+input 207 1 move @0 jump run
+input 208 1 move @0 run
+input 273 1
+input 333 1 use
+input 334 1
+end 363 d6588931

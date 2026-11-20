@@ -8,9 +8,14 @@ beforeAll(initPhysics);
 
 /**
  * Its reference replays (stage 2.5a): one per phase (two for phase 3: its machines and its light; and 4.5, the citadel),
- * and (the forest's F2e) the valley, run from its entrance to its spring.
+ * and (the forest's F2e) the valley, run from its entrance to its spring; (the forest's F10a) its rooms of the pool, the
+ * paddock, the mirrors and flight.
  */
 describeReferences('the Dojo’s reference replays, as they are in their files', DojoCartridge, REFERENCE_REPLAYS, [
+  'forest-flight',
+  'forest-mirrors',
+  'forest-paddock',
+  'forest-pool',
   'forest-valley',
   'phase-0',
   'phase-1',
