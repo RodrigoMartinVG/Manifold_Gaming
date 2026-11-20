@@ -1414,6 +1414,7 @@ describe('the ways of moving, each a record (stage 5.5e)', () => {
       'block',
       'climb',
       'crouch',
+      'fly',
       'glide',
       'hang',
       'ride',

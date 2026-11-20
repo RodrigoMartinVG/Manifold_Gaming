@@ -70,6 +70,8 @@ export interface Senses {
   readonly lift: number;
   /** (The forest's F6) The water at its place, if it can swim (`waterAt`): its surface's height and its density. */
   readonly water: { surface: number; density: number } | null;
+  /** (The forest's F9) The air at its place, if it can fly (`airAt`: the wind and the relief's lift; none without a wind). */
+  readonly air: Vec3;
 }
 
 /**
@@ -299,6 +301,17 @@ export const MODES: Record<ModeName, Mode> = {
       c.mode = 'air';
     },
   },
+  // (The forest's F9, decision 0037) Flying, off the ground, if it can: its own motion (`flyOn`: gravity, the air's
+  // drag on its speed through the air, the lift of that speed, steering), its velocity up its own business; a jump is a
+  // wing beat (`beat`), if it has the light for it.
+  fly: {
+    applies: (c) => c.can.fly === true && !c.grounded,
+    steer: (_c, now) => now,
+    vertical: (_c, _s, vUp) => vUp,
+    ownWay: true,
+    own: flyOn,
+    jump: beat,
+  },
   // (The forest's F6, decision 0032) Riding a mount: it gives up its body while it rides, so it does not move itself
   // (its mount does, with its inputs); its place is its mount's seat (the riding system's, `features/ride`).
   ride: {
@@ -308,6 +321,71 @@ export const MODES: Record<ModeName, Mode> = {
     ownWay: true,
   },
 };
+
+/**
+ * HOW A CHARACTER FLIES (the forest's F9, decision 0037), if its game gives no numbers of its own (`movement.fly`): the
+ * air's drag 0.12/m (in still air, falling, 9 m/s at most: light, the wind takes it; at 0.06, measured, a wind of 6 m/s
+ * carried it 3 m in two seconds), its lift 0.25/m (it glides level at 6.3 m/s along the ground, √(g/c)), a fifth of
+ * the drag with its wings folded; a beat 2.8 m/s up and 1.8 along; steering 3 m/s²; its light from 0 to 1, filled at
+ * 0.5 a second in full light and drained at 0.05 in none, a beat spending 0.02.
+ */
+export const FLY = {
+  drag: 0.12,
+  lift: 0.25,
+  folded: 0.2,
+  beatUp: 2.8,
+  beatAlong: 1.8,
+  control: 3,
+  most: 1,
+  fill: 0.5,
+  burn: 0.05,
+  beat: 0.02,
+} as const;
+
+/**
+ * FLYING (the forest's F9, decision 0032's equation), its own motion: v ← v + Δt·(g + L + steering) − Δt·k·|v − w|·(v − w),
+ * with w the air at its place (the wind carries it, an updraft lifts it, with no rule of their own), the lift of its
+ * speed through the air along the ground L = min(|g|, c·|v<sub>h</sub> − w<sub>h</sub>|²) up with its wings out, none
+ * folded (crouching: it dives, with less drag). Vectors and one square root.
+ */
+function flyOn(c: Character, s: Senses, m: Motion, dt: number) {
+  const f = c.movement.fly ?? FLY;
+  const { up } = s;
+  let v = vec3.add(m.vH, vec3.scale(up, m.vUp));
+  const rel = vec3.sub(v, s.air);
+  const folded = s.crouching;
+  const k = folded ? f.drag * f.folded : f.drag;
+  let a = vec3.sub(vec3.scale(up, -s.gravity), vec3.scale(rel, k * vec3.length(rel)));
+  if (!folded) {
+    const along = vec3.onPlane(rel, up);
+    a = vec3.add(a, vec3.scale(up, Math.min(s.gravity, f.lift * vec3.dot(along, along))));
+  }
+  a = vec3.add(a, vec3.scale(s.move, f.control));
+  v = vec3.add(v, vec3.scale(a, dt));
+  m.vH = vec3.onPlane(v, up);
+  m.vUp = vec3.dot(v, up);
+}
+
+/** A WING BEAT, a jump asked for while it flies: up and along what is asked, if it has the light for it, which it spends. */
+function beat(c: Character, s: Senses, m: Motion) {
+  c.jump.pending = 0;
+  const f = c.movement.fly ?? FLY;
+  const fuel = c.fuel ?? f.most;
+  if (fuel < f.beat) return;
+  c.fuel = fuel - f.beat;
+  m.vUp += f.beatUp;
+  m.vH = vec3.add(m.vH, vec3.scale(s.move, f.beatAlong));
+}
+
+/**
+ * ITS FUEL, LIGHT (the forest's F9, decision 0037): filled by the light the simulation computed at it at the step
+ * before (`character.light`) and drained in the dark, e ← e + (αL − β)·Δt, between none and its most, whatever its mode.
+ */
+export function refuel(c: Character, dt: number) {
+  if (!c.can.fly) return;
+  const f = c.movement.fly ?? FLY;
+  c.fuel = Math.min(f.most, Math.max(0, (c.fuel ?? f.most) + (f.fill * c.light - f.burn) * dt));
+}
 
 /**
  * HOW A CHARACTER SWIMS (the forest's F6), if its game gives no numbers of its own (`movement.swim`): 2.4 m/s, 3.6 hard,
@@ -454,6 +532,8 @@ const CHOICE: readonly (readonly [ModeName, Mode['applies']])[] = [
   ['swing', MODES.swing.applies],
   // (The forest's F6) In water deep enough, it swims.
   ['swim', MODES.swim.applies],
+  // (The forest's F9) Off the ground, one that can fly flies.
+  ['fly', MODES.fly.applies],
   ['crouch', (c, s) => MODES[c.mode].low === true && !s.room],
   ['climb', MODES.climb.applies],
   ['hang', MODES.hang.applies],

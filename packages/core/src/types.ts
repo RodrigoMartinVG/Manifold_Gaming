@@ -476,11 +476,30 @@ export interface Movement {
    * (1/s); and how long its breath lasts under (s).
    */
   swim?: { speed: number; run: number; acceleration: number; density: number; dive: number; drag: number; breath: number };
+  /**
+   * (The forest's F9, decision 0037) FLYING, if its game gives it (`can.fly`; absent, the defaults: `FLY`): the air's
+   * drag on its speed through the air (1/m), the lift of that speed along the ground (1/m: c·|v<sub>h</sub>|² m/s²),
+   * how much of the drag is left with its wings folded, a wing beat's push up and along what is asked (m/s), how much
+   * what is asked steers it between beats (m/s²); and its fuel, light: how much it holds, how fast the light at it
+   * fills it (a second, for each unit of light) and the dark drains it (a second), and what a beat spends.
+   */
+  fly?: {
+    drag: number;
+    lift: number;
+    folded: number;
+    beatUp: number;
+    beatAlong: number;
+    control: number;
+    most: number;
+    fill: number;
+    burn: number;
+    beat: number;
+  };
 }
 
 /** The ways of moving (stage 2b): exactly one at each step. Gliding and climbing came with stage 2c; crouching and rolling with 4b. */
 export type ModeName =
-  'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing' | 'swim' | 'ride';
+  'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing' | 'swim' | 'ride' | 'fly';
 
 /**
  * WHAT A CHARACTER CAN DO besides walking and jumping (stage 2c): each one, on or off, and it can
@@ -531,6 +550,11 @@ export interface Capabilities {
    * false: no character before the forest has it.
    */
   swim?: boolean;
+  /**
+   * (The forest's F9, decision 0037) Off the ground, it flies: wing beats that spend its light (`fuel`), gliding on its
+   * speed through the air, carried by the wind. Absent, as false: no character before the forest has it.
+   */
+  fly?: boolean;
 }
 
 /**
@@ -604,6 +628,8 @@ export interface Character {
   swingRegrab?: number;
   /** (The forest's F6) Its breath under water: seconds left; absent while it has all of it. */
   breath?: number;
+  /** (The forest's F9, decision 0037) A flyer's fuel, its light: from 0 to its most (`movement.fly.most`); absent for one that does not fly. */
+  fuel?: number;
   /**
    * (The forest's F6, decision 0032) Riding a mount: which, and its body's shape, which it gives up while it rides
    * (it sits; its mount's body is what meets the world) and takes back when it gets off. Absent: it rides nothing.

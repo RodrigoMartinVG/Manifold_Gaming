@@ -3,7 +3,7 @@ import { CHARACTER_GAP, STANDS_ON } from '../physics';
 import type { Character, Entity } from '../types';
 import type { World } from '../world';
 import { crouchPoseOf } from './body';
-import { breathe, MODES, type Motion, type Senses } from './modes';
+import { breathe, MODES, refuel, type Motion, type Senses } from './modes';
 import { pulled } from './steer';
 
 /**
@@ -87,7 +87,10 @@ const PLATFORM: Contribution = {
 /** (The forest's F6) ITS BREATH: measured whatever its mode, under the water or out of it (`breathe`). */
 const BREATH: Contribution = { velocity: (c, s, _m, dt) => breathe(c, s, dt) };
 
-export const CONTRIBUTIONS: readonly Contribution[] = [GRAVITY, CARRY, PLATFORM, BREATH];
+/** (The forest's F9) A FLYER'S FUEL: filled by the light at it, drained in the dark, whatever its mode (`refuel`). */
+const FUEL: Contribution = { velocity: (c, _s, _m, dt) => refuel(c, dt) };
+
+export const CONTRIBUTIONS: readonly Contribution[] = [GRAVITY, CARRY, PLATFORM, BREATH, FUEL];
 
 /**
  * A CHARACTER CARRIED THROUGH WHAT IS IN ITS WAY (stage 3a): its capsule swept from `from` along `by`

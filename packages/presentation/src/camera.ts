@@ -109,6 +109,19 @@ const DEAD_ZONE = { above: 0.8, below: 0.6 };
 
 /** Where it starts, and where `camera.reset` brings it without a character. */
 const START = { position: new THREE.Vector3(3.2, 2.4, 4.2), target: new THREE.Vector3(0, 1, 0) };
+
+/**
+ * HOW BIG A BODY IS FRAMED (the forest's F9, decision 0037; the F1 audit's camera): its height against the mannequin's
+ * 1.6 m, never under `SMALLEST` (a 0.6 m fairy is framed from 0.6 of the mannequin's distances, not 0.375: she would be
+ * lost in the grass). The head's height over its middle (0.6 m for the mannequin), its distances behind and above, scale
+ * with it; the mannequin's are the same numbers.
+ */
+const SMALLEST = 0.6;
+export function frameScale(e: Entity | undefined): number {
+  const s = e?.body?.shape;
+  const height = s?.kind === 'capsule' ? 2 * (s.halfHeight + s.radius) : s?.kind === 'box' ? 2 * s.halfExtents[1] : 1.6;
+  return Math.max(SMALLEST, height / 1.6);
+}
 /** How close to and how far from what it looks at the wheel or a pinch can take it, in meters. */
 const NEAREST = 0.5;
 /** Against walls (stage 3h): how far it keeps from them (the ball swept from the head, m), how close to the head it may come, and how fast it goes back out (per second). */
@@ -389,12 +402,13 @@ export function mountCamera(
     const hero = page.player();
     if (hero?.transform && hero.character) {
       const up = new THREE.Vector3(...upAt(page.session.world, hero.transform.position));
-      const head = new THREE.Vector3(...hero.transform.position).addScaledVector(up, 0.6);
+      const k = frameScale(hero);
+      const head = new THREE.Vector3(...hero.transform.position).addScaledVector(up, 0.6 * k);
       target.copy(head);
       camera.position
         .copy(head)
-        .add(new THREE.Vector3(...hero.character.facing).multiplyScalar(-5.5))
-        .addScaledVector(up, 2.2);
+        .add(new THREE.Vector3(...hero.character.facing).multiplyScalar(-5.5 * k))
+        .addScaledVector(up, 2.2 * k);
       camera.up.copy(up);
     } else {
       target.copy(START.target);
@@ -534,7 +548,7 @@ export function mountCamera(
       const heroMesh = hero && bodies.meshes.get(hero.id);
       if (mode !== 'free' && heroMesh && hero?.transform && hero.character) {
         const up = new THREE.Vector3(...upAt(world, hero.transform.position));
-        const head = heroMesh.position.clone().addScaledVector(up, 0.6);
+        const head = heroMesh.position.clone().addScaledVector(up, 0.6 * frameScale(hero));
         if (aiming()) {
           // Aiming, it moves as much as the head moved (the mouse turns it).
           const moved = head.sub(target);
@@ -661,7 +675,7 @@ export function mountCamera(
       // goes where it is put.
       if (mode !== 'free' && heroMesh && hero?.transform) {
         const up = new THREE.Vector3(...upAt(world, hero.transform.position));
-        const head = heroMesh.position.clone().addScaledVector(up, 0.6);
+        const head = heroMesh.position.clone().addScaledVector(up, 0.6 * frameScale(hero));
         const way = camera.position.clone().sub(head);
         const wants = way.length();
         if (wants > 1e-6) {

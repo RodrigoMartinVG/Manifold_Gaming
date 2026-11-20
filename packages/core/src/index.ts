@@ -47,6 +47,7 @@ export {
   upAt,
   poseOf,
   SWIM,
+  FLY,
   waterAt,
 } from './character';
 export { castHit, MOST_BACK, poseBack, rayBall, rayCapsule, shotDice, spread, type ShotHit } from './hits';

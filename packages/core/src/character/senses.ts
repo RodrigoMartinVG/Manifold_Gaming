@@ -193,6 +193,8 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
     lift: c.can.glide && (world.wind[0] !== 0 || world.wind[2] !== 0) ? airAt(world, here)[1] : 0,
     // (The forest's F6) Only a swimmer reads it.
     water: c.can.swim ? waterAt(world, here) : null,
+    // (The forest's F9) Only a flyer reads it: the air it flies through, where the game has a wind.
+    air: c.can.fly && (world.wind[0] !== 0 || world.wind[1] !== 0 || world.wind[2] !== 0) ? airAt(world, here) : [0, 0, 0],
   };
 }
 
