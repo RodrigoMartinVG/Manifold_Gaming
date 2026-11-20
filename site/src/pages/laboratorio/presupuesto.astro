@@ -75,6 +75,7 @@
         ...FLOOR,
         samples: Number(asked.get('samples') ?? FLOOR.samples),
         pixelRatio: Number(asked.get('ratio') ?? FLOOR.pixelRatio),
+        fxaa: asked.has('fxaa') ? asked.get('fxaa') === '1' : FLOOR.fxaa,
       };
       panel.dataset.samples = String(tier.samples);
       panel.dataset.ratio = String(tier.pixelRatio);

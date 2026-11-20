@@ -103,13 +103,17 @@ try {
     );
   // What each part of the look costs, the stage empty, at the tier's samples and resolution and with less.
   const parts = [];
-  for (const [samples, ratio] of [
-    [4, 1],
-    [0, 1],
-    [4, 0.75],
-    [0, 0.75],
+  for (const [samples, ratio, fxaa] of [
+    [4, 1, 0],
+    [0, 1, 0],
+    [0, 1, 1],
+    [4, 0.75, 0],
+    [0, 0.75, 0],
+    [0, 0.75, 1],
   ]) {
-    await page.goto(`http://localhost:${port}${BASE}laboratorio/presupuesto/?auto=parts&samples=${samples}&ratio=${ratio}`);
+    await page.goto(
+      `http://localhost:${port}${BASE}laboratorio/presupuesto/?auto=parts&samples=${samples}&ratio=${ratio}&fxaa=${fxaa}`,
+    );
     await page.locator('#panel[data-state="done"]').waitFor({ timeout: 300_000 });
     const got = await page.$$eval('tbody tr', (trs) =>
       trs.map((tr) => ({
@@ -118,8 +122,8 @@ try {
       })),
     );
     for (const g of got) {
-      parts.push({ samples, ratio, ...g });
-      console.log(`samples ${samples}, ratio ${ratio}: ${g.look.padEnd(22)} ${g.ms.toFixed(2)} ms`);
+      parts.push({ samples, ratio, fxaa: fxaa === 1, ...g });
+      console.log(`samples ${samples}, ratio ${ratio}${fxaa ? ', fxaa' : ''}: ${g.look.padEnd(22)} ${g.ms.toFixed(2)} ms`);
     }
   }
   Object.assign(result, { parts });

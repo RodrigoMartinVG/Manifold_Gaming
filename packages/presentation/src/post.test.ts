@@ -13,10 +13,11 @@ const renderer = (maxSamples = 8) => ({
   getPixelRatio: () => 1,
   capabilities: { maxSamples } as THREE.WebGLRenderer['capabilities'],
 });
-const chain = (maxSamples?: number) =>
+const chain = (maxSamples?: number, o: { samples?: number; fxaa?: boolean } = {}) =>
   createPostChain(renderer(maxSamples), new THREE.Scene(), new THREE.PerspectiveCamera(), {
     ...ATMOSPHERE,
-    samples: FLOOR.samples,
+    samples: o.samples ?? 4,
+    fxaa: o.fxaa ?? FLOOR.fxaa,
   });
 
 describe('the finished image’s passes (stage 5j; made sound in 5.5a)', () => {
@@ -25,16 +26,24 @@ describe('the finished image’s passes (stage 5j; made sound in 5.5a)', () => {
     expect(plain.renderTarget1.samples).toBe(0);
   });
 
-  test('the scene drawn with samples (as many as the GPU takes, at most the atmosphere’s), into half floats', () => {
-    const { composer } = chain();
-    expect([composer.renderTarget1.samples, composer.renderTarget2.samples]).toEqual([4, 4]);
+  test('the scene alone drawn with samples (as many as the GPU takes, at most the tier’s), into half floats; the chain’s targets with none (F1)', () => {
+    const { composer, scene } = chain();
+    // From 5.5a to F1 both of the composer's targets took the samples, and every pass after the scene paid their resolve.
+    expect([composer.renderTarget1.samples, composer.renderTarget2.samples]).toEqual([0, 0]);
     expect(composer.renderTarget1.texture.type).toBe(THREE.HalfFloatType);
-    expect(chain(2).composer.renderTarget1.samples).toBe(2);
-    expect(chain(0).composer.renderTarget1.samples).toBe(0);
+    expect(scene.samples).toBe(4);
+    expect(chain(2).scene.samples).toBe(2);
+    expect(chain(0).scene.samples).toBe(0);
+    expect(chain(8, { samples: 0 }).scene.samples).toBe(0);
+  });
+
+  test('with FXAA (the floor’s, F1), the finished image is smoothed in one pass, after the tone', () => {
+    expect(chain(8, { samples: 0, fxaa: true }).composer.passes.at(-1)?.constructor.name).toBe('FXAAPass');
+    expect(chain(8, { samples: 4, fxaa: false }).composer.passes.at(-1)?.constructor.name).toBe('OutputPass');
   });
 
   test('what cannot be a colour is made one before the glow spreads it; the vignette never goes below 0', () => {
-    const { composer, vignette } = chain();
+    const { composer, vignette } = chain(8, { fxaa: false });
     const kinds = composer.passes.map((p) =>
       p instanceof CountedRenderPass
         ? 'scene'

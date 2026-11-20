@@ -374,7 +374,11 @@ export function createStage(container: HTMLElement, quality: Tier = FLOOR): Stag
   /** The finished image's passes (stage 5j; `post.ts` since 5.5a): made the first time the atmosphere is on. */
   const passes = () => {
     if (composer) return composer;
-    const chain = createPostChain(renderer, scene, camera, { ...(atmosphere ?? ATMOSPHERE), samples: quality.samples });
+    const chain = createPostChain(renderer, scene, camera, {
+      ...(atmosphere ?? ATMOSPHERE),
+      samples: quality.samples,
+      fxaa: quality.fxaa,
+    });
     ({ composer, bloom, vignette } = chain);
     scenePass = chain.scene;
     bloom.enabled = glowOn;

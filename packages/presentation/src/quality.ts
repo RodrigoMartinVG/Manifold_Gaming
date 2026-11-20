@@ -18,6 +18,8 @@ export interface Tier {
   readonly pixelRatio: number;
   /** The samples a pixel of the scene takes through the finished image's passes: its anti-aliasing. */
   readonly samples: number;
+  /** Whether the finished image is smoothed in one pass (FXAA) instead, or as well. */
+  readonly fxaa: boolean;
   /** The scene's real lights, at most (the light pool's slots). */
   readonly lights: number;
   /** A texture's anisotropic filtering (the kit's floors seen at a slant). */
@@ -43,7 +45,8 @@ export const TIERS = {
     name: 'floor',
     budget: { draws: 300, triangles: 50_000 },
     pixelRatio: 1,
-    samples: 4,
+    samples: 0,
+    fxaa: true,
     lights: 6,
     anisotropy: 8,
     particles: { adds: 900, covers: 900 },

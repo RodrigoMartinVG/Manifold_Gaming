@@ -16,7 +16,15 @@ describe("the view's shape (stage 5.5g)", () => {
   test('one tier, the floor: decision 0026’s budget and every knob in one place', () => {
     expect(Object.keys(TIERS)).toEqual(['floor']);
     expect(FLOOR.budget).toEqual({ draws: 300, triangles: 50_000 });
-    expect([FLOOR.lights, FLOOR.pixelRatio, FLOOR.samples, FLOOR.cell, FLOOR.shadows]).toEqual([6, 1, 4, 16, false]);
+    // (F1, decision 0035) No samples a pixel on the floor: FXAA instead (on the Iris Plus, 10.4 ms against 15 for the look with nothing drawn).
+    expect([FLOOR.lights, FLOOR.pixelRatio, FLOOR.samples, FLOOR.fxaa, FLOOR.cell, FLOOR.shadows]).toEqual([
+      6,
+      1,
+      0,
+      true,
+      16,
+      false,
+    ]);
   });
 
   test('the far plane from the look’s fog, and the same 200 m without one', () => {
