@@ -378,6 +378,10 @@ export function createStage(container: HTMLElement, first: Tier = FLOOR): Stage 
       lights.assign(camera);
       camera.getWorldPosition(dome.position);
       renderer.info.reset();
+      // (The forest's F8) The finished image's passes, made again here if a change of tier dropped them: before,
+      // nothing made them again, and after `view.quality` the page drew without its glow and its vignette, found by
+      // the reference picture's series.
+      if (atmosphere && !composer) passes();
       if (atmosphere && composer && scenePass) {
         composer.render();
         drawn = scenePass.counted;
@@ -385,6 +389,9 @@ export function createStage(container: HTMLElement, first: Tier = FLOOR): Stage 
         renderer.render(scene, camera);
         drawn = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
       }
+      // Which way it drew, said on the page: through the finished image's passes, or plain (no look).
+      const finish = atmosphere && composer ? 'passes' : 'plain';
+      if (container.dataset.finish !== finish) container.dataset.finish = finish;
       // A moving average over about 30 frames: one frame's time jitters too much to read.
       renderMs += (performance.now() - start - renderMs) / 30;
     },

@@ -78,3 +78,23 @@ test('the reference picture: the knight on the bridge looking north, its middle 
   expect(middle).toBeGreaterThan(20);
   expect(list).toEqual([]);
 });
+
+/**
+ * (The forest's F8) THE HIGH TIER WITH ITS LOOK: switched to from the page (`view.quality high`), the prologue is drawn
+ * through its finished image's passes (its glow, its vignette), not plain. Before, a change of tier dropped them and
+ * nothing made them again: the reference picture's series found the high tier without its glow.
+ */
+test('the prologue on the high tier: drawn through its finished image’s passes, not plain', async ({ page }) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.goto('jugar/prologo/#recipe=view.quality+high');
+  await expect(game).toHaveAttribute('data-dialog', 'El puente', { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await expect(game).toHaveAttribute('data-quality', 'high');
+  await expect(game).toHaveAttribute('data-atmosphere', 'on', { timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-finish', 'passes', { timeout: 30_000 });
+  expect(list).toEqual([]);
+});
