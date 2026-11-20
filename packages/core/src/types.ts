@@ -35,6 +35,11 @@ export interface Entity {
   readonly breakable?: Breakable;
   readonly health?: Health;
   readonly projectile?: Projectile;
+  /**
+   * (The forest's F4, decision 0032) Something hangs from here: a liana, a chain, a rope, `length` m down from where
+   * the entity is. A character that can swing grabs it where its hands pass its line, and swings from it.
+   */
+  readonly anchor?: Anchor;
   /** A route (stage 4d, level format 8): points a guard patrols, there and back or round. Nothing else in it. */
   readonly route?: Route;
   /** An objective (stage 4f, level format 8): what it says, the signal that completes it, the one after it, and how it stands. */
@@ -462,13 +467,18 @@ export interface Movement {
 }
 
 /** The ways of moving (stage 2b): exactly one at each step. Gliding and climbing came with stage 2c; crouching and rolling with 4b. */
-export type ModeName = 'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang';
+export type ModeName = 'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing';
 
 /**
  * WHAT A CHARACTER CAN DO besides walking and jumping (stage 2c): each one, on or off, and it can
  * change at a step (the Dojo's `dojo.climb on`). Data, like the rest: in the hash, in snapshots, in
  * replays.
  */
+/** What hangs from an anchor (the forest's F4): how long it is, down from the anchor (m). */
+export interface Anchor {
+  length: number;
+}
+
 export interface Capabilities {
   /** One more jump in the air (as many as `movement.jump.air`). */
   doubleJump: boolean;
@@ -486,6 +496,11 @@ export interface Capabilities {
   wallJump: boolean;
   /** Falling past a ledge in front of it, it grabs it and hangs; pushing on, it climbs onto it (stage 5c). */
   ledge: boolean;
+  /**
+   * (The forest's F4) In the air, its hands passing an anchor's hanging line (a liana), it grabs it and swings from
+   * it; jumping, it lets go with what it swung. Absent, as false: no character before the forest has it.
+   */
+  swing?: boolean;
 }
 
 /**
@@ -548,6 +563,15 @@ export interface Character {
    * left), and for how many more steps it does not grab one again (having let one go).
    */
   hang: { ledge: Ledge | null; regrab: number };
+  /**
+   * (The forest's F4, decision 0032) Swinging from an anchor (a liana): which, the point it hangs from, how far from
+   * it its hands hold (|p − a| ≤ L), its velocity as it swings, where it was and where it asked to go at the last
+   * step (the controller stopping it against a trunk is what it swung into). Absent when it holds none: no hash of a
+   * world before the forest changes.
+   */
+  swing?: { anchor: EntityId; at: Vec3; length: number; velocity: Vec3; from: Vec3; want: Vec3 };
+  /** For how many more steps it does not grab an anchor again, having let one go; absent, none. */
+  swingRegrab?: number;
   /**
    * Off a wall (stage 5c): the wall it jumped off, and for how many more steps it cannot steer back
    * towards it (`lock`); and (stage 5p, decision 0031: forgiveness) the last wall it was against in the

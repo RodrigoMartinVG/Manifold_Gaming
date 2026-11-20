@@ -1409,7 +1409,18 @@ describe('across a seam (stage 3c)', () => {
  */
 describe('the ways of moving, each a record (stage 5.5e)', () => {
   test('every way of moving is one the ghosts know, and a strip in each reads back', () => {
-    expect([...MODE_NAMES].sort()).toEqual(['air', 'block', 'climb', 'crouch', 'glide', 'hang', 'roll', 'slide', 'walk']);
+    expect([...MODE_NAMES].sort()).toEqual([
+      'air',
+      'block',
+      'climb',
+      'crouch',
+      'glide',
+      'hang',
+      'roll',
+      'slide',
+      'swing',
+      'walk',
+    ]);
     for (const mode of MODE_NAMES) {
       const text = `${GHOST_HEADER} ${GHOST_FORMAT}\ngame test\nevery 6\npose 0 0 0 0 ${mode}\nend 6\n`;
       expect(ghostFromText(text).poses[0]!.mode, mode).toBe(mode);

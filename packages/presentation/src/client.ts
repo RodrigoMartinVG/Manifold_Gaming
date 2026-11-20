@@ -41,6 +41,7 @@ import { mountTouchNotice } from './touch';
 import type { Tools } from './tools';
 import { ENGINE_WORDS, languageOf, sayer, type Words } from './words';
 import { NO_FEEL, type Feel } from './feel';
+import { mountAnchors } from './anchors';
 import { createParticleService } from './particle-service';
 
 /** A recipe to start with, and where it comes from (for the warnings: "the link's recipe…"). */
@@ -308,6 +309,8 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
     rig,
     // (Stage 5k) After the camera: the walk's sway moves the eyes the rig placed, before the kick and the shake.
     mountSway(page, bodies),
+    // (The forest's F4) What hangs from an anchor: a liana's line, to the hands that hold it.
+    mountAnchors(page),
     // (Stage 5g) After the camera: its kick turns the camera as the rig placed it.
     mountFire(page, bodies, { timeScale: () => (match.paused ? 0 : match.timescale) }),
     mountDrive(page, match, rig, { controls: playerControls, buttons: o.buttons, replaying: () => replays.playing }),

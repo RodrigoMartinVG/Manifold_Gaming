@@ -3,7 +3,7 @@ import { gravityAt } from '../gravity';
 import { tractionOf } from '../materials';
 import { STANDS_ON } from '../physics';
 import { axisOf, isDown, NO_INPUT, pressed, vectorOf } from '../input';
-import type { Body, Character, Entity } from '../types';
+import type { Body, Character, Entity, EntityId } from '../types';
 import type { World } from '../world';
 import { fits, ledgeAhead, LOCK_RANGE, lockTarget, standingOn, steepFace, wallAhead } from './around';
 import { frameOf, handsOf } from './body';
@@ -118,6 +118,19 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
     const grab = ledgeAhead(world, e, here, pushingWay ?? lookingWay, radius, hands, Math.max(0.25, -m.vUp * dt + 0.05), up);
     if (grab) c.hang.ledge = grab;
   }
+  // (The forest's F4, decision 0032) An anchor's hanging line its hands pass, in the air: grabbed where they are.
+  if (c.swing === undefined && c.can.swing && !c.grounded && !c.swingRegrab) {
+    const grab = anchorAt(world, vec3.add(here, vec3.scale(up, hands)), up);
+    if (grab)
+      c.swing = {
+        anchor: grab.id,
+        at: grab.at,
+        length: grab.length,
+        velocity: [...c.velocity],
+        from: [...here],
+        want: [...here],
+      };
+  }
   // ON GROUND TOO STEEP TO STAND ON (stage 4.5b; 3b measured it: on 40° it went 14 cm in two seconds,
   // since every step it touched the ground it kept no speed). The face under its middle, steeper than
   // it stands on (a round bottom on an edge is not a slope).
@@ -206,4 +219,30 @@ export function wallToLeap(world: World, e: Entity, c: Character, s: Senses): Ve
   }
   const n = c.wallJump.near;
   return n && n.since <= c.movement.jump.coyote && !left(n.wall) ? n.wall : null;
+}
+
+/** How near an anchor's line a character's hands must pass to grab it (m), and the shortest hold (m). */
+export const ANCHOR_REACH = { near: 0.5, shortest: 1 } as const;
+
+/**
+ * THE ANCHOR WHOSE HANGING LINE PASSES NEAREST `hands` (the forest's F4), within `ANCHOR_REACH.near`: its id, its
+ * point, and how far down its line the hands hold (the swing's length, at least `ANCHOR_REACH.shortest`). The line
+ * hangs straight down from the anchor, its length long.
+ */
+export function anchorAt(world: World, hands: Vec3, up: Vec3): { id: EntityId; at: Vec3; length: number } | null {
+  let best: { id: EntityId; at: Vec3; length: number } | null = null;
+  let nearest: number = ANCHOR_REACH.near;
+  for (const e of world.with('anchor')) {
+    if (!e.transform) continue;
+    const a = e.transform.position;
+    const down = Math.max(0, Math.min(e.anchor.length, -vec3.dot(vec3.sub(hands, a), up)));
+    if (down < ANCHOR_REACH.shortest) continue;
+    const q = vec3.sub(a, vec3.scale(up, down));
+    const d = vec3.length(vec3.sub(hands, q));
+    if (d <= nearest) {
+      nearest = d;
+      best = { id: e.id, at: [...a], length: down };
+    }
+  }
+  return best;
 }

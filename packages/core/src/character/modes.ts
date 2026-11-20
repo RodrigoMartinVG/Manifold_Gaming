@@ -253,7 +253,81 @@ export const MODES: Record<ModeName, Mode> = {
     own: hangOn,
     facing: { way: (c) => (c.hang.ledge ? [...c.hang.ledge.wall] : null) },
   },
+  // (The forest's F4, decision 0032) Swinging from an anchor (a liana): a pendulum the simulation computes, its own
+  // motion (`swingOn`); gravity is its business. Its jumps in the air come back; jumping, it lets go (`letGo`).
+  swing: {
+    applies: (c) => c.swing !== undefined,
+    steer: () => [0, 0, 0],
+    holds: () => 0,
+    holdsOn: true,
+    outside: (c) => void delete c.swing,
+    reset: (c) => {
+      delete c.swing;
+      delete c.swingRegrab;
+    },
+    own: swingOn,
+    jump: letGo,
+  },
 };
+
+/** How a swing is pumped (m/s² along what is asked), what of a jump letting go adds up, for how long it does not grab again (steps). */
+export const SWING = { push: 3, jump: 0.6, regrab: 24 } as const;
+
+/**
+ * SWINGING (the forest's F4, decision 0032: "the liana is a pendulum the simulation computes, not a chain of Rapier
+ * joints"), its own motion. The hold is a constraint on its hands, |p − a| ≤ L for the anchor's point a: each step
+ * its velocity takes gravity and the push asked for, its hands move by it, and past L they are put back on the
+ * sphere, p ← a + L n with n = (p − a)/|p − a|, its velocity losing its outward part, v ← v − max(0, v · n) n. The
+ * controller still carries it (`m.own`), so a swing stops against a trunk: then what it really moved, since the last
+ * step, is its velocity. A square root (exact in IEEE arithmetic) and no trigonometry; its state is the character's
+ * own, so a prediction re-simulates it (0016). Crouching, it lets go with what it swung.
+ */
+function swingOn(c: Character, s: Senses, m: Motion, dt: number) {
+  const sw = c.swing;
+  if (!sw) return;
+  const { up, here } = s;
+  if (s.crouching) {
+    m.vH = vec3.onPlane(sw.velocity, up);
+    m.vUp = vec3.dot(sw.velocity, up);
+    delete c.swing;
+    c.swingRegrab = SWING.regrab;
+    return;
+  }
+  let v: Vec3 = vec3.length(vec3.sub(here, sw.want)) > 1e-4 ? vec3.scale(vec3.sub(here, sw.from), 1 / dt) : sw.velocity;
+  v = vec3.add(vec3.add(v, vec3.scale(up, -s.gravity * dt)), vec3.scale(s.move, SWING.push * dt));
+  const hands = vec3.add(here, vec3.scale(up, s.hands));
+  let next = vec3.add(hands, vec3.scale(v, dt));
+  const d = vec3.sub(next, sw.at);
+  const r = vec3.length(d);
+  if (r > sw.length) {
+    const n = vec3.scale(d, 1 / r);
+    next = vec3.add(sw.at, vec3.scale(n, sw.length));
+    const out = vec3.dot(v, n);
+    if (out > 0) v = vec3.sub(v, vec3.scale(n, out));
+  }
+  const step = vec3.sub(next, hands);
+  m.own = step;
+  m.vH = vec3.onPlane(v, up);
+  m.vUp = vec3.dot(v, up);
+  sw.velocity = v;
+  sw.from = [...here];
+  sw.want = vec3.add(here, step);
+}
+
+/** LETTING GO, a jump asked for while it swings: away with what it swung, and a little of a jump up. */
+function letGo(c: Character, s: Senses, m: Motion) {
+  const sw = c.swing;
+  if (!sw) return;
+  m.own = null;
+  m.vH = vec3.onPlane(sw.velocity, s.up);
+  m.vUp = vec3.dot(sw.velocity, s.up) + s.jumpSpeed * SWING.jump;
+  m.leapt = true;
+  c.jump.pending = 0;
+  c.jump.rising = true;
+  c.mode = 'air';
+  delete c.swing;
+  c.swingRegrab = SWING.regrab;
+}
 
 /** The ways of moving there are (stage 5.5e: what a ghost's file may say). */
 export const MODE_NAMES = Object.keys(MODES) as readonly ModeName[];
@@ -287,6 +361,8 @@ export const seenOf = (c: Character): number => MODES[c.mode].seen?.(c) ?? 1;
  */
 const CHOICE: readonly (readonly [ModeName, Mode['applies']])[] = [
   ['roll', MODES.roll.applies],
+  // (The forest's F4) Holding an anchor, it swings, whatever else it might do.
+  ['swing', MODES.swing.applies],
   ['crouch', (c, s) => MODES[c.mode].low === true && !s.room],
   ['climb', MODES.climb.applies],
   ['hang', MODES.hang.applies],

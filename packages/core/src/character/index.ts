@@ -260,6 +260,11 @@ export function moveCharacter(world: World, e: Entity, dt: number) {
     c.wallJump.near = null;
   c.wallJump.lock = grounded ? 0 : Math.max(0, c.wallJump.lock - 1);
   c.hang.regrab = Math.max(0, c.hang.regrab - 1);
+  // (The forest's F4) An anchor let go: a while before grabbing one again; gone when it is over.
+  if (c.swingRegrab !== undefined) {
+    if (c.swingRegrab > 1) c.swingRegrab--;
+    else delete c.swingRegrab;
+  }
   // 4b: the contributions after the controller, from where its walk left it (what it stands on, if it
   // moves). If it walked off the edge (it stood, and now it does not, without jumping), it keeps the
   // platform's velocity along the ground, as it would jumping; and from then on, it stands on nothing

@@ -235,6 +235,8 @@ export function targets(r: Reading, g: Pick<Gait, 'angle' | 'climbAngle'>): Part
   // (Stage 5c: down a wall, falling; hanging from a ledge, the climb held still, its hands on the edge.)
   if (r.mode === 'slide') return { fall: 1 };
   if (r.mode === 'hang') return { climb: 1 };
+  // (The forest's F4) Swinging from a liana: its arms up, holding, as climbing's.
+  if (r.mode === 'swing') return { climb: 1 };
   if (r.mode === 'air') {
     // Rising (fast up), and falling (from a little before the top): a jump reads its arc.
     const rise = clamp01((r.vertical + 1) / 4);
