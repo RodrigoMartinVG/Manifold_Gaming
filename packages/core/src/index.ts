@@ -84,6 +84,8 @@ export {
   type LevelOptions,
   type LevelLamp,
   type LevelSensor,
+  type LevelTerrain,
+  type TerrainLayouts,
   type LevelWatcher,
   LAMP_COLOR,
   type Look,

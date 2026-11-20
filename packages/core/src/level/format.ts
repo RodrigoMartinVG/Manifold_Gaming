@@ -1,6 +1,7 @@
 import { quat, type Quat, type Vec3 } from '@manifold/common';
 import type { Material } from '../materials';
 import type { LevelMap } from '../map';
+import type { TerrainLayout } from '../terrain';
 import type { Affordance, CollisionGroups, SignalOp } from '../types';
 
 /**
@@ -105,7 +106,7 @@ import type { Affordance, CollisionGroups, SignalOp } from '../types';
  * and cosine (`quat.fromDegrees`): the browser's would give other bits in another browser, and the
  * world must be born the same everywhere.
  */
-export const LEVEL_FORMAT = 10;
+export const LEVEL_FORMAT = 11;
 export const HEADER = '# Manifold level';
 
 /** A turn around one of the axes, as it is written. */
@@ -213,6 +214,20 @@ export interface KitPiece {
 }
 export type KitPieces = Readonly<Record<string, KitPiece>>;
 
+/**
+ * A TERRAIN (format 11, the forest's F2, decision 0034): which of the game's layouts, where its middle goes (its
+ * heights are measured from there). Its heights are made from the layout as a resource of the world's (`world.
+ * resource`): the line, never the heights, is what is written back.
+ */
+export interface LevelTerrain {
+  name: string | null;
+  layout: string;
+  center: Vec3;
+}
+
+/** A game's terrains by name (format 11): each a layout of the engine's generator. The game gives them, as its kit. */
+export type TerrainLayouts = Readonly<Record<string, TerrainLayout>>;
+
 /** A route (format 8): its name, its points, and whether it goes round. */
 export interface LevelRoute {
   name: string;
@@ -249,6 +264,8 @@ export interface Level {
   boxes: LevelBox[];
   /** Its kit pieces (format 9), in the order written. */
   kits: LevelKit[];
+  /** Its terrains (format 11), in the order written: usually one, the ground of a whole valley. */
+  terrains: LevelTerrain[];
   /** Its maps (format 7): parts drawn as text, made into boxes and zones when it is built. */
   maps: LevelMap[];
   sensors: LevelSensor[];
@@ -279,6 +296,8 @@ export interface LevelOptions {
   zones?: ZoneKinds;
   /** The game's kit (format 9): a `kit` line of a piece it does not have is an error, with its line. */
   kit?: KitPieces;
+  /** The game's terrains (format 11): a `terrain` line of a layout it does not have is an error, with its line. */
+  terrains?: TerrainLayouts;
 }
 
 /** A box's color when it is not said, and a grid's lines. */
@@ -300,6 +319,7 @@ export function emptyLevel(): Level {
     materials: {},
     boxes: [],
     kits: [],
+    terrains: [],
     maps: [],
     sensors: [],
     signals: [],

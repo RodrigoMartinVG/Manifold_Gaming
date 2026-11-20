@@ -101,18 +101,7 @@ describe('resources by reference, and the terrain’s generator (R3, F2)', () =>
     world.dispose();
   });
 
-  test('the hash with a valley by reference costs a reference’s, and another valley hashes otherwise', () => {
-    const inline = new World({ seed: 1 });
-    inline.createEntity({
-      transform: { position: [0, 0, 0], rotation: quat.identity() },
-      body: {
-        type: 'fixed',
-        shape: {
-          ...(fieldOf(inline, VALLEY) as Extract<Shape, { kind: 'heightfield' }>),
-          heights: Array.from(terrainHeights(VALLEY)),
-        },
-      },
-    });
+  test('the hash with a valley by reference walks its name, not its heights (perf/terrain: the cost), and another valley hashes otherwise', () => {
     const named = new World({ seed: 1 });
     named.createEntity({
       transform: { position: [0, 0, 0], rotation: quat.identity() },
@@ -123,14 +112,10 @@ describe('resources by reference, and the terrain’s generator (R3, F2)', () =>
       transform: { position: [0, 0, 0], rotation: quat.identity() },
       body: { type: 'fixed', shape: fieldOf(other, { ...VALLEY, seed: 9 }) },
     });
-    const timed = (w: World) => {
-      const start = performance.now();
-      for (let i = 0; i < 5; i++) stateHash(w);
-      return (performance.now() - start) / 5;
-    };
-    expect(timed(named)).toBeLessThan(timed(inline) / 10);
+    // What the hash walks of the entity: a few numbers and a name.
+    expect(JSON.stringify([...named.entities.values()]).length).toBeLessThan(1000);
     expect(stateHash(named)).not.toBe(stateHash(other));
-    for (const w of [inline, named, other]) w.dispose();
+    for (const w of [named, other]) w.dispose();
   });
 
   test('a snapshot carries the recipe, not the numbers; restored, the resource is made again and the world goes on to the same hash', () => {

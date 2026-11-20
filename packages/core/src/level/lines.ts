@@ -18,9 +18,11 @@ import {
   type LevelRoute,
   type LevelScene,
   type LevelSensor,
+  type LevelTerrain,
   type LevelWatcher,
   type Turn,
 } from './format';
+import { terrainRecipe } from '../terrain';
 import { AFFORDS, NAME, PARAMETER, ROTATE, type Extras, type LineReader } from './reader';
 
 /** A box as it is read: its groups as the line says them, `group` and `meets` apart. */
@@ -84,6 +86,7 @@ const KIT_EXTRAS: Extras<LevelKit> = {
   affords: AFFORDS,
 };
 const SENSOR_EXTRAS: Extras<LevelSensor> = { rotate: ROTATE, name: NAME, affords: AFFORDS };
+const TERRAIN_EXTRAS: Extras<LevelTerrain> = { name: NAME };
 const LAMP_EXTRAS: Extras<LevelLamp> = {
   signal: { since: 3, read: (r, l) => void (l.signal = r.followed()) },
   name: NAME,
@@ -104,6 +107,8 @@ const MATERIAL_EXTRAS: Extras<Partial<Material>> = Object.fromEntries(
  * moved or took away since.
  */
 export interface PieceItems {
+  /** A terrain (format 11): one body, the height field of its layout's heights, named by their resource. */
+  terrain: LevelTerrain;
   box: LevelBox;
   /** A piece of the game's kit (format 9): one body of its boxes, drawn with its model. */
   kit: LevelKit;
@@ -263,6 +268,51 @@ export const LINES: Lines = {
     build(world, level) {
       for (const [name, m] of Object.entries(level.materials)) world.addMaterial(name, m);
     },
+  },
+  // (Format 11, the forest's F2) Before the boxes: the ground is made first, and a level without one keeps its ids.
+  terrain: {
+    since: 11,
+    read(r, level) {
+      const layout = r.word();
+      if (!WORD.test(layout)) r.fail(`"${layout}" is not a terrain's name (like valley)`);
+      const terrains = r.reading.o.terrains;
+      if (terrains && !terrains[layout])
+        r.fail(`"${layout}" is not one of this game's terrains (${Object.keys(terrains).join(', ')})`);
+      const t: LevelTerrain = { name: null, layout, center: r.vector() };
+      r.extras(t, TERRAIN_EXTRAS);
+      level.terrains.push(t);
+    },
+    write: (level) =>
+      level.terrains.map((t) => `terrain ${t.layout}  ${numbersText(t.center)}` + (t.name ? `  name ${t.name}` : '')),
+    build(world, level) {
+      for (const terrain of level.terrains) buildPiece(world, { terrain });
+    },
+    list: (level) => level.terrains,
+    // One body that never moves: its layout's heights, made once as the world's resource and named by it, its
+    // cells' edges fixed (decision 0034); drawn as its surface.
+    make(world, t, source) {
+      const layout = world.terrains[t.layout];
+      if (!layout) throw new Error(`"${t.layout}" is not one of this game's terrains`);
+      return world.createEntity({
+        ...(t.name ? { name: t.name } : {}),
+        transform: { position: [...t.center], rotation: quat.identity() },
+        body: {
+          type: 'fixed',
+          shape: {
+            kind: 'heightfield',
+            cols: layout.cells,
+            rows: layout.cells,
+            heights: world.resource(terrainRecipe(layout)),
+            size: [layout.size, 1, layout.size],
+            fixEdges: true,
+          },
+        },
+        appearance: { shape: 'field', size: [layout.size, 1, layout.size], color: 0x6f8f4e },
+        source,
+      });
+    },
+    ...centered,
+    follow: followPlace,
   },
   box: {
     read(r, level) {

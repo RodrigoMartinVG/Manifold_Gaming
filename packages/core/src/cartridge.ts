@@ -1,7 +1,7 @@
 import type { Registry } from '@manifold/commands';
 import type { InputAction } from './input';
 import type { Profile } from './profile';
-import type { KitPieces, ZoneKinds } from './level';
+import type { KitPieces, TerrainLayouts, ZoneKinds } from './level';
 import type { Progress } from './saved';
 import type { System } from './schedule';
 import type { Damage, Entity, Event, PlayerInput } from './types';
@@ -35,6 +35,8 @@ export interface Cartridge {
   readonly versions?: Versions;
   /** Its kit of level pieces (stage 4.5e, decision 0026), if it has one: its levels' `kit` lines build with it. */
   readonly kit?: KitPieces;
+  /** ITS TERRAINS (format 11, decision 0034), by name: the layouts its levels' `terrain` lines make heights of. */
+  readonly terrains?: TerrainLayouts;
   /**
    * THE SYSTEMS IT PUTS IN THE STEP (stage R2), each in its place, right after or before a named one (`System`,
    * `schedule.ts`): a mechanism of the engine's or of a library's that runs at every step (a rope, buoyancy), which

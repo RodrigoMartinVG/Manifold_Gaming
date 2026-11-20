@@ -752,6 +752,8 @@ describe('the kinds of lines, each in one place (stage 5.5e)', () => {
   const KIT: KitPieces = {
     post: { boxes: [{ center: [0, 1, 0], half: [0.1, 1, 0.1] }], size: [0.2, 2, 0.2], model: 'test.post' },
   };
+  /** (Format 11) A small terrain of the generator's. */
+  const TERRAINS = { hills: { cells: 8, size: 16, seed: 1, octaves: [{ across: 8, height: 1 }] } };
   const EVERY = `# Manifold level ${LEVEL_FORMAT}
 title Every  kind
 spawn 0 1 0
@@ -759,6 +761,7 @@ facing 0 0 -1
 ambient 0.5
 sky 12
 material oil  friction 0.02  bounce 0  density 900  drag 0.4
+terrain hills  0 -20 0  name ground
 box 0 -0.5 0  10 0.5 10  material oil  name floor
 kit post  2 0 2  name post_a
 map -5 0 -5  1 2  g goal
@@ -782,11 +785,11 @@ scene hi when on  a:test.hi
         .filter((w) => w in LINES),
     );
     expect([...words].sort()).toEqual(Object.keys(LINES).sort());
-    const level = levelFromText(EVERY, { kit: KIT });
+    const level = levelFromText(EVERY, { kit: KIT, terrains: TERRAINS });
     // The title as written, its spaces too.
     expect(level.title).toBe('Every  kind');
-    expect(levelFromText(levelToText(level), { kit: KIT })).toEqual(level);
-    const world = new World({ seed: 1 }).attach({ kit: KIT });
+    expect(levelFromText(levelToText(level), { kit: KIT, terrains: TERRAINS })).toEqual(level);
+    const world = new World({ seed: 1 }).attach({ kit: KIT, terrains: TERRAINS });
     buildLevel(world, level);
     const kinds = new Set([...world.entities.values()].flatMap((e) => (e.source ? [pieceOf(e.source).word] : [])));
     expect([...kinds].sort()).toEqual(
@@ -795,16 +798,16 @@ scene hi when on  a:test.hi
         .sort(),
     );
     // Written back from the world, read again: the same world.
-    const again = new World({ seed: 1 }).attach({ kit: KIT });
-    buildLevel(again, levelFromText(levelToText(levelOfWorld(world)), { kit: KIT }));
+    const again = new World({ seed: 1 }).attach({ kit: KIT, terrains: TERRAINS });
+    buildLevel(again, levelFromText(levelToText(levelOfWorld(world)), { kit: KIT, terrains: TERRAINS }));
     expect(levelToText(levelOfWorld(again))).toBe(levelToText(levelOfWorld(world)));
     world.dispose();
     again.dispose();
   });
 
   test('a line of no kind is told every kind there is, the kit’s too', () => {
-    const wrong = () => levelFromText(`# Manifold level ${LEVEL_FORMAT}\nterrain 0 0 0`);
-    expect(wrong).toThrow(`"terrain" is not understood (${Object.keys(LINES).join(', ')})`);
+    const wrong = () => levelFromText(`# Manifold level ${LEVEL_FORMAT}\nriver 0 0 0`);
+    expect(wrong).toThrow(`"river" is not understood (${Object.keys(LINES).join(', ')})`);
     expect(wrong).toThrow(/ kit,/);
   });
 

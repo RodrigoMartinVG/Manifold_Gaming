@@ -10,7 +10,7 @@ import { bodyMass, PHYSICS, type PhysicsBackend, type PhysicsHit } from './physi
 
 import { VERIFIED, type Profile } from './profile';
 import type { Cartridge } from './cartridge';
-import type { KitPieces } from './level';
+import type { KitPieces, TerrainLayouts } from './level';
 import type {
   CollisionGroups,
   ComponentName,
@@ -342,6 +342,8 @@ export class World {
   }
   /** Its game's kit of level pieces (stage 4.5e, decision 0026), by name: a level's `kit` lines build with it. */
   kit: KitPieces = {};
+  /** Its game's terrains (format 11, decision 0034), by name: a level's `terrain` lines build with them. */
+  terrains: TerrainLayouts = {};
   private lastId = 0;
   /**
    * Events have TWO readers, at two rates:
@@ -798,9 +800,10 @@ export class World {
    * compare (`level.diff`). Before, each of those set what it remembered: a loaded world lost its kit
    * (and refused the host's `add kit`), and `level.diff`'s world was born without one (and threw).
    */
-  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit' | 'systems'>): this {
+  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit' | 'terrains' | 'systems'>): this {
     this.filterDamage = cartridge.filterDamage?.bind(cartridge) ?? null;
     this.kit = cartridge.kit ?? {};
+    this.terrains = cartridge.terrains ?? {};
     this.systems = scheduleOf(cartridge.systems);
     return this;
   }

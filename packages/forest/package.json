@@ -1,0 +1,17 @@
+{
+  "name": "@manifold/forest",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's library (decision 0032): what the forest's games share and is meaningless outside them, as the kit is: the valley's layout, its zones, its terrains. Rules only, without a screen.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.rules.json"
+  }
+}
