@@ -1,0 +1,26 @@
+{
+  "name": "@manifold/canopy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's platformer (decision 0032, F4): the canopy in the morning, crown to crown on lianas over the old forest; its heart the swing.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts",
+    "./play": "./src/play.ts"
+  },
+  "dependencies": {
+    "@manifold/bots": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/forest": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

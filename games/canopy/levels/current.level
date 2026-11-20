@@ -1,0 +1,18 @@
+# Manifold level 11
+# The canopy's second level (the forest's F4d): from a crown, a liana; then a gap no liana spans, glided across,
+# down onto a lower crown (the wind climbing the slope lifts a glider: the wind from the relief); then a liana again.
+title The current
+terrain valley  0 0 0  name ground
+spawn -80 35.85 -60
+facing -1 0 0
+sky 10
+kit crown  -80 35 -60  rotate y 180
+kit crown  -102 35 -60  rotate y 180
+kit crown  -123 27 -60  rotate y 180
+kit crown  -145 27 -60  rotate y 180
+sensor liana  -89.5 44.6 -60.0  0.3 0.3 0.3  length 13
+sensor liana  -132.5 36.6 -60.0  0.3 0.3 0.3  length 13
+sensor checkpoint  -80 36.5 -60  3 1.5 3  name start
+sensor checkpoint  -102 36.5 -60  3 1.5 3  name edge
+sensor checkpoint  -123 28.5 -60  3 1.5 3  name below
+sensor goal  -145 28.5 -60  3 1.5 3  name goal

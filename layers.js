@@ -60,6 +60,11 @@ export const WORKSPACES = {
     files: { 'index.ts': 'view', 'interface.ts': 'view', 'declarations.ts': 'view' },
   },
   'games/adventure': { name: '@manifold/adventure', layer: 'cartridge', files: { 'index.ts': 'view' } },
+  'games/canopy': {
+    name: '@manifold/canopy',
+    layer: 'cartridge',
+    files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
+  },
   'games/prologue': {
     name: '@manifold/prologue',
     layer: 'cartridge',

@@ -13,5 +13,10 @@
     "what": "The guardian stag (the forest's F3d), 4.5 m at the withers, standing still: moss, antlers of pale wood, spots of light. Beside it, stag.json: its legs' boxes.",
     "madeBy": "art/stag.py",
     "sha256": "cda3ae68a9ae87697436efba57777bcb9bb7424d4d5ebf6f93dabeecea91c1ff"
+  },
+  "canopy.glb": {
+    "what": "The canopy's pieces (the forest's F4d): the old tree's crown (a walkway of planks 24 m up round its trunk, its leaves, the branch a liana hangs from) and a pillar of bark to climb. Beside it, canopy.json: each piece's boxes, size and triangles.",
+    "madeBy": "art/canopy.py",
+    "sha256": "29c9902a31dcbaa7dd4a014cc70fdcea28ee0bae4751c3cc6a423ecb9b533343"
   }
 }

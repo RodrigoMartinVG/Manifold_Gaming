@@ -1,0 +1,18 @@
+# Manifold level 11
+# The canopy's first level (the forest's F4d): up a pillar of bark onto the first crown (climbing by material: only
+# bark is climbed), then two lianas, crown to crown, westward over the old forest. A fall lands on the real ground,
+# and puts the climber back on its last crown.
+title The first lianas
+terrain valley  0 0 0  name ground
+spawn -70 13.8 -30
+facing -1 0 0
+sky 9.5
+kit crown  -80 35 -30  rotate y 180
+kit pillar  -73.9 35 -30
+kit crown  -102 35 -30  rotate y 180
+kit crown  -124 35 -30  rotate y 180
+sensor liana  -89.5 44.6 -30.0  0.3 0.3 0.3  length 13
+sensor liana  -111.5 44.6 -30.0  0.3 0.3 0.3  length 13
+sensor checkpoint  -80 36.5 -30  3 1.5 3  name first
+sensor checkpoint  -102 36.5 -30  3 1.5 3  name second
+sensor goal  -124 36.5 -30  3 1.5 3  name goal

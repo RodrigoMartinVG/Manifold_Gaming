@@ -1,0 +1,24 @@
+---
+/**
+ * THE CANOPY'S PAGE (the forest's F4d, decision 0032): crown to crown on lianas over the old forest, on the
+ * games' shell. (The texts are the site's, in Spanish.)
+ */
+import GameFrame from '../../../components/GameFrame.astro';
+
+const play = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}jugar/`;
+---
+
+<GameFrame title="La copa · Manifold Gaming" back={{ href: play, label: '← Salir del valle' }} hintKey="mg-canopy-hint-seen">
+  <span slot="hint">
+    <kbd>W</kbd>
+    <kbd>A</kbd>
+    <kbd>S</kbd>
+    <kbd>D</kbd> o las flechas para caminar, <kbd>Shift</kbd> para correr, <kbd>Espacio</kbd> para saltar: en el aire, si pasás por una liana, te agarrás. Colgado, empujá hacia donde vas para tomar impulso; <kbd>Espacio</kbd> para soltarte. Contra la corteza, empujá para trepar; manteniendo <kbd>Espacio</kbd> en el aire, planeás. <kbd>Esc</kbd> o <kbd>P</kbd>: pausa y ajustes.
+  </span>
+  <script>
+    import { startCanopy } from '@manifold/canopy';
+    await startCanopy(document.getElementById('game')!);
+    window.dispatchEvent(new Event('mg-game-ready'));
+    window.addEventListener('hashchange', () => location.reload());
+  </script>
+</GameFrame>

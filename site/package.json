@@ -23,6 +23,7 @@
     "@codemirror/view": "^6.43.15",
     "@fontsource-variable/cinzel": "^5.3.0",
     "@manifold/adventure": "0.0.0",
+    "@manifold/canopy": "0.0.0",
     "@manifold/character": "0.0.0",
     "@manifold/dojo": "0.0.0",
     "@manifold/fortress": "0.0.0",

@@ -1,0 +1,27 @@
+# Manifold replay 50
+rules canopy 1 character 1 forest 2 shell 1
+# The canopy's level "first", played to its goal.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/canopy/src/references/canopy.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game canopy
+profile rapier-deterministic server 60
+input 31 1 move @270 run
+input 46 1 move @271 run
+input 49 1 move @271
+input 62 1 move @270
+input 690 1 move @90
+input 703 1 move @270 run
+input 743 1 move @270 jump run
+input 801 1 move @270
+input 819 1 move @270 jump
+input 820 1 move @270 run
+input 880 1 move @269 run
+input 907 1 move @91
+input 916 1 move @90
+input 935 1 move @270 run
+input 975 1 move @270 jump run
+input 1032 1 move @270
+input 1050 1 move @270 jump
+input 1051 1 move @270 run
+end 1118 27b58a60

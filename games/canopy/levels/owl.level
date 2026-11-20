@@ -1,0 +1,17 @@
+# Manifold level 11
+# The canopy's third level (the forest's F4d): up a taller pillar onto the oldest trees' crowns, two lianas, and on
+# the last crown, the owl's cage: the canopy's end.
+title The owl's tree
+terrain valley  0 0 0  name ground
+spawn -90 15 -90
+facing -1 0 0
+sky 10.5
+kit pillar  -93.9 40 -90
+kit crown  -100 40 -90  rotate y 180
+kit crown  -122 40 -90  rotate y 180
+kit crown  -144 40 -90  rotate y 180
+sensor liana  -109.5 49.6 -90.0  0.3 0.3 0.3  length 13
+sensor liana  -131.5 49.6 -90.0  0.3 0.3 0.3  length 13
+sensor checkpoint  -100 41.5 -90  3 1.5 3  name lowest
+sensor checkpoint  -122 41.5 -90  3 1.5 3  name middle
+sensor goal  -144 41.5 -90  3 1.5 3  name goal
