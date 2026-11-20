@@ -106,9 +106,7 @@ export function mountLights(page: GamePage, bodies: Bodies): Piece {
   return {
     welcome(session) {
       // The pool's size for this world (stage 5.5a): its lamps at the start, and what is reserved (the flash).
-      let lamps = 0;
-      for (const e of session.world.entities.values()) if (e.lamp) lamps++;
-      lights.resize(lamps);
+      lights.resize([...session.world.with('lamp')].length);
       // For the browser tests: how many lights it draws with.
       page.container.dataset.lights = String(lights.size);
     },

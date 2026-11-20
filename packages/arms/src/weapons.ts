@@ -9,6 +9,7 @@ import {
   MOST_BACK,
   NO_INPUT,
   pressed,
+  setComponent,
   shotDice,
   spread,
   upAt,
@@ -317,7 +318,7 @@ export function arms(world: World, events: readonly Event[]) {
     load(a, kind);
     world.removeEntity(zone.id);
   }
-  for (const e of world.entities.values()) {
+  for (const e of world.with('character')) {
     const w = weapon(e);
     const c = e.character;
     if (!w || !c || !e.transform || w.kind === 'none' || (e.health?.down ?? -1) >= 0) continue;
@@ -331,7 +332,7 @@ export function arms(world: World, events: readonly Event[]) {
     // (Stage 5i) Raised while `arms.ready` is held: the moment it goes up, it is heard.
     const lifting = isDown(world.inputs.get(c.player) ?? NO_INPUT, READY);
     if (lifting && !raised(e)) {
-      (e.game ??= {})[RAISED] = { since: world.tick } satisfies Raised;
+      setComponent(e, RAISED, { since: world.tick } satisfies Raised);
       world.emit({
         type: 'sound',
         sound: 'arms.ready',

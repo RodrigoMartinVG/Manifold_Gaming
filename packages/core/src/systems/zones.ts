@@ -13,8 +13,8 @@ import { quat, vec3 } from '@manifold/common';
  * step, a third of the physics; the same answer, for less.
  */
 export function sense(world: World) {
-  const movers = [...world.entities.values()].filter((e) => e.transform && e.body && e.body.type !== 'fixed');
-  for (const zone of world.entities.values()) {
+  const movers = [...world.with('body')].filter((e) => e.transform && e.body.type !== 'fixed');
+  for (const zone of world.with('sensor')) {
     const sensor = zone.sensor;
     const at = zone.transform;
     if (!sensor || !at) continue;

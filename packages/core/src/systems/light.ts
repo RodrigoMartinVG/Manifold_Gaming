@@ -67,11 +67,11 @@ export function lightAt(world: World, point: Vec3, skip?: EntityId): number {
 
 /** The lamps on, and the zones that attenuate: what the light reads, gathered once per step. */
 export function lampsOn(world: World): Entity[] {
-  return [...world.entities.values()].filter((e) => e.lamp?.on && e.transform);
+  return [...world.with('lamp')].filter((e) => e.lamp.on && e.transform);
 }
 
 export function attenuators(world: World): Entity[] {
-  return [...world.entities.values()].filter((e) => e.sensor?.params.opacity?.[0] && e.transform);
+  return [...world.with('sensor')].filter((e) => e.sensor.params.opacity?.[0] && e.transform);
 }
 
 /** How lit a point is, from these lamps, through these zones: each lamp's beam, its intensity falling to its radius. */
@@ -120,27 +120,26 @@ export function through(world: World, from: Vec3, to: Vec3, fogs: readonly Entit
  * enough as seen from it). A change in what a watcher sees is an event (`seen`, `lost`).
  */
 export function illuminate(world: World) {
-  for (const e of world.entities.values())
+  for (const e of world.with('lamp'))
     // (Stage 5e: put out by a hand, it gives no light until a hand lights it again.)
-    if (e.lamp) e.lamp.on = !e.breakable?.broken && !e.lamp.out && (e.lamp.signal === null || world.signal(e.lamp.signal) !== 0);
+    e.lamp.on = !e.breakable?.broken && !e.lamp.out && (e.lamp.signal === null || world.signal(e.lamp.signal) !== 0);
   const lamps = lampsOn(world);
   const fogs = attenuators(world);
   const characters: Entity[] = [];
   // Where each one's body is (stage 4b: crouched, lower than its center), where light and sight reach.
   const centers = new Map<EntityId, Vec3>();
-  for (const e of world.entities.values())
-    if (e.character && e.transform) {
+  for (const e of world.with('character'))
+    if (e.transform) {
       const offset = e.body ? poseOf(e.character, e.body).offset : ([0, 0, 0] as Vec3);
       const center = vec3.add(e.transform.position, quat.rotate(e.transform.rotation, offset));
       centers.set(e.id, center);
       e.character.light = lightFrom(world, center, e.id, lamps, fogs);
       characters.push(e);
     }
-  for (const e of world.entities.values())
-    if (e.lit && e.transform) e.lit.light = lightFrom(world, e.transform.position, e.id, lamps, fogs);
-  for (const eye of world.entities.values()) {
+  for (const e of world.with('lit')) if (e.transform) e.lit.light = lightFrom(world, e.transform.position, e.id, lamps, fogs);
+  for (const eye of world.with('watcher')) {
     const w = eye.watcher;
-    if (!w || !eye.transform) continue;
+    if (!eye.transform) continue;
     const from = eye.transform.position;
     const sight = eyeEmitter(eye);
     const now: EntityId[] = [];

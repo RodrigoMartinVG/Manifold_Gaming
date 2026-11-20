@@ -121,8 +121,8 @@ export function castHit(
 ): ShotHit | null {
   const radius = o.radius ?? 0;
   let hit: ShotHit | null = null;
-  for (const e of world.entities.values()) {
-    if (e.id === o.skip || !e.character || !e.body) continue;
+  for (const e of world.with('character')) {
+    if (e.id === o.skip || !e.body) continue;
     const pose = poseBack(e, o.back ?? 0);
     if (!pose) continue;
     for (const part of hitPartsOf(e.character, e.body, pose.mode)) {

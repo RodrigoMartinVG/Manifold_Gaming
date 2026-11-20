@@ -17,7 +17,7 @@ import { vec3 } from '@manifold/common';
  * Out of steps, it is gone too.
  */
 export function fly(world: World) {
-  for (const e of [...world.entities.values()]) {
+  for (const e of [...world.with('projectile')]) {
     const p = e.projectile;
     if (!p || !e.transform) continue;
     const at = e.transform.position;

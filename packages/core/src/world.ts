@@ -1,7 +1,7 @@
 import { Random, quat, vec3, type Quat, type Vec3 } from '@manifold/common';
 import { moveCharacter, stopMotion } from './character';
 
-import { COMPONENT_NAME, MAKERS } from './components';
+import { COMPONENT_NAME, COMPONENT_NAMES, MAKERS } from './components';
 import { withoutDefaults } from './defaults';
 import { EARTH, gravityAt } from './gravity';
 import { MATERIAL_NAME, MATERIALS, materialProblem, type Material } from './materials';
@@ -13,8 +13,11 @@ import type { Cartridge } from './cartridge';
 import type { KitPieces } from './level';
 import type {
   CollisionGroups,
+  ComponentName,
   ComponentSpecs,
   Components,
+  GivenAs,
+  With,
   Damage,
   Entity,
   Event,
@@ -291,11 +294,41 @@ export class World {
    * on every step. Kept where entities come, go or are renamed (`rename`); never in a snapshot.
    */
   private readonly byName = new Map<string, EntityId>();
+  /**
+   * THE ENTITIES THAT HAVE EACH COMPONENT (stage R1), in the order they were made (their ids'), which is the
+   * order the step visits them in: what `with` answers, so a system asks for what it works on instead of
+   * walking every entity. Kept where entities come and go and where a component is given or taken
+   * (`give`, `take`: the one way to, now that an entity's components are read only); never in a snapshot.
+   * Each is a `Map`, walked as `entities` is: one removed before the walk reaches it is not visited, one
+   * added (a projectile fired in the walk) is.
+   */
+  private holders = new Map<ComponentName, Map<EntityId, Entity>>(COMPONENT_NAMES.map((c) => [c, new Map()]));
 
   /** The entity whose body has this physics handle, if any. */
   entityOfHandle(handle: number): Entity | undefined {
     const id = this.byHandle.get(handle);
     return id === undefined ? undefined : this.entities.get(id);
+  }
+
+  /** An entity the world has now (made, restored), in every index. */
+  private index(e: Entity) {
+    for (const c of COMPONENT_NAMES) if (e[c] !== undefined) this.hold(e, c);
+    this.indexBody(e);
+  }
+
+  /** `e` among those with `c`, in id order (made in order, it goes last; given later, its place is found). */
+  private hold(e: Entity, c: ComponentName) {
+    const list = this.holders.get(c)!;
+    if (list.has(e.id)) return;
+    let last = -1;
+    for (const id of list.keys()) last = id;
+    if (e.id > last) {
+      list.set(e.id, e);
+      return;
+    }
+    // Given to an older entity: a new list in id order (a walk of the old one goes on over it).
+    const all = [...list.values(), e].sort((a, b) => a.id - b.id);
+    this.holders.set(c, new Map(all.map((x) => [x.id, x])));
   }
 
   private indexBody(e: Entity) {
@@ -308,8 +341,8 @@ export class World {
     }
   }
 
-  /** A body's entity forgotten by the indexes (its body removed, broken: `systems/breaks.ts`). The systems' own. */
-  forgetBody(e: Entity) {
+  /** A body's entity forgotten by the indexes (its body taken, its entity removed). */
+  private forgetBody(e: Entity) {
     if (!e.body) return;
     this.byHandle.delete(e.body.handle);
     if (this.characterBodies.delete(e.body.handle)) this.characterList = null;
@@ -455,7 +488,7 @@ export class World {
     for (const player of s.players) world.players.add(player);
     for (const e of copyData(s.entities)) {
       world.entities.set(e.id, e);
-      world.indexBody(e);
+      world.index(e);
     }
     return world;
   }
@@ -542,9 +575,9 @@ export class World {
    */
   explode(at: Vec3, radius: number, strength: number, by: EntityId | null = null): { entity: EntityId; share: number }[] {
     const pushed: { entity: EntityId; share: number }[] = [];
-    for (const e of this.entities.values()) {
+    for (const e of this.with('body')) {
       const b = e.body;
-      if (!b || !e.transform || (b.type !== 'dynamic' && !e.character)) continue;
+      if (!e.transform || (b.type !== 'dynamic' && !e.character)) continue;
       const to = vec3.sub(e.transform.position, at);
       const d = vec3.length(to);
       if (d >= radius) continue;
@@ -609,7 +642,7 @@ export class World {
   /** Gives an entity another name (stage 5.5e: through here, so `named` finds it at once). Unique, checked by whoever asks. */
   rename(e: Entity, name: string) {
     if (e.name !== undefined && this.byName.get(e.name) === e.id) this.byName.delete(e.name);
-    e.name = name;
+    (e as { name?: string }).name = name;
     this.byName.set(name, e.id);
   }
 
@@ -648,9 +681,47 @@ export class World {
       if (spec) (entity as unknown as Record<string, unknown>)[k] = make(spec, entity, this);
     }
     this.entities.set(entity.id, entity);
-    this.indexBody(entity);
+    this.index(entity);
     this.emit({ type: 'entityCreated', id: entity.id });
     return entity;
+  }
+
+  /**
+   * THE ENTITIES THAT HAVE A COMPONENT (stage R1), in the order they were made, as the step visits them:
+   * `for (const lamp of world.with('lamp'))`. Walked live, like `entities` (copy it, `[...world.with(c)]`, to
+   * walk what there was while the walk adds or removes).
+   */
+  with<C extends ComponentName>(component: C): MapIterator<With<C>> {
+    return this.holders.get(component)!.values() as MapIterator<With<C>>;
+  }
+
+  /**
+   * GIVES AN ENTITY A COMPONENT (stage R1), after it was born: made by its maker from what is asked for, as
+   * `createEntity` makes it (checked: a lamp needs a transform, a radius over 0…), or kept as it is given if
+   * it has none; one it had, replaced (a body given again is another body). The one way to: an entity's
+   * components are read only, so that `with` knows. Back, the component made.
+   */
+  give<C extends ComponentName>(e: Entity, component: C, given: GivenAs<C>): NonNullable<Entity[C]> {
+    if (this.entities.get(e.id) !== e) throw new Error(`entity ${e.id} is not this world's`);
+    // A body given again is another body: the one it had leaves the physics. Any other is just replaced.
+    if (component === 'body') this.take(e, 'body');
+    const make = (MAKERS as Partial<Record<ComponentName, (spec: unknown, e: Entity, w: World) => unknown>>)[component];
+    const value = (make ? make(given, e, this) : given) as NonNullable<Entity[C]>;
+    (e as unknown as Record<string, unknown>)[component] = value;
+    this.hold(e, component);
+    if (component === 'body' || component === 'character') this.indexBody(e);
+    return value;
+  }
+
+  /** TAKES A COMPONENT FROM AN ENTITY (stage R1): its body leaves the physics; nothing, if it had none. */
+  take(e: Entity, component: ComponentName) {
+    if (e[component] === undefined) return;
+    if (component === 'body') {
+      this.forgetBody(e);
+      this.physics.removeBody(e.body!.handle);
+    } else if (component === 'character' && e.body && this.characterBodies.delete(e.body.handle)) this.characterList = null;
+    delete (e as unknown as Record<string, unknown>)[component];
+    this.holders.get(component)!.delete(e.id);
   }
 
   removeEntity(id: EntityId) {
@@ -659,6 +730,7 @@ export class World {
     this.forgetBody(entity);
     if (entity.name !== undefined && this.byName.get(entity.name) === id) this.byName.delete(entity.name);
     if (entity.body) this.physics.removeBody(entity.body.handle);
+    for (const list of this.holders.values()) list.delete(id);
     this.entities.delete(id);
     this.emit({ type: 'entityRemoved', id });
   }
@@ -780,7 +852,7 @@ export class World {
     spin: () => spin(this),
     kinematics: () => move(this),
     characters: () => {
-      for (const e of this.entities.values()) if (e.character && e.body?.type === 'character') moveCharacter(this, e, STEP);
+      for (const e of this.with('character')) if (e.body?.type === 'character') moveCharacter(this, e, STEP);
     },
     physics: () => this.physics.step(),
     breaks: () => shatter(this),

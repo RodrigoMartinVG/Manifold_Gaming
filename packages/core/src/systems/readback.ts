@@ -7,8 +7,8 @@ import { type Vec3, vec3 } from '@manifold/common';
 export function readBack(world: World) {
   const g = world.uniformGravity();
   const gone: EntityId[] = [];
-  for (const e of world.entities.values()) {
-    if (!e.body || !e.transform || e.body.type === 'fixed') continue;
+  for (const e of world.with('body')) {
+    if (!e.transform || e.body.type === 'fixed') continue;
     // (Not copied: reading gives the body a new velocity, and no one changes one in place.)
     const before = e.body.linearVelocity;
     world.physics.read(e.body.handle, e.transform, e.body);

@@ -168,7 +168,7 @@ function dummy(world: World, zone: Entity) {
 }
 
 /** The level's stars: zones of kind `star` (while nobody has taken them). */
-const stars = (world: World) => [...world.entities.values()].filter((e) => e.sensor?.kind === 'star');
+const stars = (world: World) => [...world.with('sensor')].filter((e) => e.sensor.kind === 'star');
 
 /**
  * A LEVEL (stage 2a: from its file, `dojo.level <name>`): its boxes and its zones, and player 1's
@@ -179,17 +179,17 @@ function buildDojoLevel(world: World, level: Level) {
   // Its stars are seen (stage 2c): a small gold cube that spins, in each `star` zone. (A zone with a
   // spin and no body: the world turns it, without trigonometry.)
   for (const star of stars(world)) {
-    star.appearance = { shape: 'box', size: [0.4, 0.4, 0.4], color: 0xf0c040 };
-    star.spin = { angularVelocity: [0.4, 2, 0.3] };
+    world.give(star, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.4], color: 0xf0c040 });
+    world.give(star, 'spin', { angularVelocity: [0.4, 2, 0.3] });
   }
   // Its training dummies (stage 4c), where its `dummy` zones are; its weapons to pick up, a small bar
   // that turns, in its `weapon` zones (a dart blue, a bolt red, a stick brown).
-  for (const zone of [...world.entities.values()].filter((e) => e.sensor?.kind === 'dummy')) dummy(world, zone);
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'dummy')) dummy(world, zone);
   // Its guards (stage 4e), where its `guard` zones are, looking where the zone looks.
-  for (const zone of [...world.entities.values()].filter((e) => e.sensor?.kind === 'guard'))
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'guard'))
     guard(world, zone.transform!.position, quat.rotate(zone.transform!.rotation, [0, 0, -1]));
   // (Stage 4g) Guards with a weapon of their own, where `gunner` zones are: its kind as a rack's.
-  for (const zone of [...world.entities.values()].filter((e) => e.sensor?.kind === 'gunner'))
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'gunner'))
     guard(
       world,
       zone.transform!.position,
@@ -197,12 +197,12 @@ function buildDojoLevel(world: World, level: Level) {
       null,
       WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart',
     );
-  for (const zone of [...world.entities.values()].filter((e) => e.sensor?.kind === 'weapon')) {
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'weapon')) {
     const kind = WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart';
     // (Stage 5g) The weapon itself on its rack: its model, its look's box until it loads.
     const look = WEAPON_LOOKS[kind];
-    zone.appearance = { shape: 'box', size: [...look.size], color: look.color, model: look.model };
-    zone.spin = { angularVelocity: [0, 1.5, 0] };
+    world.give(zone, 'appearance', { shape: 'box', size: [...look.size], color: look.color, model: look.model });
+    world.give(zone, 'spin', { angularVelocity: [0, 1.5, 0] });
   }
   character(world, 1, level.spawn, level.facing, 0x93d9c9);
 }
@@ -626,7 +626,7 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
       fuses(world);
       // How many guards are down (stage 4f), and whether all of them are (stage 4g), for a level that asks
       // (its `down` and `cleared` signals, inputs).
-      const guards = [...world.entities.values()].filter((e) => e.brain);
+      const guards = [...world.with('brain')];
       const downs = guards.filter((e) => (e.health?.down ?? -1) >= 0).length;
       if (world.signals.some((g) => g.name === 'down' && g.op === 'input')) world.setSignal('down', downs);
       if (world.signals.some((g) => g.name === 'cleared' && g.op === 'input'))

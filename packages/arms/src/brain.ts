@@ -189,8 +189,8 @@ export const guardBrain: Brain = (world, self, memory) => {
       m.heard = { at: [...at], tick: world.tick };
     }
   }
-  for (const l of world.entities.values()) {
-    if (!l.lamp || !l.transform || !inSight(world, self, l.transform.position)) continue;
+  for (const l of world.with('lamp')) {
+    if (!l.transform || !inSight(world, self, l.transform.position)) continue;
     const was = m.lamps[String(l.id)];
     if (w.relight && was === true && l.lamp.out && !l.breakable?.broken && m.relight === null) {
       m.relight = l.id;
@@ -199,8 +199,8 @@ export const guardBrain: Brain = (world, self, memory) => {
     m.lamps[String(l.id)] = l.lamp.on;
   }
   if (w.notice)
-    for (const g of world.entities.values()) {
-      if (g === self || !g.brain || (g.health?.down ?? -1) < 0 || !g.transform || m.downs.includes(g.id)) continue;
+    for (const g of world.with('brain')) {
+      if (g === self || (g.health?.down ?? -1) < 0 || !g.transform || m.downs.includes(g.id)) continue;
       if (!inSight(world, self, g.transform.position)) continue;
       m.downs.push(g.id);
       m.heard = { at: [...g.transform.position], tick: world.tick };
@@ -298,8 +298,8 @@ function fairShot(
 function tokenFree(world: World, self: Entity, target: Entity, tokens: number): boolean {
   let up = 0;
   const wanting: number[] = [];
-  for (const e of world.entities.values()) {
-    if (!e.brain || !e.character || (e.health?.down ?? -1) >= 0 || !e.watcher?.sees.includes(target.id)) continue;
+  for (const e of world.with('brain')) {
+    if (!e.character || (e.health?.down ?? -1) >= 0 || !e.watcher?.sees.includes(target.id)) continue;
     if (raised(e)) up++;
     else if (gunnerOf(e).fair && world.tick >= (weapon(e)?.ready ?? Infinity)) wanting.push(e.id);
   }

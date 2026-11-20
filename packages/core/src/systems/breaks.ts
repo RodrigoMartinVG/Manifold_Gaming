@@ -10,7 +10,7 @@ import { quat, type Vec3, vec3 } from '@manifold/common';
  * least its threshold breaks it (`breakApart`).
  */
 export function shatter(world: World) {
-  for (const e of [...world.entities.values()]) {
+  for (const e of [...world.with('breakable')]) {
     const b = e.breakable;
     if (!b || b.broken || !e.body) continue;
     for (const handle of world.physics.touching(e.body.handle)) {
@@ -46,11 +46,7 @@ export function breakApart(world: World, e: Entity, by: EntityId, energy: number
         ? [e.body.shape.radius, e.body.shape.radius, e.body.shape.radius]
         : [0.1, 0.1, 0.1];
   const material = e.body?.material ?? null;
-  if (e.body) {
-    world.forgetBody(e);
-    world.physics.removeBody(e.body.handle);
-    delete e.body;
-  }
+  world.take(e, 'body');
   const pieces = Math.max(2, Math.min(6, Math.round((2 * Math.max(...half)) / 0.2)));
   const side = Math.max(0.04, (2 * Math.min(...half)) / 3);
   const color = e.appearance?.color ?? 0x8a8a8a;

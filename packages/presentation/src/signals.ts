@@ -89,8 +89,7 @@ export function mountSignals(page: GamePage, bodies: Bodies): Piece {
       if (!on.visible) return;
       const green: number[] = [];
       const red: number[] = [];
-      for (const e of world.entities.values()) {
-        if (!e.mechanism) continue;
+      for (const e of world.with('mechanism')) {
         const from = drawn(world, e.id);
         if (!from) continue;
         const into = world.signal(e.mechanism.signal) !== 0 ? green : red;

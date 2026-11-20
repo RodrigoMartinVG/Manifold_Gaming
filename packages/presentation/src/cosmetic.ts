@@ -29,8 +29,8 @@ export function createCosmeticPhysics(): CosmeticPhysics {
     pending = 0;
     physics = new RapierPhysics(gravityAt(world.gravity, [0, 0, 0]), STEP);
     // The level's still pieces (boxes and compounds of boxes: a heightfield, when the forest brings one, too).
-    for (const e of world.entities.values())
-      if (e.body?.type === 'fixed' && (e.body.shape.kind === 'box' || e.body.shape.kind === 'compound') && e.transform)
+    for (const e of world.with('body'))
+      if (e.body.type === 'fixed' && (e.body.shape.kind === 'box' || e.body.shape.kind === 'compound') && e.transform)
         physics.addBody(
           { type: 'fixed', shape: e.body.shape },
           { position: [...e.transform.position], rotation: [...e.transform.rotation] },

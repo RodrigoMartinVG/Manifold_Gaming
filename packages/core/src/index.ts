@@ -121,7 +121,10 @@ export type {
   Pose,
   CompoundPart,
   Components,
+  ComponentName,
   ComponentSpecs,
+  GivenAs,
+  With,
   Entity,
   Event,
   EntityId,
@@ -151,7 +154,7 @@ export type {
   BrainOf,
 } from './types';
 export { AFFORDANCES } from './types';
-export { component, COMPONENT_NAME, setComponent } from './components';
+export { component, COMPONENT_NAME, COMPONENT_NAMES, setComponent } from './components';
 export { VERIFIED, profileFromText, profileText, type Profile } from './profile';
 export { entityNamed, levelDiff, levelOfWorld, pieceFromLine, setField, declareBuilding } from './building';
 export { assertThat, declareChecks, readValue } from './checks';

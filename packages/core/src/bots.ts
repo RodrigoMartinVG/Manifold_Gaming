@@ -23,9 +23,9 @@ export class BotHost {
     if (!brains) return;
     const world = session.world;
     const alive = new Set<EntityId>();
-    for (const e of world.entities.values()) {
+    for (const e of world.with('brain')) {
       const c = e.character;
-      if (!e.brain || !c) continue;
+      if (!c) continue;
       alive.add(e.id);
       if (this.possessed.has(c.player)) continue;
       const brain = brains[e.brain.name];

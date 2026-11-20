@@ -200,8 +200,8 @@ export function lockTarget(world: World, e: Entity, up: Vec3): EntityId | null {
   const forward = vec3.normalize(vec3.onPlane(c.facing, up));
   let best: EntityId | null = null;
   let nearest = LOCK_RANGE;
-  for (const other of world.entities.values()) {
-    if (other.id === e.id || !other.character || !other.transform || (other.health?.down ?? -1) >= 0) continue;
+  for (const other of world.with('character')) {
+    if (other.id === e.id || !other.transform || (other.health?.down ?? -1) >= 0) continue;
     const to = vec3.onPlane(vec3.sub(other.transform.position, e.transform!.position), up);
     const d = vec3.length(to);
     if (d > nearest || d < 1e-6 || vec3.dot(to, forward) < 0) continue;

@@ -14,8 +14,8 @@ import { STEP, type World } from '../world';
  */
 export function carryAlong(world: World, kind: string, o: { grounded?: boolean } = {}) {
   const grounded = o.grounded ?? true;
-  for (const zone of world.entities.values()) {
-    if (zone.sensor?.kind !== kind) continue;
+  for (const zone of world.with('sensor')) {
+    if (zone.sensor.kind !== kind) continue;
     const flow = zone.sensor.params.flow as Vec3;
     for (const id of zone.sensor.inside) {
       const e = world.entities.get(id);

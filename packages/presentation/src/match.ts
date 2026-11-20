@@ -277,7 +277,7 @@ export function createMatch(o: {
     run: (_args, out) => {
       if (!server) return out.write('this page does not host the match: its bots think in the tab that opened it', 'warn');
       const world = server.world;
-      const bots = [...world.entities.values()].filter((e) => e.brain && e.character);
+      const bots = [...world.with('brain')].filter((e) => e.character);
       if (bots.length === 0) return out.write('no bots in this world (`dojo.guard x y z` puts a guard, in the Dojo)');
       const ago = (tick: unknown) => (typeof tick === 'number' ? `${((world.tick - tick) / 60).toFixed(1)} s ago` : '');
       const at = (p: unknown) => (Array.isArray(p) ? p.map((n: number) => n.toFixed(1)).join(' ') : '-');

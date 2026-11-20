@@ -27,7 +27,7 @@ describe("the view's shape (stage 5.5g)", () => {
     expect(farFor(ATMOSPHERE.fog.night[1])).toBeCloseTo(85 / 0.9, 9);
   });
 
-  test('the index: the entities by what they have, in id order, kept from the world’s events, made again for another world', () => {
+  test('the index: the world’s own (R1), in id order, without being told what came and went; the hero found again in another world', () => {
     const at = { position: [0, 0, 0] as [number, number, number], rotation: quat.identity() };
     let world = new World({ seed: 1 });
     const a = world.createEntity({ transform: at, lamp: { radius: 3, intensity: 1, signal: null } });
@@ -38,14 +38,11 @@ describe("the view's shape (stage 5.5g)", () => {
       () => 1,
     );
     expect(index.with('lamp').map((e) => e.id)).toEqual([a.id, b.id]);
-    // Made and gone, as the events say.
+    // Made and gone, and a lamp taken: the world's index follows, with nothing said to the view's.
     const c = world.createEntity({ transform: at, lamp: { radius: 3, intensity: 1, signal: null } });
-    index.made(c.id);
     world.removeEntity(a.id);
-    index.gone(a.id);
     expect(index.with('lamp').map((e) => e.id)).toEqual([b.id, c.id]);
-    // One that lost what it had is left out as it is read.
-    delete (c as { lamp?: unknown }).lamp;
+    world.take(c, 'lamp');
     expect(index.with('lamp').map((e) => e.id)).toEqual([b.id]);
     // Its player's character, found and kept; another world, everything again.
     expect(index.hero()).toBeUndefined();

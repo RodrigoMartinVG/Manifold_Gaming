@@ -78,8 +78,8 @@ export function guard(
   const nearest = (): string | null => {
     let best: string | null = null;
     let distance = Infinity;
-    for (const e of world.entities.values())
-      if (e.route && e.name) {
+    for (const e of world.with('route'))
+      if (e.name) {
         const d = vec3.length(vec3.sub(e.route.points[0]!, at));
         if (d < distance) {
           distance = d;

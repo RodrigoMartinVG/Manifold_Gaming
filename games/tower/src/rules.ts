@@ -45,7 +45,7 @@ function climber(world: World, player: number, at: Vec3, facing: Vec3) {
   });
 }
 
-const stars = (world: World) => [...world.entities.values()].filter((e) => e.sensor?.kind === 'star');
+const stars = (world: World) => [...world.with('sensor')].filter((e) => e.sensor.kind === 'star');
 
 /**
  * THE VERSION OF ITS RULES (stage 5.5c, decision 0033): it goes up when they change what a replay gives;
@@ -84,8 +84,8 @@ export function createTower(levels: Readonly<Record<string, Level>>): Cartridge 
       buildLevel(world, level);
       // Its stars are seen: a small gold cube that spins, in each `star` zone.
       for (const star of stars(world)) {
-        star.appearance = { shape: 'box', size: [0.4, 0.4, 0.4], color: 0xf0c040 };
-        star.spin = { angularVelocity: [0.4, 2, 0.3] };
+        world.give(star, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.4], color: 0xf0c040 });
+        world.give(star, 'spin', { angularVelocity: [0.4, 2, 0.3] });
       }
       climber(world, 1, level.spawn, level.facing);
     },

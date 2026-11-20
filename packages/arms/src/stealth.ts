@@ -188,7 +188,7 @@ export function stealth(world: World, events: readonly Event[]) {
     else p.smoke++;
     world.removeEntity(zone.id);
   }
-  for (const e of [...world.entities.values()]) {
+  for (const e of [...world.with('character')]) {
     const c = e.character;
     if (!c || !e.transform || (e.health?.down ?? -1) >= 0) continue;
     // A hand on the nearest lamp within reach: out if it gives light, lit again if a hand put it out.
@@ -196,8 +196,8 @@ export function stealth(world: World, events: readonly Event[]) {
       let near: Entity | null = null;
       let best: number = STEALTH.lamp;
       const up = upAt(world, e.transform.position);
-      for (const l of world.entities.values()) {
-        if (!l.lamp || !l.transform || l.breakable?.broken) continue;
+      for (const l of world.with('lamp')) {
+        if (!l.transform || l.breakable?.broken) continue;
         const to = vec3.sub(l.transform.position, e.transform.position);
         const d = vec3.length(vec3.onPlane(to, up));
         if (d <= best && Math.abs(vec3.dot(to, up)) <= STEALTH.high) {
@@ -344,7 +344,7 @@ const bark = (world: World, guard: Entity, sound: 'arms.huh' | 'arms.calm') =>
  * alerted again. A guard down notices nothing and starts over when up.
  */
 export function noticing(world: World, events: readonly Event[]) {
-  for (const g of world.entities.values()) {
+  for (const g of world.with('watcher')) {
     const aware = wary(g)?.aware;
     if (!aware || !g.transform || !g.watcher || !g.character) continue;
     const n =

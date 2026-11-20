@@ -1,5 +1,5 @@
 import { newCharacter } from './character';
-import type { ComponentSpecs, Entity, GameComponents } from './types';
+import type { ComponentName, ComponentSpecs, Entity, GameComponents } from './types';
 import type { World } from './world';
 import { OWNED } from './words';
 
@@ -26,9 +26,37 @@ export function setComponent<T extends object>(e: Entity, name: string, value: T
     throw new Error(
       `"${name}" is not a game component's name: it goes with its game, \`<game>.<component>\`, like \`dojo.runner\``,
     );
-  (e.game ??= {})[name] = value as unknown as GameComponents[string];
+  ((e as { game?: GameComponents }).game ??= {})[name] = value as unknown as GameComponents[string];
   return value;
 }
+
+/**
+ * EVERY COMPONENT THE WORLD INDEXES (stage R1), by name: what `world.with` answers for. Written out so that a
+ * component added to `Entity` and not here does not compile.
+ */
+const NAMED: Record<ComponentName, true> = {
+  transform: true,
+  spin: true,
+  body: true,
+  character: true,
+  appearance: true,
+  sensor: true,
+  mover: true,
+  mechanism: true,
+  lamp: true,
+  watcher: true,
+  lit: true,
+  breakable: true,
+  health: true,
+  projectile: true,
+  route: true,
+  objective: true,
+  scene: true,
+  affords: true,
+  brain: true,
+  source: true,
+};
+export const COMPONENT_NAMES = Object.keys(NAMED) as readonly ComponentName[];
 
 /** How the world makes one of its components from what is asked for: checked, with what it starts with. */
 type Maker<K extends keyof ComponentSpecs> = (spec: ComponentSpecs[K], e: Entity, world: World) => NonNullable<Entity[K]>;

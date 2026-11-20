@@ -18,43 +18,43 @@ export interface Entity {
    * Its name (stage 3b), if it has one: one word (`door_north`), the only one with it in its world.
    * What the console finds it by (`inspect door_north`), and what signals will join (3c).
    */
-  name?: string;
-  transform?: Transform;
-  spin?: Spin;
-  body?: Body;
-  character?: Character;
-  appearance?: Appearance;
-  sensor?: Sensor;
-  game?: GameComponents;
-  mover?: Mover;
-  mechanism?: Mechanism;
-  lamp?: Lamp;
-  watcher?: Watcher;
+  readonly name?: string;
+  readonly transform?: Transform;
+  readonly spin?: Spin;
+  readonly body?: Body;
+  readonly character?: Character;
+  readonly appearance?: Appearance;
+  readonly sensor?: Sensor;
+  readonly game?: GameComponents;
+  readonly mover?: Mover;
+  readonly mechanism?: Mechanism;
+  readonly lamp?: Lamp;
+  readonly watcher?: Watcher;
   /** What receives light (stage 5.5e): how lit it is at its place, each step. */
-  lit?: Lit;
-  breakable?: Breakable;
-  health?: Health;
-  projectile?: Projectile;
+  readonly lit?: Lit;
+  readonly breakable?: Breakable;
+  readonly health?: Health;
+  readonly projectile?: Projectile;
   /** A route (stage 4d, level format 8): points a guard patrols, there and back or round. Nothing else in it. */
-  route?: Route;
+  readonly route?: Route;
   /** An objective (stage 4f, level format 8): what it says, the signal that completes it, the one after it, and how it stands. */
-  objective?: Objective;
+  readonly objective?: Objective;
   /** A short scene (stage 4f, level format 8): its lines (who says which key), the signal that plays it, and whether it played. */
-  scene?: Scene;
+  readonly scene?: Scene;
   /** What it is for, as its level says (stage 4d, decision 0024: cover, something to throw…): data the brains read. */
-  affords?: Affordance[];
+  readonly affords?: Affordance[];
   /**
    * A bot's brain (stage 4e, decision 0023): which of its game's brains thinks for this character, and
    * the route it keeps to, if any. World data, so any host knows which brains to run; the brain itself
    * runs on the host, out of the hash.
    */
-  brain?: BrainOf;
+  readonly brain?: BrainOf;
   /**
    * The level's line that built it (stage 3j), as data: what `level.export` writes back. Set when a
    * level builds it, or the console adds it; kept up to date by `set`. Characters, balls, fragments,
    * what a game makes on its own, have none: they are not the level's.
    */
-  source?: LevelPiece;
+  readonly source?: LevelPiece;
 }
 
 /**
@@ -767,7 +767,21 @@ export interface ComponentSpecs {
 }
 
 /** The components an entity is created with: everything but the id, which the world gives, those of `ComponentSpecs` as they are asked for. */
-export type Components = Omit<Entity, 'id' | keyof ComponentSpecs> & Partial<ComponentSpecs>;
+export type Components = {
+  -readonly [K in Exclude<keyof Entity, 'id' | keyof ComponentSpecs>]?: Entity[K];
+} & Partial<ComponentSpecs>;
+
+/**
+ * AN ENTITY'S COMPONENTS, by name (stage R1): every one the world keeps, indexed by it (`world.with`). Not its id,
+ * its name (`world.named`) or its game's components (`game`, each game's own).
+ */
+export type ComponentName = Exclude<keyof Entity, 'id' | 'name' | 'game'>;
+
+/** An entity that has these components (what `world.with` hands out). */
+export type With<C extends ComponentName> = Entity & { readonly [K in C]-?: NonNullable<Entity[K]> };
+
+/** What `world.give` takes for a component: what its maker asks for, if it has one (`ComponentSpecs`), or the component as it is. */
+export type GivenAs<C extends ComponentName> = C extends keyof ComponentSpecs ? ComponentSpecs[C] : NonNullable<Entity[C]>;
 
 /**
  * GRAVITY, as data (decision 0012): a field that says, at every point, where "down" is and how

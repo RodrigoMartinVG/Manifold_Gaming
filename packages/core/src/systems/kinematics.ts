@@ -11,8 +11,8 @@ import { quat, vec3 } from '@manifold/common';
  * rounding does not accumulate.
  */
 export function spin(world: World) {
-  for (const e of world.entities.values()) {
-    if (!e.spin || !e.transform) continue;
+  for (const e of world.with('spin')) {
+    if (!e.transform) continue;
     const w = e.spin.angularVelocity;
     // A kinematic body is turned by the physics (with its deterministic math: see `move`); a
     // dynamic or fixed one is moved by the physics, or not at all.
@@ -32,8 +32,8 @@ export function spin(world: World) {
  */
 export function move(world: World) {
   const t = world.tick * STEP;
-  for (const e of world.entities.values()) {
-    if (!e.transform || e.body?.type !== 'kinematic') continue;
+  for (const e of world.with('body')) {
+    if (!e.transform || e.body.type !== 'kinematic') continue;
     const m = e.mover;
     if (m) {
       const phase = t % (2 * m.seconds);

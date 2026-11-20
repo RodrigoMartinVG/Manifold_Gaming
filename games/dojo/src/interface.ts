@@ -107,9 +107,9 @@ export const DOJO_WORDS = {
 } as const satisfies Words;
 
 /** Whether the world has a goal (a level with a loop to run: the course, the circuit). */
-const hasGoal = (world: World) => [...world.entities.values()].some((e) => e.sensor?.kind === 'goal');
+const hasGoal = (world: World) => [...world.with('sensor')].some((e) => e.sensor.kind === 'goal');
 /** How many stars are left in the world. */
-const starsLeft = (world: World) => [...world.entities.values()].filter((e) => e.sensor?.kind === 'star').length;
+const starsLeft = (world: World) => [...world.with('sensor')].filter((e) => e.sensor.kind === 'star').length;
 
 /**
  * THE DOJO'S HUD: in a level with a goal, the time since the character started (stopped at the goal),

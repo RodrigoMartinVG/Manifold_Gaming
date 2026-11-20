@@ -129,7 +129,7 @@ function intruder(world: World, player: number, at: Vec3, facing: Vec3) {
         seen: 0,
         relic: false,
         scrolls: 0,
-        scrollsHere: [...world.entities.values()].filter((z) => z.sensor?.kind === 'scroll').length,
+        scrollsHere: [...world.with('sensor')].filter((z) => z.sensor.kind === 'scroll').length,
         downs: 0,
       } satisfies Run,
       [POUCH]: { ...FORTRESS_TUNING.pouch } satisfies Pouch,
@@ -185,22 +185,22 @@ export function createFortress(levels: Readonly<Record<string, Level>>): Cartrid
         }
         // The flame: a small light that stays where it is until it is taken.
         if (zone.sensor.kind === 'relic') {
-          zone.appearance = { shape: 'sphere', size: [0.3, 0.3, 0.3], color: 0xffb04a };
-          zone.lamp = { radius: FORTRESS_TUNING.flame.radius, intensity: 1, signal: null, on: true };
+          world.give(zone, 'appearance', { shape: 'sphere', size: [0.3, 0.3, 0.3], color: 0xffb04a });
+          world.give(zone, 'lamp', { radius: FORTRESS_TUNING.flame.radius, intensity: 1, signal: null });
         }
         // A scroll: a small pale roll, turning slowly.
         if (zone.sensor.kind === 'scroll') {
-          zone.appearance = { shape: 'box', size: [0.12, 0.12, 0.42], color: 0xe8dcb4 };
-          zone.spin = { angularVelocity: [0, 1, 0] };
+          world.give(zone, 'appearance', { shape: 'box', size: [0.12, 0.12, 0.42], color: 0xe8dcb4 });
+          world.give(zone, 'spin', { angularVelocity: [0, 1, 0] });
         }
         if (zone.sensor.kind === 'item') {
           const kind = zone.sensor.params.kind?.[0] ?? 1;
-          zone.appearance = {
+          world.give(zone, 'appearance', {
             shape: 'sphere',
             size: kind === 3 ? [0.18, 0.18, 0.18] : [0.3, 0.3, 0.3],
             color: kind === 2 ? 0xff6a3a : kind === 3 ? 0xb4ac9e : 0x8a8a84,
-          };
-          zone.spin = { angularVelocity: [0, 1.5, 0] };
+          });
+          world.give(zone, 'spin', { angularVelocity: [0, 1.5, 0] });
         }
       }
       intruder(world, 1, level.spawn, level.facing);
@@ -215,7 +215,7 @@ export function createFortress(levels: Readonly<Record<string, Level>>): Cartrid
       arms(world, events);
       fuses(world);
       stealth(world, events);
-      const relicHere = [...world.entities.values()].some((e) => e.sensor?.kind === 'relic');
+      const relicHere = [...world.with('sensor')].some((e) => e.sensor.kind === 'relic');
       // Seen: a guard alerted by it, at this step (stage 5l: a glimpse that a guard let go is not being
       // seen; the shell's result counts the times: none, unseen).
       for (const g of world.entities.values()) {
@@ -256,7 +256,11 @@ export function createFortress(levels: Readonly<Record<string, Level>>): Cartrid
           case 'relic':
             world.removeEntity(zone.id);
             r.relic = true;
-            e.lamp = { radius: FORTRESS_TUNING.flame.radius, intensity: FORTRESS_TUNING.flame.intensity, signal: null, on: true };
+            world.give(e, 'lamp', {
+              radius: FORTRESS_TUNING.flame.radius,
+              intensity: FORTRESS_TUNING.flame.intensity,
+              signal: null,
+            });
             notice(world, e.character!.player, 'fortress.flame');
             break;
           case 'goal':

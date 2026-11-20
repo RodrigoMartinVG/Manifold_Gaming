@@ -219,7 +219,8 @@ function callIn(world: World, wave: number, place: number): number {
       const fair = { ...pace.fair!, windup: Math.max(pace.fair!.windup, role.windup), flinch: role.flinch };
       setComponent(g, GUNNER_KEY, { ...pace, fair } satisfies Gunner);
       setComponent(g, WAVE, { wave });
-      g.health = { ...g.health!, most: role.health, points: role.health };
+      g.health!.most = role.health;
+      g.health!.points = role.health;
       g.character!.movement.walk = { ...g.character!.movement.walk, speed: role.walk, run: role.run };
       g.watcher!.range = WALL_TUNING.sight.range;
       g.watcher!.cone = sinCosDegrees(WALL_TUNING.sight.degrees / 2)[1];
@@ -301,17 +302,17 @@ export function createWall(levels: Readonly<Record<string, Level>>): Cartridge {
         if (kind === 'attackers') attackersHere += zone.sensor!.params.count?.[0] ?? 1;
         if (kind === 'weapon') {
           const weapon = WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart';
-          zone.appearance = { shape: 'box', size: [0.3, 0.3, 0.7], color: 0x8a7a5a, model: `arms.${weapon}` };
-          zone.spin = { angularVelocity: [0, 1.5, 0] };
+          world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.3, 0.7], color: 0x8a7a5a, model: `arms.${weapon}` });
+          world.give(zone, 'spin', { angularVelocity: [0, 1.5, 0] });
         }
         if (kind === 'key') {
           const color = [0xd84a3a, 0x3a7ad8, 0xe0c040][(zone.sensor!.params.color?.[0] ?? 1) - 1] ?? 0xd84a3a;
-          zone.appearance = { shape: 'box', size: [0.12, 0.3, 0.06], color };
-          zone.spin = { angularVelocity: [0, 2, 0] };
+          world.give(zone, 'appearance', { shape: 'box', size: [0.12, 0.3, 0.06], color });
+          world.give(zone, 'spin', { angularVelocity: [0, 2, 0] });
         }
-        if (kind === 'health') zone.appearance = { shape: 'box', size: [0.3, 0.3, 0.3], color: 0xe8e8e0 };
-        if (kind === 'armor') zone.appearance = { shape: 'box', size: [0.4, 0.4, 0.15], color: 0x6aa86a };
-        if (kind === 'ammo') zone.appearance = { shape: 'box', size: [0.3, 0.2, 0.25], color: 0xb08a4a };
+        if (kind === 'health') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.3, 0.3], color: 0xe8e8e0 });
+        if (kind === 'armor') world.give(zone, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.15], color: 0x6aa86a });
+        if (kind === 'ammo') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.2, 0.25], color: 0xb08a4a });
       }
       const place = Math.max(0, names.indexOf(name));
       defender(world, 1, level.spawn, level.facing, place, secretsHere);

@@ -152,7 +152,7 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
   const particles = createParticleService(stage);
   // The pieces' scopes (stage 5.5g: scope.ts), ended when the page stops.
   const scopes: Scope[] = [];
-  // The entities by what they have, and this page's player (stage 5.5g: entities.ts), of the world drawn now.
+  // The entities by what they have (the world's own index since R1), and this page's player (entities.ts), of the world drawn now.
   const index = createEntityIndex(
     () => match.session.world,
     () => match.driving ?? match.me,
@@ -373,11 +373,7 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
     pieceCalls.call('beforeSteps', before);
     match.advance(dt);
     const world = match.session.world;
-    for (const ev of world.takeEvents()) {
-      if (ev.type === 'entityCreated') index.made(ev.id);
-      else if (ev.type === 'entityRemoved') index.gone(ev.id);
-      pieceCalls.call('event', ev, world);
-    }
+    for (const ev of world.takeEvents()) pieceCalls.call('event', ev, world);
     const f: Frame = { now, dt, alpha: match.alpha, world, hero: page.player() };
     pieceCalls.call('frame', f);
     // (At the world's pace, as the debris: paused, they hold; at half speed, half as fast.)

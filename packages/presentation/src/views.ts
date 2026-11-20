@@ -143,9 +143,9 @@ export function mountViews(page: GamePage, bodies: Bodies): Piece {
       if (velocityLines.visible) {
         const velocities: number[] = [];
         const facings: number[] = [];
-        for (const e of world.entities.values()) {
+        for (const e of world.with('body')) {
           const mesh = bodies.meshes.get(e.id);
-          if (!e.transform || !e.body || e.body.type === 'fixed') continue;
+          if (!e.transform || e.body.type === 'fixed') continue;
           // From where it is drawn (between steps), so the line does not lag behind the body.
           const at = mesh ? mesh.position.toArray() : e.transform.position;
           const v = e.character ? e.character.velocity : e.body.linearVelocity;

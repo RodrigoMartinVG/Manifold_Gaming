@@ -6,9 +6,9 @@ import type { World } from '../world';
  * of its history, which keeps the last `HISTORY` (the oldest goes).
  */
 export function remember(world: World) {
-  for (const e of world.entities.values()) {
+  for (const e of world.with('character')) {
     const c = e.character;
-    if (!c || !e.transform) continue;
+    if (!e.transform) continue;
     c.history.push({ position: [...e.transform.position], rotation: [...e.transform.rotation], pitch: c.pitch, mode: c.mode });
     if (c.history.length > HISTORY) c.history.splice(0, c.history.length - HISTORY);
   }

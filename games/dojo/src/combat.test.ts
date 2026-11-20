@@ -148,7 +148,7 @@ describe('the Dojo’s weapons (stage 4c)', () => {
       session.registry.run('players.join 2');
       step({ face: [0, 0, -1] });
       const runner = [...session.world.entities.values()].find((e) => e.character?.player === 2)!;
-      runner.health = { points: 100, most: 100, down: -1 };
+      session.world.give(runner, 'health', { most: 100 });
       session.world.place(runner, [-7, 1, -4]);
       let s = 0;
       for (; s < 300 && (runner.character!.history.at(-10)?.position[0] ?? -9) < -3; s++) {

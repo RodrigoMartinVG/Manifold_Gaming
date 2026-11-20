@@ -6,7 +6,7 @@ import type { World } from '../world';
  * signal is on and has not played, plays (`scene`). What they say is keys of the game's words.
  */
 export function tell(world: World) {
-  for (const e of [...world.entities.values()]) {
+  for (const e of [...world.with('objective')]) {
     const o = e.objective;
     if (o?.state !== 'active' || world.signal(o.when) === 0) continue;
     o.state = 'done';
@@ -17,9 +17,9 @@ export function tell(world: World) {
       world.emit({ type: 'objective', name: o.then!, say: next.say, state: 'active' });
     }
   }
-  for (const e of world.entities.values()) {
+  for (const e of world.with('scene')) {
     const sc = e.scene;
-    if (!sc || sc.played || world.signal(sc.when) === 0) continue;
+    if (sc.played || world.signal(sc.when) === 0) continue;
     sc.played = true;
     world.emit({ type: 'scene', name: e.name ?? String(e.id), lines: sc.lines.map((l) => ({ ...l })) });
   }

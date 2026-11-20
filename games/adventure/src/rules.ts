@@ -49,13 +49,13 @@ function buildDungeon(world: World, seed: number, depth: number) {
   for (const zone of world.entities.values()) {
     const look = zone.sensor && LOOKS[zone.sensor.kind];
     if (!look || !zone.transform) continue;
-    zone.appearance = {
+    world.give(zone, 'appearance', {
       shape: look.shape,
       size: look.size,
       color: look.color,
       ...(look.opacity ? { opacity: look.opacity } : {}),
-    };
-    if (look.spins) zone.spin = { angularVelocity: [0, 1.5, 0] };
+    });
+    if (look.spins) world.give(zone, 'spin', { angularVelocity: [0, 1.5, 0] });
   }
   return d;
 }

@@ -138,9 +138,8 @@ export function mountNav(page: GamePage): Piece {
       }
     set(edges, lines, lineColors);
     const routeLines: number[] = [];
-    for (const e of page.session.world.entities.values()) {
+    for (const e of page.session.world.with('route')) {
       const r = e.route;
-      if (!r) continue;
       const points = r.loop ? [...r.points, r.points[0]!] : r.points;
       for (let k = 1; k < points.length; k++) routeLines.push(...points[k - 1]!, ...points[k]!);
     }
