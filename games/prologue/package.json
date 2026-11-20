@@ -1,0 +1,25 @@
+{
+  "name": "@manifold/prologue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's prologue (decision 0032, F3e): three minutes at the bridge, the knight following a light across it to the spring and the stags; the first thing played in the forest, and the door to its three games.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts"
+  },
+  "dependencies": {
+    "@manifold/bots": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/forest": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

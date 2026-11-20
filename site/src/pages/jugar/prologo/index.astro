@@ -1,0 +1,25 @@
+---
+/**
+ * THE PROLOGUE'S PAGE (the forest's F3e, decision 0032): the bridge, at dusk, following a light to the spring, on the
+ * games' shell. The first thing played in the forest. (The texts are the site's, in Spanish.)
+ */
+import GameFrame from '../../../components/GameFrame.astro';
+
+const play = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}jugar/`;
+---
+
+<GameFrame title="El puente · Manifold Gaming" back={{ href: play, label: '← Salir del valle' }} hintKey="mg-prologue-hint-seen">
+  <span slot="hint">
+    <kbd>W</kbd>
+    <kbd>A</kbd>
+    <kbd>S</kbd>
+    <kbd>D</kbd> o las flechas para caminar, <kbd>Shift</kbd> para correr, <kbd>Espacio</kbd> para saltar. Seguí la luz: te espera.
+    En el claro, buscá las tres motas de luz. <kbd>Esc</kbd> o <kbd>P</kbd>: pausa y ajustes.
+  </span>
+  <script>
+    import { startPrologue } from '@manifold/prologue';
+    await startPrologue(document.getElementById('game')!);
+    window.dispatchEvent(new Event('mg-game-ready'));
+    window.addEventListener('hashchange', () => location.reload());
+  </script>
+</GameFrame>

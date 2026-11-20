@@ -1,0 +1,19 @@
+# Manifold level 11
+# The prologue (the forest's F3e, decision 0032): the valley at dusk, from its entrance in the south to the spring in
+# the north. A light floats ahead and waits; at the clearing it waits for three motes of light, gathered; then over
+# the bridge, up the creek's west bank, to the spring, where the two guardian stags stand. Its trees are the forest's,
+# planted when it is built; its route is the rules' (`rules.ts`), walkable all of it (measured with the navigation).
+title The bridge
+terrain valley  0 0 0  name ground
+spawn 30 7.6 222
+facing 0 0 -1
+sky 17.9
+box  -5 7.45 0  6 0.25 1.6  color #8a7a5a  name bridge
+sensor water  -120 2.1 110  42 1.1 42  name lake
+sensor checkpoint  14 9 4  4 2.5 4  name clearing
+sensor checkpoint  -20 9 0  3 2.5 3  name bridge_west
+sensor checkpoint  -12 7.6 -120  4 2.5 4  name west_bank
+sensor mote  -28 9.2 12  0.8 0.8 0.8
+sensor mote  26 9.2 20  0.8 0.8 0.8
+sensor mote  6 9 -24  0.8 0.8 0.8
+sensor goal  -1 12.5 -158  4 2.5 4  name spring
