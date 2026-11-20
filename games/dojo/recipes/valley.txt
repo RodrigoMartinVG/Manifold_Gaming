@@ -1,0 +1,9 @@
+# The valley: the forest's ground, whole
+# group: world
+# The forest's F2 (decisions 0032 and 0034): its whole valley, 500 × 500 m, in grey. Its ground is a height field
+# made by the engine's generator from the forest's layout, its heights a resource the ground's entity names
+# (`inspect ground`). One starts at the entrance, to the south; the spring is up to the north (−Z), past the
+# clearing and its bridge; the lake, to the southwest, is water. What is drawn is what is near: the ground in
+# patches of 32 m, built within 150 m of the camera.
+seed 5
+dojo.level valley

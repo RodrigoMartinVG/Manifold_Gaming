@@ -55,32 +55,57 @@ const below = (s: Shape): number =>
           ? 0
           : s.halfExtents[1];
 /**
- * A height field's surface (the forest's F0a): a vertex at each of its corners, two triangles a cell, facing up.
- * One mesh for the whole field; its levels of detail and patches are F3's.
+ * A HEIGHT FIELD'S PATCHES (the forest's F2d, decision 0032's piece 11: what loads by zones is the view's): its
+ * surface cut into squares of `cells` × `cells` of its cells, each built when the camera comes within `near` m of
+ * it and let go past `far` (the space between keeps one from being built and let go every frame at the edge). The
+ * simulation keeps the whole field; the page draws what is near. A valley of 500 m drawn whole was 500,000
+ * triangles; within 150 m, about 140,000 (their levels of detail are F3's).
  */
-function fieldGeometry(s: Extract<Shape, { kind: 'heightfield' }>): THREE.BufferGeometry {
+export const FIELD_PATCH = { cells: 32, near: 150, far: 190 } as const;
+
+type Field = Extract<Shape, { kind: 'heightfield' }>;
+
+/** A patch of a height field's surface, from its cell (i0, j0): a vertex at each corner, two triangles a cell, facing up. */
+function fieldPatch(s: Field, i0: number, j0: number): THREE.BufferGeometry {
   // (R3) Its numbers: a resource's name was resolved by whoever asked (`create`, from the page's world).
   if (typeof s.heights === 'string') throw new Error(`a height field naming "${s.heights}" was not resolved to be drawn`);
   const heights = s.heights;
   const across = s.cols + 1;
-  const points = new Float32Array(across * (s.rows + 1) * 3);
-  for (let i = 0; i <= s.rows; i++)
-    for (let j = 0; j <= s.cols; j++) {
-      const k = (i * across + j) * 3;
-      points[k] = -s.size[0] / 2 + (j * s.size[0]) / s.cols;
-      points[k + 1] = heights[i * across + j]! * s.size[1];
-      points[k + 2] = -s.size[2] / 2 + (i * s.size[2]) / s.rows;
+  const di = Math.min(FIELD_PATCH.cells, s.rows - i0);
+  const dj = Math.min(FIELD_PATCH.cells, s.cols - j0);
+  const dx = s.size[0] / s.cols;
+  const dz = s.size[2] / s.rows;
+  const at = (i: number, j: number) =>
+    heights[Math.max(0, Math.min(s.rows, i)) * across + Math.max(0, Math.min(s.cols, j))]! * s.size[1];
+  const points = new Float32Array((di + 1) * (dj + 1) * 3);
+  const normals = new Float32Array(points.length);
+  for (let a = 0; a <= di; a++)
+    for (let b = 0; b <= dj; b++) {
+      const i = i0 + a;
+      const j = j0 + b;
+      const k = (a * (dj + 1) + b) * 3;
+      points[k] = -s.size[0] / 2 + j * dx;
+      points[k + 1] = at(i, j);
+      points[k + 2] = -s.size[2] / 2 + i * dz;
+      // Its normal from the whole field's heights around it, so two patches meet without a seam in the light.
+      const nx = -(at(i, j + 1) - at(i, j - 1)) / (2 * dx);
+      const nz = -(at(i + 1, j) - at(i - 1, j)) / (2 * dz);
+      const n = Math.hypot(nx, 1, nz);
+      normals[k] = nx / n;
+      normals[k + 1] = 1 / n;
+      normals[k + 2] = nz / n;
     }
   const index: number[] = [];
-  for (let i = 0; i < s.rows; i++)
-    for (let j = 0; j < s.cols; j++) {
-      const a = i * across + j;
-      index.push(a, a + across, a + 1, a + 1, a + across, a + across + 1);
+  for (let a = 0; a < di; a++)
+    for (let b = 0; b < dj; b++) {
+      const c = a * (dj + 1) + b;
+      index.push(c, c + dj + 1, c + 1, c + 1, c + dj + 1, c + dj + 2);
     }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(points, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setIndex(index);
-  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
   return geometry;
 }
 /** A shadow's disc lies on +Y; it is turned to the surface it falls on. (Stage 5p) Never smaller nor fainter than this. */
@@ -121,6 +146,41 @@ export const BODIES_VARIABLES = {
  */
 export function mountBodies(page: GamePage, models: Models, o: { timeScale(): number; tools?: Tools }): Bodies {
   const { scene, camera } = page.stage;
+  /** (F2d) Each drawn height field's group, its shape (its numbers resolved), its material and its patches built, by their first cell. */
+  const fields = new Map<THREE.Group, { shape: Field; material: THREE.Material; patches: Map<string, THREE.Mesh> }>();
+  const seen = new THREE.Vector3();
+  /** Builds the patches the camera is near and lets go of those it is far from. */
+  const patchFields = () => {
+    for (const [group, f] of fields) {
+      // Gone with its entity (its patches let go with it, owned): forgotten.
+      if (!group.parent) {
+        fields.delete(group);
+        continue;
+      }
+      group.worldToLocal(seen.copy(camera.position));
+      const { shape } = f;
+      const dx = shape.size[0] / shape.cols;
+      const dz = shape.size[2] / shape.rows;
+      for (let i0 = 0; i0 < shape.rows; i0 += FIELD_PATCH.cells)
+        for (let j0 = 0; j0 < shape.cols; j0 += FIELD_PATCH.cells) {
+          const cx = -shape.size[0] / 2 + (j0 + FIELD_PATCH.cells / 2) * dx;
+          const cz = -shape.size[2] / 2 + (i0 + FIELD_PATCH.cells / 2) * dz;
+          const d = Math.hypot(cx - seen.x, cz - seen.z);
+          const key = `${i0} ${j0}`;
+          const patch = f.patches.get(key);
+          if (!patch && d < FIELD_PATCH.near) {
+            const mesh = own(new THREE.Mesh(fieldPatch(shape, i0, j0), f.material), { geometry: true });
+            if (page.stage.quality.shadows) mesh.receiveShadow = true;
+            group.add(mesh);
+            f.patches.set(key, mesh);
+          } else if (patch && d > FIELD_PATCH.far) {
+            group.remove(patch);
+            patch.geometry.dispose();
+            f.patches.delete(key);
+          }
+        }
+    }
+  };
   const meshes = new Map<EntityId, THREE.Object3D>();
   /** The model copies, by entity (their animations move on every frame). */
   const instances = new Map<EntityId, ModelInstance>();
@@ -280,10 +340,12 @@ export function mountBodies(page: GamePage, models: Models, o: { timeScale(): nu
   const shapeFor = (a: Appearance, shape?: Shape): THREE.Object3D => {
     if (a.shape === 'grid') return gridFor(a);
     const material = materialFor(a.color, a.opacity);
-    if (a.shape === 'field')
-      return shape?.kind === 'heightfield'
-        ? own(new THREE.Mesh(fieldGeometry(shape), material), { geometry: true })
-        : new THREE.Group();
+    // (F2d) Its patches, built near the camera (`frame`).
+    if (a.shape === 'field') {
+      const group = new THREE.Group();
+      if (shape?.kind === 'heightfield') fields.set(group, { shape, material, patches: new Map() });
+      return group;
+    }
     // Several boxes (stage 4a: a compound body, as a map's floor), each the shared box, scaled and placed.
     if (a.shape === 'boxes') {
       const group = new THREE.Group();
@@ -651,6 +713,7 @@ export function mountBodies(page: GamePage, models: Models, o: { timeScale(): nu
     },
     frame({ now, world, alpha, dt, hero }) {
       frame++;
+      patchFields();
       // (How much time passed for the world: paused, none; at half speed, half.)
       const time = dt * o.timeScale();
       for (const [id, mesh] of meshes) {

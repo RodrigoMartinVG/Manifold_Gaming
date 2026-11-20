@@ -1,5 +1,6 @@
 import { quat, vec3, type Vec3 } from '@manifold/common';
 import { characterParts, PLATFORMER, CHARACTER_VERSION } from '@manifold/character';
+import { FOREST_TERRAINS, FOREST_VERSION } from '@manifold/forest';
 import { KIT, KIT_VERSION } from '@manifold/kit';
 import { followPlayers, notice as tell, SHELL_VERSION } from '@manifold/shell/run';
 import {
@@ -197,6 +198,16 @@ function buildDojoLevel(world: World, level: Level) {
       null,
       WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart',
     );
+  // (The forest's F2d) Its water: the zone drawn as the water it is, its top its surface (swimming in it is F6's).
+  for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'water')) {
+    const half = zone.sensor.half;
+    world.give(zone, 'appearance', {
+      shape: 'box',
+      size: [2 * half[0], 2 * half[1], 2 * half[2]],
+      color: 0x3a6a8a,
+      opacity: 0.55,
+    });
+  }
   for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'weapon')) {
     const kind = WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart';
     // (Stage 5g) The weapon itself on its rack: its model, its look's box until it loads.
@@ -380,9 +391,11 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
   return {
     id: 'dojo',
     title: 'Dojo',
-    versions: { dojo: DOJO_VERSION, ...SHELL_VERSION, ...ARMS_VERSION, ...CHARACTER_VERSION, ...KIT_VERSION },
+    versions: { dojo: DOJO_VERSION, ...SHELL_VERSION, ...ARMS_VERSION, ...CHARACTER_VERSION, ...KIT_VERSION, ...FOREST_VERSION },
     // The games' kit of level pieces (stage 4.5e): its levels' `kit` lines build with it.
     kit: KIT,
+    // (The forest's F2d) The forest's terrains: the valley room's `terrain` line builds with them.
+    terrains: FOREST_TERRAINS,
     // Its guards' brains (stage 4e): given here by whoever hosts its matches (the page, a test); a
     // replay, which only plays the inputs they gave, does not need them.
     brains,

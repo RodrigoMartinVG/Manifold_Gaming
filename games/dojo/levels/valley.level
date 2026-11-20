@@ -1,0 +1,20 @@
+# Manifold level 11
+# The valley room (the forest's F2d, decision 0032): the forest's whole valley, 500 × 500 m, in grey, with the
+# console's full reach. Its ground is the forest's layout (`@manifold/forest`), made by the engine's generator: the
+# clearing and the bridge at its heart, the creek from the spring (north, −Z) down to the lake in the southwest,
+# the ruins to the east, the rim of hills, and the entrance to the south, where one starts. The lake is water
+# (a zone, its top the surface). A few trunks stand on the old forest's slope, to the west of the creek: what the
+# navigation asks the physics about. The trees and the look are F3's.
+title The valley
+terrain valley  0 0 0  name ground
+spawn 30 7.6 222
+facing 0 0 -1
+sky 10
+sensor water  -120 2.1 110  42 1.1 42  name lake
+box  -5 7.85 0  6 0.25 1.6  color #8a7a5a  name bridge
+box  -60 22 -40  0.6 15 0.6  color #5a4a3a  name trunk_1
+box  -72 22 -55  0.6 15 0.6  color #5a4a3a  name trunk_2
+box  -55 22 -70  0.6 15 0.6  color #5a4a3a  name trunk_3
+box  -80 22 -30  0.6 15 0.6  color #5a4a3a  name trunk_4
+box  -66 22 -85  0.6 15 0.6  color #5a4a3a  name trunk_5
+box  -90 22 -60  0.6 15 0.6  color #5a4a3a  name trunk_6
