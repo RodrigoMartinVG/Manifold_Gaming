@@ -9,6 +9,7 @@ import { fits, ledgeAhead, LOCK_RANGE, lockTarget, standingOn, steepFace, wallAh
 import { frameOf, handsOf } from './body';
 import { hold } from './hands';
 import { MODES, type Motion, type Senses } from './modes';
+import { airAt } from '../wind';
 import { arcOf, circling, isZero, turned, upAt } from './steer';
 
 /**
@@ -64,7 +65,12 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
   let wallDistance = 0;
   if (c.can.climb) {
     const towards = isZero(c.climb.wall) ? (vec3.length(move) > 0.1 ? vec3.normalize(move) : null) : c.climb.wall;
-    const found = towards ? wallAhead(world, e, feet, towards, 0.55, up) : null;
+    let found = towards ? wallAhead(world, e, feet, towards, 0.55, up) : null;
+    // (The forest's F4) Climbing by material: one that climbs only what is climbable finds no wall on anything else.
+    if (found?.entity !== undefined && c.can.climbable) {
+      const material = world.entities.get(found.entity)?.body?.material;
+      if (!(material !== undefined && world.materials[material]?.climbable)) found = null;
+    }
     c.climb.wall = found ? found.wall : [0, 0, 0];
     wallDistance = found ? found.distance : 0;
   } else c.climb.wall = [0, 0, 0];
@@ -181,6 +187,8 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
     slope,
     arced,
     jumpSpeed: arced ? arced.speed : c.movement.jump.speed,
+    // (The forest's F4) Only a glider reads it; asked only where the game has a wind.
+    lift: c.can.glide && (world.wind[0] !== 0 || world.wind[2] !== 0) ? airAt(world, here)[1] : 0,
   };
 }
 

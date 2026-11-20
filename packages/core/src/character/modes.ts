@@ -66,6 +66,8 @@ export interface Senses {
   /** Its jump's arc in steps (stage 5c), if it has one, and its jump's speed. */
   readonly arced: ReturnType<typeof arcOf> | null;
   readonly jumpSpeed: number;
+  /** (The forest's F4) What the relief lifts the air at its place (m/s up: `airAt`), 0 without a wind. */
+  readonly lift: number;
 }
 
 /**
@@ -157,7 +159,8 @@ export const MODES: Record<ModeName, Mode> = {
   },
   // Gliding (stage 2c): falling while it holds the jump, if it can; it steers more, and it falls slowly.
   glide: {
-    applies: (c, s, m) => c.can.glide && s.jumping && m.vUp < 0,
+    // (The forest's F4) In a current the relief lifts, gliding goes on while it rises.
+    applies: (c, s, m) => c.can.glide && s.jumping && (m.vUp < 0 || (s.lift > 0 && c.mode === 'glide')),
     steer: (c, now, wanted, _move, dt) => approach(now, wanted, c.movement.glide.control * dt),
     fall: (c) => c.movement.glide.fall,
   },

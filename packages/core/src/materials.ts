@@ -19,6 +19,8 @@ export interface Material {
   bounce: number;
   density: number;
   drag: number;
+  /** (The forest's F4) Whether a character that climbs only what is climbable (`can.climbable`) climbs it: bark. Absent, no. */
+  climbable?: boolean;
 }
 
 /** The engine's materials. Stone's friction and bounce are a body's when nothing is said (0.6, 0.2). */

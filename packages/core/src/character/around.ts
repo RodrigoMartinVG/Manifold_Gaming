@@ -27,7 +27,7 @@ export function wallAhead(
   direction: Vec3,
   reach: number,
   up: Vec3,
-): { wall: Vec3; distance: number } {
+): { wall: Vec3; distance: number; entity?: EntityId } {
   const none = { wall: [0, 0, 0] as Vec3, distance: 0 };
   const hit = world.castRay(from, direction, reach, { skip: e.id, dynamic: false });
   if (!hit) return none;
@@ -37,7 +37,7 @@ export function wallAhead(
   // The surface's normal points out of it, towards the character: the wall is the other way.
   const flat = vec3.sub(vec3.scale(up, along), n);
   const length = vec3.length(flat);
-  return length > 1e-6 ? { wall: vec3.scale(flat, 1 / length), distance: hit.distance } : none;
+  return length > 1e-6 ? { wall: vec3.scale(flat, 1 / length), distance: hit.distance, entity: hit.entity } : none;
 }
 
 /**

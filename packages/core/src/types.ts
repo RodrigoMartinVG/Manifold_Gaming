@@ -501,6 +501,11 @@ export interface Capabilities {
    * it; jumping, it lets go with what it swung. Absent, as false: no character before the forest has it.
    */
   swing?: boolean;
+  /**
+   * (The forest's F4, decision 0032: climbing by material) With `climb`, it climbs only what is made of a climbable
+   * material (`Material.climbable`: the old trees' bark), not any wall. Absent, any wall, as before the forest.
+   */
+  climbable?: boolean;
 }
 
 /**

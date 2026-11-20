@@ -31,9 +31,13 @@ interface Contribution {
  * 32 bits but 0.00000004 m higher, it stood a hair inside the ledge's gap, and stuck on the seam for
  * good (stage 3c). Moving out of the gap, the controller does not meet the floor at once.
  */
+/** How fast a current lifts a glider towards its rise (m/s²). */
+export const LIFT_RISE = 6;
+
 const GRAVITY: Contribution = {
   velocity(c, s, m, dt) {
     const mode = MODES[c.mode];
+    const before = m.vUp;
     const { under, up } = s;
     if (mode.holds) m.vUp = mode.holds(c, s.move);
     else if (c.grounded && !m.leapt && m.vUp <= 0 && under && (vec3.dot(under.normal, up) >= STANDS_ON || s.held)) {
@@ -50,6 +54,8 @@ const GRAVITY: Contribution = {
       c.jump.hung = next.hung;
       const fall = mode.fall?.(c);
       if (fall !== undefined) m.vUp = Math.max(m.vUp, -fall);
+      // (The forest's F4) Gliding in a current the relief lifts: towards its slow fall less the lift, at `LIFT_RISE` m/s² at most.
+      if (c.mode === 'glide' && s.lift > 0) m.vUp = Math.max(m.vUp, Math.min(s.lift - (fall ?? 0), before + LIFT_RISE * dt));
       if (arc) m.vUp = Math.max(m.vUp, -arc.terminal);
     }
   },

@@ -37,6 +37,8 @@ export interface Cartridge {
   readonly kit?: KitPieces;
   /** ITS TERRAINS (format 11, decision 0034), by name: the layouts its levels' `terrain` lines make heights of. */
   readonly terrains?: TerrainLayouts;
+  /** ITS PREVAILING WIND (the forest's F4), on the ground's plane (m/s): what the relief lifts into currents (`wind.ts`). Without it, none. */
+  readonly wind?: readonly [number, number, number];
   /**
    * THE SYSTEMS IT PUTS IN THE STEP (stage R2), each in its place, right after or before a named one (`System`,
    * `schedule.ts`): a mechanism of the engine's or of a library's that runs at every step (a rope, buoyancy), which

@@ -192,3 +192,4 @@ export {
   type ResourceRecipe,
 } from './resources';
 export { heightAt, noise, sampleHeights, terrainHeights, terrainRecipe, type TerrainLayout } from './terrain';
+export { airAt, LIFT_FADE } from './wind';

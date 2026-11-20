@@ -344,6 +344,8 @@ export class World {
   kit: KitPieces = {};
   /** Its game's terrains (format 11, decision 0034), by name: a level's `terrain` lines build with them. */
   terrains: TerrainLayouts = {};
+  /** Its game's prevailing wind (the forest's F4: `Cartridge.wind`, on the ground's plane, m/s): what the relief lifts (`wind.ts`). */
+  wind: Vec3 = [0, 0, 0];
   private lastId = 0;
   /**
    * Events have TWO readers, at two rates:
@@ -520,9 +522,23 @@ export class World {
     const problem = materialProblem(m);
     if (problem) throw new Error(`the material "${name}": ${problem}`);
     const had = this.table[name];
-    if (had && (had.friction !== m.friction || had.bounce !== m.bounce || had.density !== m.density || had.drag !== m.drag))
+    if (
+      had &&
+      (had.friction !== m.friction ||
+        had.bounce !== m.bounce ||
+        had.density !== m.density ||
+        had.drag !== m.drag ||
+        (had.climbable ?? false) !== (m.climbable ?? false))
+    )
       throw new Error(`the material "${name}" is already this world's, with other numbers`);
-    this.table[name] = { friction: m.friction, bounce: m.bounce, density: m.density, drag: m.drag };
+    // (The forest's F4) Climbable only if it says so: the field is absent otherwise, so no world before it hashes otherwise.
+    this.table[name] = {
+      friction: m.friction,
+      bounce: m.bounce,
+      density: m.density,
+      drag: m.drag,
+      ...(m.climbable ? { climbable: true } : {}),
+    };
   }
 
   /** Its signals, in the order they are computed (read only: `addSignal` and `setSignal` change them). */
@@ -800,10 +816,11 @@ export class World {
    * compare (`level.diff`). Before, each of those set what it remembered: a loaded world lost its kit
    * (and refused the host's `add kit`), and `level.diff`'s world was born without one (and threw).
    */
-  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit' | 'terrains' | 'systems'>): this {
+  attach(cartridge: Pick<Cartridge, 'filterDamage' | 'kit' | 'terrains' | 'systems' | 'wind'>): this {
     this.filterDamage = cartridge.filterDamage?.bind(cartridge) ?? null;
     this.kit = cartridge.kit ?? {};
     this.terrains = cartridge.terrains ?? {};
+    this.wind = cartridge.wind ? [...cartridge.wind] : [0, 0, 0];
     this.systems = scheduleOf(cartridge.systems);
     return this;
   }
