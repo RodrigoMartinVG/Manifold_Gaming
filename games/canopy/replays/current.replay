@@ -13,17 +13,53 @@ input 95 1 move @270 jump run
 input 152 1 move @270
 input 170 1 move @270 jump
 input 171 1 move @270 run
-input 230 1 move @271 run
-input 258 1 move @89
-input 267 1 move @90
-input 285 1 move @270 run
-input 325 1 move @270 jump run
-input 725 1 move @90 run
-input 1325 1 move @90
-input 1725 1 move @270 run
-input 1765 1 move @270
-input 1861 1 move @90
-input 1971 1 move @270
-input 2042 1 move @270 jump
-input 2043 1 move @270 run
-end 2103 b1550b89
+input 248 1 move @90
+input 275 1 move @270 run
+input 315 1 move @270 jump run
+input 372 1 move @270
+input 390 1 move @270 jump
+input 391 1 move @270 run
+input 468 1 move @90
+input 496 1 move @270 run
+input 536 1 move @270 jump run
+input 664 1 move @270 run
+input 687 1 move @268 run
+input 688 1 move @82 run
+input 689 1 move @88 run
+input 701 1 move @88 jump run
+input 720 1 move @88 run
+input 728 1 move @90
+input 759 1 move @89
+input 761 1 move @270 run
+input 801 1 move @270 jump run
+input 858 1 move @270
+input 876 1 move @270 jump
+input 877 1 move @270 run
+input 955 1 move @90
+input 983 1 move @270 run
+input 1023 1 move @270 jump run
+input 1072 1 move @271 jump run
+input 1076 1 move @272 jump run
+input 1080 1 move @273 jump run
+input 1084 1 move @274 jump run
+input 1088 1 move @275 jump run
+input 1094 1 move @276 jump run
+input 1151 1 move @277 jump run
+input 1173 1 move @277 run
+input 1196 1 move @279 run
+input 1197 1 move @99 run
+input 1207 1 move @99 jump run
+input 1228 1 move @99 run
+input 1236 1 move @26
+input 1237 1 move @23
+input 1238 1 move @20
+input 1239 1 move @18
+input 1240 1 move @16
+input 1241 1 move @14
+input 1242 1 move @12
+input 1243 1 move @11
+input 1244 1 move @10
+input 1246 1 move @9
+input 1262 1 move @180 run
+input 1302 1 move @180 jump run
+end 1440 6de6593c

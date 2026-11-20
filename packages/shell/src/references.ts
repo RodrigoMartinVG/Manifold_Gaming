@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { playReplay, replayFromText, replayOf, replayToText, versionsText, type Cartridge, type Session } from '@manifold/core';
+import {
+  playReplay,
+  replayFromText,
+  replayOf,
+  replayToText,
+  STEP,
+  versionsText,
+  type Cartridge,
+  type Session,
+} from '@manifold/core';
 
 /**
  * THE REFERENCE REPLAYS' TEST KIT (stage 5.5c, decision 0033; the references are decision 0025's): what every
@@ -26,14 +35,23 @@ export function referenceText(session: Session, about: string, recordedBy: strin
 }
 
 /**
+ * A LEVEL'S GOLD TIME FROM ITS REFERENCE RUN (phase 5's, decision 0031; the forest's F10d gave it to every forest game):
+ * 1.3 times the run, rounded up to 5 s. The run plays the level as one who knows it does, never failing; gold is a
+ * little slower than that, within reach of a player who knows it as well.
+ */
+export const goldOf = (seconds: number) => 5 * Math.ceil((1.3 * seconds - 1e-9) / 5);
+
+/**
  * THE CHECKS EVERY GAME'S REFERENCES GET: one for each name it expects, each of this engine and of this game's
- * rules (their versions), and each played back to the hash on its last line.
+ * rules (their versions), and each played back to the hash on its last line; with `levels` (the forest's F10d), each
+ * level's gold time its reference run's (`goldOf`).
  */
 export function describeReferences(
   title: string,
   cartridge: Cartridge,
   replays: Readonly<Record<string, string>>,
   names: readonly string[],
+  levels?: readonly { id: string; gold: number }[],
 ) {
   describe(title, () => {
     test('one for each, of this engine and of this game’s rules', () => {
@@ -46,6 +64,13 @@ export function describeReferences(
     });
     // (A whole level's run, thousands of steps with its bots: with every other playthrough at once, a
     // minute and more, not the 20 s a unit test gets.)
+    if (levels)
+      test('each level’s gold time: 1.3 times its reference run, rounded up to 5 s', () => {
+        for (const { id, gold } of levels) {
+          const end = replayFromText(replays[id]!).end.step;
+          expect(gold, `${id}: its run ${(end * STEP).toFixed(1)} s`).toBe(goldOf(end * STEP));
+        }
+      });
     test.each(Object.entries(replays))(
       '%s plays to the hash on its last line',
       (_, text) => {

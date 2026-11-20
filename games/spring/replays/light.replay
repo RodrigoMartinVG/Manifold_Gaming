@@ -1,0 +1,1384 @@
+# Manifold replay 50
+rules character 1 forest 3 forest.light 1 kit 1 shell 1 spring 2
+# The spring's level "light", played to its goal.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/spring/src/references/spring.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game spring
+profile rapier-deterministic server 60
+input 1 101 move @316 run
+input 31 1 move @357
+input 80 101 move @317 run
+input 113 1 move @358
+input 146 101 move @318 run
+input 179 1 move @359
+input 207 101 move @319 run
+input 209 1 face @357 forest.shine
+input 269 1 move @49
+input 304 101 move @320 run
+input 339 101 move @321 run
+input 372 101 move @322 run
+input 405 101 move @323 run
+input 433 1 move @50
+input 437 101 move @324 run
+input 468 101 move @325 run
+input 500 101 move @326 run
+input 510 1 move @49
+input 515 1 face @49.3 forest.shine
+input 575 1 move @322
+input 687 1 move @321
+input 700 1 face @321.6 forest.shine
+input 760 1 move @19
+input 797 101 move @327 run
+input 842 101 move @328 run
+input 875 101 move @329 run
+input 899 1 face @18.2 forest.shine
+input 900 100 move @198 run
+input 918 1 face @18.3 forest.shine
+input 932 1 face @18.4 forest.shine
+input 944 1 face @18.5 forest.shine
+input 954 1 face @18.6 forest.shine
+input 961 1 face @18.7 forest.shine
+input 967 1 face @18.8 forest.shine
+input 973 1 face @18.9 forest.shine
+input 977 100 move @199 run
+input 977 1 face @19 forest.shine
+input 980 100 move @199
+input 1000 1 face @18.9 forest.shine
+input 1001 100 move @19 run
+input 1001 1 move @189
+input 1006 100 move @18 run
+input 1008 100 move @17 run
+input 1012 100 move @16 run
+input 1017 100 move @15 run
+input 1028 100 move @14 run
+input 1053 100 move @13 run
+input 1066 101 move @328 run
+input 1094 101 move @327 run
+input 1119 101 move @326 run
+input 1137 100 move @12 run
+input 1142 101 move @325 run
+input 1164 101 move @324 run
+input 1184 101 move @323 run
+input 1202 101 move @322 run
+input 1210 1 move @188
+input 1220 101 move @321 run
+input 1224 1 move @143 run
+input 1233 100 move @11 run
+input 1241 100
+input 1281 101 move @320 run
+input 1327 101 move @319 run
+input 1359 101 move @318 run
+input 1382 101 move @317 run
+input 1396 101 move @316 run
+input 1405 101 move @315 run
+input 1412 101 move @314 run
+input 1416 101 move @313 run
+input 1419 101 move @312 run
+input 1421 101 move @312
+input 1422 101 move @311
+input 1424 101 move @310
+input 1425 101
+input 1461 101 move @157
+input 1463 101 move @156
+input 1465 101 move @155
+input 1467 101 move @154
+input 1469 101 move @153
+input 1472 101 move @152
+input 1475 101 move @151
+input 1476 101 move @151 run
+input 1479 101 move @150 run
+input 1482 101 move @149 run
+input 1487 101 move @148 run
+input 1493 101 move @147 run
+input 1495 101 move @147
+input 1497 101 move @147 run
+input 1499 101 move @147
+input 1500 101 move @146
+input 1501 101 move @146 run
+input 1503 101 move @146
+input 1505 101 move @146 run
+input 1507 101 move @146
+input 1508 101 move @145
+input 1509 101 move @145 run
+input 1511 101 move @145
+input 1513 101 move @145 run
+input 1515 101 move @145
+input 1517 101 move @145 run
+input 1519 101 move @145
+input 1521 101 move @145 run
+input 1522 101 move @144 run
+input 1523 101 move @144
+input 1525 101 move @144 run
+input 1527 101 move @144
+input 1529 101 move @144 run
+input 1532 101 move @144
+input 1534 101 move @144 run
+input 1536 101 move @144
+input 1538 101 move @144 run
+input 1540 101 move @144
+input 1542 101 move @144 run
+input 1544 101 move @144
+input 1546 101 move @144 run
+input 1548 101 move @143
+input 1550 101 move @143 run
+input 1552 101 move @143
+input 1554 101 move @143 run
+input 1556 101 move @143
+input 1558 101 move @143 run
+input 1560 101 move @143
+input 1562 101 move @143 run
+input 1564 101 move @143
+input 1566 101 move @143 run
+input 1568 101 move @143
+input 1570 101 move @143 run
+input 1572 101 move @143
+input 1574 101 move @143 run
+input 1576 101 move @143
+input 1578 101 move @143 run
+input 1580 101 move @143
+input 1582 101 move @143 run
+input 1584 101 move @143
+input 1586 101 move @143 run
+input 1588 101 move @143
+input 1590 101 move @143 run
+input 1592 101 move @143
+input 1594 101 move @143 run
+input 1596 101 move @143
+input 1599 101 move @143 run
+input 1604 101 move @143
+input 1606 101 move @143 run
+input 1608 101 move @143
+input 1610 101 move @143 run
+input 1611 101 move @143
+input 1612 101 move @143 run
+input 1614 101 move @143
+input 1616 101 move @143 run
+input 1618 101 move @143
+input 1620 101 move @143 run
+input 1622 101 move @143
+input 1625 101 move @143 run
+input 1630 101 move @143
+input 1632 101 move @143 run
+input 1634 101 move @143
+input 1636 101 move @143 run
+input 1638 101 move @143
+input 1640 101 move @143 run
+input 1642 101 move @143
+input 1644 101 move @143 run
+input 1646 101 move @143
+input 1648 101 move @143 run
+input 1650 101 move @143
+input 1652 101 move @143 run
+input 1655 101 move @143
+input 1657 101 move @143 run
+input 1659 101 move @143
+input 1661 101 move @143 run
+input 1663 101 move @143
+input 1664 101 move @143 run
+input 1665 101 move @143
+input 1667 101 move @143 run
+input 1669 101 move @143
+input 1671 101 move @143 run
+input 1673 101 move @143
+input 1675 101 move @143 run
+input 1678 101 move @143
+input 1680 101 move @143 run
+input 1682 101 move @143
+input 1684 101 move @143 run
+input 1686 101 move @143
+input 1688 101 move @143 run
+input 1690 101 move @143
+input 1692 101 move @143 run
+input 1694 101 move @143
+input 1696 101 move @143 run
+input 1698 101 move @143
+input 1700 101 move @143 run
+input 1702 101 move @143
+input 1704 101 move @143 run
+input 1706 101 move @143
+input 1708 101 move @143 run
+input 1710 101 move @143
+input 1712 101 move @143 run
+input 1714 101 move @143
+input 1716 101 move @143 run
+input 1718 101 move @143
+input 1720 101 move @143 run
+input 1722 101 move @143
+input 1724 101 move @143 run
+input 1726 101 move @143
+input 1728 101 move @143 run
+input 1730 101 move @143
+input 1732 101 move @143 run
+input 1734 101 move @143
+input 1736 101 move @143 run
+input 1738 101 move @143
+input 1740 101 move @143 run
+input 1742 101 move @143
+input 1744 101 move @143 run
+input 1746 101 move @143
+input 1748 101 move @143 run
+input 1750 101 move @143
+input 1752 101 move @143 run
+input 1754 101 move @143
+input 1756 101 move @143 run
+input 1758 101 move @143
+input 1760 101 move @143 run
+input 1762 101 move @143
+input 1764 101 move @143 run
+input 1766 101 move @143
+input 1769 101 move @143 run
+input 1774 101 move @143
+input 1776 101 move @143 run
+input 1778 101 move @143
+input 1780 101 move @143 run
+input 1782 101 move @143
+input 1784 101 move @143 run
+input 1786 101 move @143
+input 1788 101 move @143 run
+input 1790 101 move @143
+input 1792 101 move @143 run
+input 1793 101 move @143
+input 1794 101 move @143 run
+input 1796 101 move @143
+input 1798 101 move @143 run
+input 1800 101 move @143
+input 1802 101 move @143 run
+input 1804 101 move @143
+input 1807 101 move @143 run
+input 1812 101 move @143
+input 1814 101 move @143 run
+input 1816 101 move @143
+input 1819 101 move @143 run
+input 1824 101 move @143
+input 1827 101 move @143 run
+input 1832 101 move @143
+input 1835 101 move @143 run
+input 1840 101 move @143
+input 1842 101 move @143 run
+input 1843 101 move @143
+input 1844 101 move @143 run
+input 1846 101 move @143
+input 1848 101 move @143 run
+input 1850 101 move @143
+input 1852 101 move @143 run
+input 1854 101 move @143
+input 1856 101 move @143 run
+input 1858 101 move @143
+input 1860 101 move @143 run
+input 1862 101 move @143
+input 1864 101 move @143 run
+input 1866 101 move @143
+input 1868 101 move @143 run
+input 1870 101 move @143
+input 1872 101 move @143 run
+input 1875 101 move @143
+input 1877 101 move @143 run
+input 1880 101 move @143
+input 1882 101 move @143 run
+input 1884 101 move @143
+input 1885 101 move @143 run
+input 1886 101 move @143
+input 1888 101 move @143 run
+input 1890 101 move @143
+input 1891 101 move @143 run
+input 1892 101 move @143
+input 1894 101 move @143 run
+input 1897 101 move @143
+input 1899 101 move @143 run
+input 1901 101 move @143
+input 1902 101 move @143 run
+input 1903 101 move @143
+input 1905 101 move @143 run
+input 1907 101 move @143
+input 1909 101 move @143 run
+input 1912 101 move @143
+input 1914 101 move @143 run
+input 1916 101 move @143
+input 1918 101 move @143 run
+input 1920 101 move @143
+input 1922 101 move @143 run
+input 1924 101 move @143
+input 1926 101 move @143 run
+input 1928 101 move @143
+input 1930 101 move @143 run
+input 1932 101 move @143
+input 1934 101 move @143 run
+input 1936 101 move @143
+input 1938 101 move @143 run
+input 1940 101 move @143
+input 1942 101 move @143 run
+input 1944 101 move @143
+input 1946 101 move @143 run
+input 1948 101 move @143
+input 1950 101 move @143 run
+input 1952 101 move @143
+input 1954 101 move @143 run
+input 1956 101 move @143
+input 1958 101 move @143 run
+input 1960 101 move @143
+input 1962 101 move @143 run
+input 1964 101 move @143
+input 1966 101 move @143 run
+input 1968 101 move @143
+input 1970 101 move @143 run
+input 1972 101 move @143
+input 1974 101 move @143 run
+input 1976 101 move @143
+input 1978 101 move @143 run
+input 1980 101 move @143
+input 1982 101 move @143 run
+input 1984 101 move @143
+input 1986 101 move @143 run
+input 1988 101 move @143
+input 1990 101 move @143 run
+input 1992 101 move @143
+input 1994 101 move @143 run
+input 1996 101 move @143
+input 1998 101 move @143 run
+input 2000 101 move @143
+input 2002 101 move @143 run
+input 2004 101 move @143
+input 2006 101 move @143 run
+input 2008 101 move @143
+input 2010 101 move @143 run
+input 2012 101 move @143
+input 2014 101 move @143 run
+input 2016 101 move @143
+input 2018 101 move @143 run
+input 2020 101 move @143
+input 2022 101 move @143 run
+input 2024 101 move @143
+input 2026 101 move @143 run
+input 2028 101 move @143
+input 2030 101 move @143 run
+input 2032 101 move @143
+input 2034 101 move @143 run
+input 2036 101 move @143
+input 2038 101 move @143 run
+input 2040 101 move @143
+input 2042 101 move @143 run
+input 2044 101 move @143
+input 2046 101 move @143 run
+input 2048 101 move @143
+input 2050 101 move @143 run
+input 2052 101 move @143
+input 2054 101 move @143 run
+input 2056 101 move @143
+input 2058 101 move @143 run
+input 2060 101 move @143
+input 2062 101 move @143 run
+input 2064 101 move @143
+input 2066 101 move @143 run
+input 2068 101 move @143
+input 2070 101 move @143 run
+input 2072 101 move @143
+input 2074 101 move @143 run
+input 2076 101 move @143
+input 2078 101 move @143 run
+input 2080 101 move @143
+input 2082 101 move @143 run
+input 2084 101 move @143
+input 2086 101 move @143 run
+input 2088 101 move @143
+input 2090 101 move @143 run
+input 2092 101 move @143
+input 2094 101 move @143 run
+input 2096 101 move @143
+input 2098 101 move @143 run
+input 2100 101 move @143
+input 2102 101 move @143 run
+input 2104 101 move @143
+input 2106 101 move @143 run
+input 2108 101 move @143
+input 2110 101 move @143 run
+input 2112 101 move @143
+input 2114 101 move @143 run
+input 2116 101 move @143
+input 2118 101 move @143 run
+input 2120 101 move @143
+input 2122 101 move @143 run
+input 2124 101 move @143
+input 2126 101 move @143 run
+input 2128 101 move @143
+input 2130 101 move @143 run
+input 2132 101 move @143
+input 2134 101 move @143 run
+input 2136 101 move @143
+input 2139 101 move @143 run
+input 2144 101 move @143
+input 2146 101 move @143 run
+input 2148 101 move @143
+input 2150 101 move @143 run
+input 2152 101 move @143
+input 2154 101 move @143 run
+input 2157 101 move @143
+input 2159 101 move @143 run
+input 2161 101 move @143
+input 2163 101 move @143 run
+input 2165 101 move @143
+input 2167 101 move @143 run
+input 2169 101 move @143
+input 2171 101 move @143 run
+input 2173 101 move @143
+input 2175 101 move @143 run
+input 2177 101 move @143
+input 2179 101 move @143 run
+input 2181 101 move @143
+input 2183 101 move @143 run
+input 2185 101 move @143
+input 2187 101 move @143 run
+input 2189 101 move @143
+input 2191 101 move @143 run
+input 2193 101 move @143
+input 2195 101 move @143 run
+input 2197 101 move @143
+input 2199 101 move @143 run
+input 2201 101 move @143
+input 2203 101 move @143 run
+input 2205 101 move @143
+input 2207 101 move @143 run
+input 2209 101 move @143
+input 2211 101 move @143 run
+input 2213 101 move @143
+input 2215 101 move @143 run
+input 2217 101 move @143
+input 2219 101 move @143 run
+input 2221 101 move @143
+input 2223 101 move @143 run
+input 2225 101 move @143
+input 2227 101 move @143 run
+input 2229 101 move @143
+input 2231 101 move @143 run
+input 2233 101 move @143
+input 2235 101 move @143 run
+input 2237 101 move @143
+input 2239 101 move @143 run
+input 2241 101 move @143
+input 2243 101 move @143 run
+input 2245 101 move @143
+input 2247 101 move @143 run
+input 2249 101 move @143
+input 2251 101 move @143 run
+input 2253 101 move @143
+input 2255 101 move @143 run
+input 2257 101 move @143
+input 2259 101 move @143 run
+input 2261 101 move @143
+input 2263 101 move @143 run
+input 2265 101 move @143
+input 2267 101 move @143 run
+input 2269 101 move @143
+input 2271 101 move @143 run
+input 2273 101 move @143
+input 2275 101 move @143 run
+input 2277 101 move @143
+input 2279 101 move @143 run
+input 2281 101 move @143
+input 2283 101 move @143 run
+input 2285 101 move @143
+input 2287 101 move @143 run
+input 2289 101 move @143
+input 2291 101 move @143 run
+input 2293 101 move @143
+input 2295 101 move @143 run
+input 2297 101 move @143
+input 2299 101 move @143 run
+input 2301 101 move @143
+input 2303 101 move @143 run
+input 2305 101 move @143
+input 2307 101 move @143 run
+input 2309 101 move @143
+input 2311 101 move @143 run
+input 2313 101 move @143
+input 2315 101 move @143 run
+input 2317 101 move @143
+input 2319 101 move @143 run
+input 2321 101 move @143
+input 2323 101 move @143 run
+input 2325 101 move @143
+input 2327 101 move @143 run
+input 2329 101 move @143
+input 2331 101 move @143 run
+input 2333 101 move @143
+input 2335 101 move @143 run
+input 2337 101 move @143
+input 2339 101 move @143 run
+input 2341 101 move @143
+input 2343 101 move @143 run
+input 2345 101 move @143
+input 2347 101 move @143 run
+input 2349 101 move @143
+input 2351 101 move @143 run
+input 2353 101 move @143
+input 2355 101 move @143 run
+input 2357 101 move @143
+input 2359 101 move @143 run
+input 2361 101 move @143
+input 2363 101 move @143 run
+input 2365 101 move @143
+input 2367 101 move @143 run
+input 2369 101 move @143
+input 2371 101 move @143 run
+input 2373 101 move @143
+input 2375 101 move @143 run
+input 2377 101 move @143
+input 2379 101 move @143 run
+input 2381 101 move @143
+input 2383 101 move @143 run
+input 2385 101 move @143
+input 2387 101 move @143 run
+input 2389 101 move @143
+input 2391 101 move @143 run
+input 2393 101 move @143
+input 2395 101 move @143 run
+input 2397 101 move @143
+input 2399 101 move @143 run
+input 2401 101 move @143
+input 2403 101 move @143 run
+input 2405 101 move @143
+input 2407 101 move @143 run
+input 2409 101 move @143
+input 2411 101 move @143 run
+input 2413 101 move @143
+input 2415 101 move @143 run
+input 2417 101 move @143
+input 2419 101 move @143 run
+input 2421 101 move @143
+input 2423 101 move @143 run
+input 2425 101 move @143
+input 2427 101 move @143 run
+input 2429 101 move @143
+input 2431 101 move @143 run
+input 2433 101 move @143
+input 2435 101 move @143 run
+input 2437 101 move @143
+input 2439 101 move @143 run
+input 2441 101 move @143
+input 2443 101 move @143 run
+input 2445 101 move @143
+input 2447 101 move @143 run
+input 2449 101 move @143
+input 2451 101 move @143 run
+input 2453 101 move @143
+input 2455 101 move @143 run
+input 2457 101 move @143
+input 2459 101 move @143 run
+input 2461 101 move @143
+input 2463 101 move @143 run
+input 2465 101 move @143
+input 2467 101 move @143 run
+input 2469 101 move @143
+input 2471 101 move @143 run
+input 2473 101 move @143
+input 2475 101 move @143 run
+input 2477 101 move @143
+input 2479 101 move @143 run
+input 2481 101 move @143
+input 2483 101 move @143 run
+input 2485 101 move @143
+input 2487 101 move @143 run
+input 2489 101 move @143
+input 2491 101 move @143 run
+input 2493 101 move @143
+input 2495 101 move @143 run
+input 2497 101 move @143
+input 2499 101 move @143 run
+input 2501 101 move @143
+input 2503 101 move @143 run
+input 2505 101 move @143
+input 2507 101 move @143 run
+input 2509 101 move @143
+input 2511 101 move @143 run
+input 2513 101 move @143
+input 2515 101 move @143 run
+input 2516 101 move @143
+input 2517 101 move @143 run
+input 2519 101 move @143
+input 2521 101 move @143 run
+input 2523 101 move @143
+input 2525 101 move @143 run
+input 2526 101 move @143
+input 2527 101 move @143 run
+input 2529 101 move @143
+input 2531 101 move @143 run
+input 2533 101 move @143
+input 2536 101 move @143 run
+input 2541 101 move @143
+input 2544 101 move @143 run
+input 2549 101 move @143
+input 2552 101 move @143 run
+input 2557 101 move @143
+input 2557 102 move @283 run
+input 2558 1 face @102.7 forest.shine
+input 2559 1 face @102.3 forest.shine
+input 2560 102 move @282 run
+input 2560 1 face @101.9 forest.shine
+input 2561 1 face @101.6 forest.shine
+input 2562 1 face @101.4 forest.shine
+input 2563 1 face @101.2 forest.shine
+input 2564 1 face @101 forest.shine
+input 2565 102 move @281 run
+input 2565 1 face @100.9 forest.shine
+input 2576 101
+input 2578 1 face @100.8 forest.shine
+input 2605 1 face @100.7 forest.shine
+input 2619 1 face @100.6 forest.shine
+input 2627 1 face @100.5 forest.shine
+input 2633 102 move @281
+input 2633 1 face @100.4 forest.shine
+input 2638 1 face @100.3 forest.shine
+input 2643 1 face @100.2 forest.shine
+input 2647 1 face @100.1 forest.shine
+input 2650 102 move @100 run
+input 2650 1 move @143 run
+input 2652 102 move @99 run
+input 2653 102 move @98 run
+input 2654 102 move @96 run
+input 2655 102 move @94 run
+input 2656 102 move @92 run
+input 2657 102 move @88 run
+input 2658 101 move @144
+input 2658 102 move @84 run
+input 2659 102 move @80 run
+input 2660 102 move @74 run
+input 2661 102 move @69 run
+input 2662 102 move @64 run
+input 2663 102 move @59 run
+input 2664 102 move @54 run
+input 2665 102 move @50 run
+input 2666 102 move @45 run
+input 2667 102 move @42 run
+input 2668 102 move @38 run
+input 2669 102 move @35 run
+input 2670 102 move @32 run
+input 2671 102 move @29 run
+input 2672 102 move @26 run
+input 2673 101 move @144 run
+input 2673 102 move @24 run
+input 2674 102 move @22 run
+input 2675 102 move @20 run
+input 2676 102 move @18 run
+input 2677 102 move @16 run
+input 2678 102 move @14 run
+input 2679 102 move @12 run
+input 2680 102 move @11 run
+input 2681 102 move @10 run
+input 2682 102 move @8 run
+input 2684 102 move @6 run
+input 2686 102 move @4 run
+input 2688 102 move @2 run
+input 2690 101 move @143 run
+input 2690 102 move @1 run
+input 2692 102 move @0 run
+input 2693 102 move @359 run
+input 2694 101 move @143
+input 2695 102 move @358 run
+input 2696 101 move @143 run
+input 2697 102 move @357 run
+input 2699 101 move @143
+input 2699 102 move @356 run
+input 2701 101 move @143 run
+input 2701 102 move @355 run
+input 2703 101 move @143
+input 2703 102 move @354 run
+input 2705 101 move @143 run
+input 2706 102 move @353 run
+input 2707 101 move @143
+input 2708 102 move @352 run
+input 2709 101 move @143 run
+input 2711 101 move @143
+input 2711 102 move @351 run
+input 2713 101 move @143 run
+input 2715 101 move @143
+input 2715 102 move @350 run
+input 2717 101 move @143 run
+input 2719 101 move @143
+input 2719 102 move @349 run
+input 2721 101 move @143 run
+input 2723 101 move @143
+input 2723 102 move @348 run
+input 2725 101 move @143 run
+input 2727 101 move @143
+input 2728 102 move @347 run
+input 2729 101 move @143 run
+input 2731 101 move @143
+input 2733 101 move @143 run
+input 2733 102 move @346 run
+input 2735 101 move @143
+input 2737 101 move @143 run
+input 2739 101 move @143
+input 2739 102 move @345 run
+input 2741 101 move @143 run
+input 2743 101 move @143
+input 2745 101 move @143 run
+input 2746 102 move @344 run
+input 2747 101 move @143
+input 2749 101 move @143 run
+input 2751 101 move @143
+input 2753 101 move @143 run
+input 2754 102 move @343 run
+input 2756 101 move @143
+input 2758 101 move @143 run
+input 2760 101 move @143
+input 2762 101 move @143 run
+input 2763 102 move @342 run
+input 2764 101 move @143
+input 2766 101 move @143 run
+input 2768 101 move @143
+input 2770 101 move @143 run
+input 2772 101 move @143
+input 2774 101 move @143 run
+input 2774 102 move @341 run
+input 2776 101 move @143
+input 2778 101 move @143 run
+input 2781 101 move @143
+input 2783 101 move @143 run
+input 2785 101 move @143
+input 2787 101 move @143 run
+input 2787 102 move @340 run
+input 2789 101 move @143
+input 2791 101 move @143 run
+input 2793 101 move @143
+input 2795 101 move @143 run
+input 2797 101 move @143
+input 2799 101 move @143 run
+input 2801 101 move @143
+input 2802 102 move @339 run
+input 2803 101 move @143 run
+input 2805 101 move @143
+input 2807 101 move @143 run
+input 2810 101 move @143
+input 2812 101 move @143 run
+input 2814 101 move @143
+input 2816 101 move @143 run
+input 2818 101 move @143
+input 2820 101 move @143 run
+input 2820 102 move @338 run
+input 2822 101 move @143
+input 2824 101 move @143 run
+input 2826 101 move @143
+input 2828 101 move @143 run
+input 2828 1 move @142 run
+input 2830 101 move @143
+input 2832 101 move @143 run
+input 2834 101 move @143
+input 2835 101 move @142
+input 2836 101 move @142 run
+input 2838 101 move @142
+input 2840 101 move @142 run
+input 2840 102 move @337 run
+input 2842 101 move @142
+input 2844 101 move @142 run
+input 2846 101 move @142
+input 2848 101 move @142 run
+input 2850 101 move @142
+input 2852 101 move @142 run
+input 2854 101 move @142
+input 2856 101 move @142 run
+input 2858 101 move @142
+input 2859 101 move @142 run
+input 2860 101 move @142
+input 2860 102 move @336 run
+input 2862 101 move @142 run
+input 2864 101 move @142
+input 2865 1 move @144
+input 2873 1 move @74
+input 2877 101 move @140
+input 2879 101 move @138
+input 2879 102 move @335 run
+input 2880 101 move @137
+input 2881 101 move @136
+input 2882 101 move @135
+input 2883 101 move @133
+input 2885 101 move @131
+input 2886 101 move @130
+input 2887 101 move @128
+input 2888 102 move @334 run
+input 2889 101 move @126
+input 2890 101 move @125
+input 2890 102
+input 2891 101 move @123
+input 2893 101 move @121
+input 2894 101 move @120
+input 2895 101 move @118
+input 2897 101 move @116
+input 2898 101
+input 2904 101 move @108
+input 2906 101 move @106
+input 2908 101 move @104
+input 2910 101 move @102
+input 2912 101 move @101
+input 2913 101
+input 2917 101 move @97
+input 2919 101 move @95
+input 2922 101
+input 2925 101 move @92
+input 2927 101 move @90
+input 2929 101
+input 2932 101 move @88
+input 2935 101 move @87
+input 2936 101
+input 2938 101 move @86
+input 2938 1 move @73
+input 2940 101
+input 2943 101 move @84
+input 2946 101 move @83
+input 2948 101
+input 2951 101 move @81
+input 2956 101
+input 2958 101 move @79
+input 2960 101
+input 2962 101 move @79
+input 2964 101
+input 2966 101 move @78
+input 2968 101
+input 2970 101 move @77
+input 2972 101
+input 2974 101 move @77
+input 2976 101
+input 2978 101 move @76
+input 2980 101
+input 2982 101 move @76
+input 2984 101
+input 2986 101 move @76
+input 2988 101
+input 2990 101 move @75
+input 2992 101
+input 2994 101 move @75
+input 2996 101
+input 2998 101 move @75
+input 3000 101
+input 3002 101 move @75
+input 3005 101
+input 3007 101 move @74
+input 3009 101
+input 3011 101 move @74
+input 3013 101
+input 3015 101 move @74
+input 3017 101
+input 3019 101 move @74
+input 3021 101
+input 3023 101 move @74
+input 3025 101
+input 3027 101 move @74
+input 3029 101
+input 3031 101 move @74
+input 3033 101
+input 3035 101 move @73
+input 3037 101
+input 3039 101 move @73
+input 3041 101
+input 3043 101 move @73
+input 3045 101
+input 3047 101 move @73
+input 3049 101
+input 3051 101 move @73
+input 3053 101
+input 3055 101 move @73
+input 3057 101
+input 3059 101 move @73
+input 3061 101
+input 3063 101 move @73
+input 3065 101
+input 3067 101 move @73
+input 3069 101
+input 3071 101 move @73
+input 3073 101
+input 3075 101 move @73
+input 3077 101
+input 3079 101 move @73
+input 3081 101
+input 3083 101 move @73
+input 3085 101
+input 3087 101 move @73
+input 3089 101
+input 3091 101 move @73
+input 3091 1 face @0 forest.shine
+input 3092 101
+input 3092 1
+input 3172 1 move @20
+input 3179 101 move @67
+input 3180 101 move @66
+input 3181 101 move @65
+input 3182 101 move @63
+input 3184 101 move @61
+input 3186 101 move @59
+input 3187 101 move @58
+input 3188 101 move @57
+input 3189 101 move @56
+input 3190 101 move @55
+input 3191 101 move @54
+input 3193 101 move @52
+input 3195 101 move @50
+input 3196 101
+input 3200 101 move @46
+input 3202 101 move @44
+input 3204 101 move @43
+input 3205 101
+input 3209 101 move @40
+input 3210 101 move @39
+input 3212 101 move @38
+input 3214 101 move @37
+input 3215 101
+input 3217 101 move @35
+input 3218 101
+input 3219 101 move @34
+input 3221 101
+input 3224 101 move @32
+input 3228 101 move @31
+input 3229 101
+input 3232 101 move @29
+input 3237 101
+input 3240 101 move @27
+input 3245 101
+input 3247 101 move @26
+input 3249 101
+input 3251 101 move @25
+input 3253 101
+input 3255 101 move @24
+input 3257 101
+input 3259 101 move @24
+input 3261 101
+input 3263 101 move @23
+input 3265 101
+input 3267 101 move @23
+input 3269 101
+input 3272 1 move @19
+input 3275 1 move @18
+input 3277 101 move @26
+input 3280 101 move @25
+input 3285 101 move @24
+input 3291 101 move @23
+input 3298 101 move @22
+input 3306 101 move @20
+input 3308 101 move @19
+input 3309 1 face @27.4 forest.shine
+input 3310 101 move @18
+input 3310 103 move @207 run
+input 3311 1 face @27.5 forest.shine
+input 3314 101
+input 3320 1 face @27.6 forest.shine
+input 3334 1 face @27.7 forest.shine
+input 3344 1 face @27.8 forest.shine
+input 3352 1 face @27.9 forest.shine
+input 3359 103 move @208 run
+input 3359 1 face @28 forest.shine
+input 3389 103 move @208
+input 3401 103 move @28 run
+input 3401 1 move @326
+input 3403 103 move @29 run
+input 3404 103 move @30 run
+input 3405 103 move @32 run
+input 3406 103 move @34 run
+input 3407 103 move @36 run
+input 3408 103 move @38 run
+input 3409 103 move @40 run
+input 3410 103 move @43 run
+input 3411 103 move @45 run
+input 3412 101 move @6
+input 3412 103 move @47 run
+input 3413 101 move @5
+input 3413 103 move @49 run
+input 3414 101 move @4
+input 3414 103 move @52 run
+input 3415 101 move @3
+input 3415 103 move @54 run
+input 3416 101 move @2
+input 3416 103 move @56 run
+input 3417 101 move @1
+input 3417 103 move @57 run
+input 3418 101 move @0
+input 3418 103 move @59 run
+input 3419 101 move @359
+input 3419 103 move @61 run
+input 3420 101 move @358
+input 3420 103 move @63 run
+input 3421 101 move @357
+input 3421 103 move @64 run
+input 3422 103 move @66 run
+input 3423 101 move @355
+input 3423 103 move @67 run
+input 3424 103 move @69 run
+input 3425 101 move @354
+input 3425 103 move @70 run
+input 3426 101 move @353
+input 3426 103 move @71 run
+input 3427 103 move @73 run
+input 3428 101 move @351
+input 3429 103 move @75 run
+input 3430 103 move @76 run
+input 3431 101 move @349
+input 3431 103 move @77 run
+input 3432 103 move @78 run
+input 3433 101 move @348
+input 3433 103 move @79 run
+input 3434 103 move @80 run
+input 3435 101
+input 3435 103 move @81 run
+input 3437 103 move @83 run
+input 3438 101 move @345
+input 3439 103 move @84 run
+input 3440 101 move @344
+input 3441 101
+input 3441 103 move @86 run
+input 3443 103 move @87 run
+input 3444 101 move @341
+input 3445 103 move @88 run
+input 3447 103 move @90 run
+input 3448 101
+input 3450 103 move @91 run
+input 3451 101 move @338
+input 3452 103 move @92 run
+input 3454 103 move @93 run
+input 3455 101
+input 3456 103 move @94 run
+input 3457 101 move @336
+input 3459 101
+input 3459 103 move @95 run
+input 3461 101 move @335
+input 3461 103 move @96 run
+input 3463 101
+input 3464 103 move @97 run
+input 3466 101 move @333
+input 3467 103 move @98 run
+input 3470 103 move @99 run
+input 3471 101
+input 3473 101 move @332
+input 3473 103 move @100 run
+input 3475 101
+input 3476 103 move @101 run
+input 3477 101 move @331
+input 3479 101
+input 3479 103 move @102 run
+input 3481 101 move @331
+input 3482 103 move @103 run
+input 3483 101
+input 3485 101 move @330
+input 3485 103 move @104 run
+input 3487 101
+input 3487 103 move @105 run
+input 3488 1 move @327
+input 3489 101 move @330
+input 3490 103 move @106 run
+input 3491 101
+input 3493 101 move @329
+input 3493 103 move @107 run
+input 3495 101
+input 3496 103 move @108 run
+input 3497 101 move @329
+input 3499 101
+input 3499 103 move @109 run
+input 3501 101 move @329
+input 3502 103 move @110 run
+input 3503 101
+input 3505 101 move @328
+input 3505 103 move @111 run
+input 3507 101
+input 3507 1 face @0
+input 3508 103 move @112 run
+input 3512 103 move @113 run
+input 3518 103 move @114 run
+input 3525 103 move @115 run
+input 3527 1 face @0 forest.order
+input 3528 101 move @349 run
+input 3528 1
+input 3531 103 move @116 run
+input 3537 103 move @117 run
+input 3543 103 move @118 run
+input 3548 103 move @119 run
+input 3554 103 move @120 run
+input 3555 101 move @349
+input 3559 103 move @121 run
+input 3565 101 move @348
+input 3565 103 move @122 run
+input 3570 103 move @123 run
+input 3575 103 move @124 run
+input 3581 103 move @125 run
+input 3592 101
+input 3641 103
+input 3648 1 move @95
+input 3726 1 move @96
+input 3779 1 move @90
+input 3855 1 move @91
+input 3878 1 move @270
+input 3965 1 move @239
+input 4051 1 move @240
+input 4060 1 move @184
+input 4132 1 move @183
+input 4163 1 move @92
+input 4305 1 move @91
+input 4396 1 move @10
+input 4399 1 move @9
+input 4499 1 move @8
+input 4538 1 move @358
+input 4553 1 move @359
+input 4554 1 move @81
+input 4556 1 move @83
+input 4558 1 move @84
+input 4560 1 move @85
+input 4586 1 move @86
+input 4592 1 face @66.2 forest.shine
+input 4593 104 move @246 run
+input 4593 1 face @66.1 forest.shine
+input 4595 1 face @66 forest.shine
+input 4629 1 face @65.9 forest.shine
+input 4669 1 face @66.3 forest.shine
+input 4670 1 face @66.8 forest.shine
+input 4671 104 move @247 run
+input 4671 1 face @67.3 forest.shine
+input 4672 1 face @67.8 forest.shine
+input 4673 104 move @248 run
+input 4673 1 face @68.2 forest.shine
+input 4674 1 face @68.5 forest.shine
+input 4675 1 face @68.8 forest.shine
+input 4676 104 move @249 run
+input 4676 1 face @69.1 forest.shine
+input 4677 1 face @69.3 forest.shine
+input 4678 1 face @69.5 forest.shine
+input 4679 1 face @69.6 forest.shine
+input 4681 1 face @69.7 forest.shine
+input 4685 1 face @69.8 forest.shine
+input 4689 1 face @69.9 forest.shine
+input 4690 104 move @249
+input 4691 104 move @70 run
+input 4691 1 move @90
+input 4696 104 move @68 run
+input 4698 104 move @67 run
+input 4699 104 move @66 run
+input 4700 104 move @65 run
+input 4701 104 move @64 run
+input 4702 104 move @63 run
+input 4703 104 move @61 run
+input 4704 104 move @60 run
+input 4705 104 move @59 run
+input 4706 104 move @57 run
+input 4707 104 move @55 run
+input 4708 104 move @54 run
+input 4709 104 move @52 run
+input 4710 104 move @50 run
+input 4711 104 move @48 run
+input 4712 104 move @47 run
+input 4713 104 move @45 run
+input 4714 104 move @43 run
+input 4715 104 move @41 run
+input 4716 104 move @39 run
+input 4717 104 move @37 run
+input 4718 104 move @35 run
+input 4719 104 move @33 run
+input 4720 104 move @32 run
+input 4722 104 move @31 run
+input 4725 104 move @30 run
+input 4727 104 move @29 run
+input 4729 104 move @28 run
+input 4730 104 move @27 run
+input 4732 104 move @26 run
+input 4734 104 move @25 run
+input 4735 104 move @24 run
+input 4737 104 move @23 run
+input 4738 104 move @22 run
+input 4739 104 move @21 run
+input 4741 104 move @19 run
+input 4742 104 move @18 run
+input 4743 104 move @17 run
+input 4744 104 move @16 run
+input 4745 104 move @14 run
+input 4746 104 move @13 run
+input 4747 104 move @11 run
+input 4748 104 move @10 run
+input 4749 104 move @8 run
+input 4750 104 move @7 run
+input 4751 104 move @5 run
+input 4752 104 move @3 run
+input 4753 104 move @2 run
+input 4754 104 move @0 run
+input 4755 104 move @358 run
+input 4756 104 move @357 run
+input 4757 104 move @355 run
+input 4758 104 move @354 run
+input 4759 104 move @353 run
+input 4760 104 move @351 run
+input 4761 104 move @350 run
+input 4762 104 move @349 run
+input 4763 104 move @348 run
+input 4764 104 move @346 run
+input 4766 104 move @344 run
+input 4769 104 move @343 run
+input 4771 104 move @342 run
+input 4773 104 move @341 run
+input 4775 104 move @340 run
+input 4778 104 move @339 run
+input 4781 104 move @338 run
+input 4784 104 move @337 run
+input 4788 104 move @336 run
+input 4792 104 move @335 run
+input 4798 104 move @334 run
+input 4804 104 move @333 run
+input 4805 1 move @89
+input 4806 104 move @332 run
+input 4808 104 move @331 run
+input 4810 1 move @171
+input 4811 104 move @330 run
+input 4813 1 move @172
+input 4816 1 move @173
+input 4826 104 move @331 run
+input 4832 104 move @332 run
+input 4839 104 move @333 run
+input 4847 104 move @334 run
+input 4855 104 move @335 run
+input 4864 104 move @336 run
+input 4875 104 move @337 run
+input 4887 104 move @338 run
+input 4890 1 face @92.8 forest.shine
+input 4891 1 face @92.2 forest.shine
+input 4892 1 face @91.7 forest.shine
+input 4893 1 face @91.3 forest.shine
+input 4894 1 face @91.1 forest.shine
+input 4931 104
+input 4950 106 move @262 run
+input 4950 1 move @91
+input 4951 1 move @82
+input 4964 1 face @82 forest.shine
+input 5045 106 move @262
+input 5056 106 move @82 run
+input 5056 1 move @92
+input 5061 106 move @81 run
+input 5063 106 move @80 run
+input 5065 106 move @79 run
+input 5066 106 move @78 run
+input 5068 106 move @76 run
+input 5070 106 move @75 run
+input 5072 106 move @73 run
+input 5074 106 move @71 run
+input 5076 106 move @70 run
+input 5077 106 move @68 run
+input 5079 106 move @66 run
+input 5081 106 move @64 run
+input 5082 106 move @63 run
+input 5083 106 move @62 run
+input 5084 106 move @60 run
+input 5086 106 move @58 run
+input 5087 106 move @57 run
+input 5088 106 move @56 run
+input 5089 106 move @54 run
+input 5091 106 move @52 run
+input 5092 106 move @51 run
+input 5107 106 move @50 run
+input 5109 106 move @48 run
+input 5111 106 move @46 run
+input 5113 106 move @44 run
+input 5114 106 move @43 run
+input 5115 106 move @42 run
+input 5116 106 move @41 run
+input 5117 106 move @39 run
+input 5119 106 move @37 run
+input 5121 106 move @35 run
+input 5122 106 move @34 run
+input 5123 106 move @33 run
+input 5124 106 move @32 run
+input 5125 106 move @31 run
+input 5126 106 move @30 run
+input 5127 106 move @29 run
+input 5128 106 move @28 run
+input 5129 106 move @27 run
+input 5130 106 move @26 run
+input 5131 106 move @25 run
+input 5132 106 move @24 run
+input 5133 106 move @23 run
+input 5134 106 move @22 run
+input 5135 106 move @21 run
+input 5136 106 move @20 run
+input 5137 106 move @19 run
+input 5138 106 move @18 run
+input 5140 106 move @16 run
+input 5142 106 move @14 run
+input 5144 106 move @13 run
+input 5146 106 move @11 run
+input 5146 1 face @30.5 forest.shine
+input 5147 105 move @210 run
+input 5147 1 face @30.3 forest.shine
+input 5148 1 face @30.1 forest.shine
+input 5149 106 move @10 run
+input 5149 1 face @29.9 forest.shine
+input 5156 1 face @29.8 forest.shine
+input 5191 1 face @29.7 forest.shine
+input 5208 1 face @29.6 forest.shine
+input 5218 1 face @29.5 forest.shine
+input 5225 1 face @29.4 forest.shine
+input 5230 1 face @29.3 forest.shine
+input 5232 105 move @210
+input 5234 1 face @29.2 forest.shine
+input 5238 1 face @29.1 forest.shine
+input 5242 105 move @209
+input 5242 106 move @11 run
+input 5242 1 face @29 forest.shine
+input 5255 106 move @12 run
+input 5259 105 move @29 run
+input 5259 1 move @56
+input 5262 105 move @27 run
+input 5263 105 move @25 run
+input 5264 105 move @23 run
+input 5265 105 move @20 run
+input 5266 105 move @17 run
+input 5267 105 move @13 run
+input 5269 105 move @7 run
+input 5270 105 move @9 run
+input 5271 105 move @2 run
+input 5272 105 move @6 run
+input 5272 106 move @11 run
+input 5273 105 move @354 run
+input 5273 1 move @55
+input 5274 105 move @351 run
+input 5275 105 move @347 run
+input 5276 105 move @343 run
+input 5277 105 move @340 run
+input 5277 106 move @10 run
+input 5278 105 move @337 run
+input 5279 105 move @334 run
+input 5280 105 move @331 run
+input 5281 105 move @328 run
+input 5282 105 move @325 run
+input 5283 105 move @322 run
+input 5283 106 move @9 run
+input 5284 105 move @320 run
+input 5285 105 move @317 run
+input 5286 105 move @315 run
+input 5287 105 move @313 run
+input 5288 105 move @311 run
+input 5289 105 move @309 run
+input 5290 105 move @307 run
+input 5290 106 move @8 run
+input 5291 105 move @306 run
+input 5292 105 move @304 run
+input 5293 105 move @303 run
+input 5294 105 move @301 run
+input 5295 106 move @7 run
+input 5296 105 move @299 run
+input 5296 106
+input 5297 105 move @298 run
+input 5298 105 move @297 run
+input 5299 105 move @296 run
+input 5300 105 move @295 run
+input 5301 105 move @294 run
+input 5302 105 move @293 run
+input 5303 105 move @292 run
+input 5306 105 move @291 run
+input 5309 105 move @290 run
+input 5312 105 move @289 run
+input 5316 105 move @288 run
+input 5320 105 move @287 run
+input 5324 105 move @286 run
+input 5328 105 move @285 run
+input 5332 105 move @284 run
+input 5336 105 move @283 run
+input 5340 105 move @282 run
+input 5344 105 move @281 run
+input 5349 105 move @280 run
+input 5353 105 move @279 run
+input 5357 105 move @278 run
+input 5362 105 move @277 run
+input 5366 105 move @276 run
+input 5370 105 move @275 run
+input 5372 1 move @56
+input 5375 105 move @274 run
+end 5378 ec5ec131

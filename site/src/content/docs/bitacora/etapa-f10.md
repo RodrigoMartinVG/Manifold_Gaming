@@ -1,6 +1,6 @@
 ---
 title: 'Etapa F10 del bosque: lo que quedó abierto'
-description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida y con su repetición de referencia en los tres navegadores; poses propias para nadar y montar; la imagen de referencia comparada en cada corrida; y lo que encontraron al medirse.'
+description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida; poses propias para nadar y montar; la imagen de referencia comparada en cada corrida; niveles más largos (el manantial en sus dos mitades, la copa y las polillas con cadenas más largas, el oro de todos con una regla); y lo que encontraron al medirse.'
 sidebar:
   order: 89
 ---
@@ -88,6 +88,60 @@ Así que pasa con una diferencia media menor que 1,5 y a lo sumo 6 celdas (el 1 
 
 **Lo que no se verificó:** la referencia se grabó acá, con el SwiftShader de esta máquina. La integración continua compara con el suyo, en la imagen de Playwright para Linux, y no corrió porque no se subió nada. Si los dos difieren más que la tolerancia, la primera corrida dirá por cuánto, y la referencia se graba en esa imagen.
 
-## Lo que sigue
+## F10d: niveles más largos
 
-Los niveles más largos.
+**Con qué vara.** La 0031 pide niveles de 2 a 5 minutos, y la fase 5 dejó con qué medirlos. Sus niveles de la fortaleza le llevaban al conductor de 21 a 46 s y los pisos de la torre de 13 a 45, y sus informes calcularon que a quien los jugaba por primera vez le llevaban varios minutos. Con esa vara, los cortos del bosque eran los seis del manantial (de 11 a 21 s), los dos primeros de la copa (19 y 20) y las polillas del hada (23).
+
+**El manantial, en sus dos mitades.** La F5 lo diseñó como la primera mitad del juego y la F6 como la segunda, y en eso se convirtieron: dos niveles, cada uno con sus tres encuentros en orden y el valle entre ellos.
+
+- **La luz** (90 s para el conductor): el manantial apagado y sus piedras, el camino al este hasta las ruinas (el espejo, el zorro en la placa) y, al caer la noche, la cueva (el velo, los lobos, la primera astilla).
+- **La vuelta** (83 s): el lago y su piedra en el fondo, el valle arriba hasta el claro y el cervatillo, el salto al bosquecillo y la cabalgata de vuelta al manantial. Los lobos de la vuelta se pasaron al camino nuevo, el que sale del bosquecillo.
+
+Entre los encuentros hay fuentes: el manantial mismo es ahora una fuente en el medio de la primera mitad. Su regla de antes (una meta que contaba solo con toda la podredumbre del nivel purificada) ya no la usaba ningún nivel, y se fue. El conductor se armó de partes, una por encuentro, y cruza el valle entre ellas por el camino de la navegación sobre el suelo. La navegación no conoce las paredes, así que rodea las de las ruinas y del bosquecillo por puntos dados.
+
+**La copa, con cadenas más largas.** Su conductor ya era general (una columna si empieza en el suelo, y de copa en copa, por una liana si cuelga una adelante y si no planeando), así que alargarla fue alargar sus cadenas. Cada copa va donde su pasarela queda a lo sumo 24 m sobre el suelo, porque su tronco es parte de la pieza.
+
+- **Las primeras lianas**: siete lianas (antes dos), girando dos veces, en 37 s.
+- **La corriente**: dos lianas, un planeo, una liana, otro planeo y una última liana girando al sur, en 24 s. Antes eran tres saltos en 35 s: el planeo se pasaba de la copa y volvía.
+- **El árbol del búho**: seis lianas alrededor de la colina (antes dos), en 35 s.
+
+Cada vuelta mostró algo:
+
+- un planeo girado al sur, de costado al viento del este, se iba de su copa: los giros quedaron en las lianas;
+- donde el aire sostiene al que planea, el planeo pasaba 7 m por encima de la copa y seguía de largo. El conductor ahora lo suelta sobre ella, como haría una persona;
+- una liana al sur, al final de la corriente, se encontraba con algo en el suelo: el nivel termina antes.
+
+**Las polillas del hada**: seis linternas (antes tres) y un tercer nido, arroyo arriba hacia el manantial, en 54 s, sin volver nunca atrás. La noche (33, 49 y 77 s) queda como estaba.
+
+**Los tiempos de oro**, para todos los juegos del bosque, son la regla de la fase 5: 1,3 veces la corrida de referencia, redondeado hacia arriba de a 5 s. Una prueba lo cuida (`goldOf`, en el kit de las referencias). Antes cada juego los había puesto a su manera, y el oro de las linternas del hada era de 50 s, menos de lo que tarda su propia corrida (80).
+
+**Lo que encontró:**
+
+- **Uno mismo apretado contra otro que se mueve en el mismo paso.** En la cueva, en el paso 5267, el caballero camina contra un lobo que también se mueve. En la grabación el lobo, que fue creado antes, se mueve primero, y el caballero lo encuentra donde llegó. Al volver a simular, los demás no piden nada y quedan donde empezó el paso: el caballero lo encuentra 5 cm más atrás, y su velocidad da 21 m/s en vez de 3,09. La 0016 predice al personaje propio contra los demás donde se confirmaron por última vez, así que el desacuerdo es real: es el caso que la fase 6 ya nombra (lo que uno empuja y lo que lo empuja). Una prueba lo fija como falla esperada, y se va a poner en rojo el día que la fase 6 lo resuelva. Los seis niveles de antes no tenían ninguna ventana en ese contacto.
+- **La prueba del navegador del hada** medía sus aleteos con el reloj (uno cada 180 ms). Junto a otras cinco páginas de juegos, los diez aleteos pasaban en dos décimas de su partida. Ahora espera los pasos de la partida.
+
+## Pruebas
+
+- **Nuevas:**
+  - las cuatro salas del Dojo (sus medidas, sus reglas, su HUD) y sus cuatro repeticiones de referencia;
+  - la prueba del navegador de las salas;
+  - los clips nuevos y su mezcla;
+  - la imagen de referencia comparada;
+  - el manantial como fuente;
+  - los tiempos de oro de cada juego del bosque;
+  - la falla esperada del contacto, para la fase 6.
+- **Cambiadas:**
+  - las pruebas del manantial, de sus seis niveles a sus dos mitades;
+  - las referencias del manantial, de la copa y de las polillas, grabadas otra vez;
+  - las del Dojo, solo en la línea de sus versiones;
+  - las ventanas de volver a simular del manantial, más espaciadas;
+  - la prueba del modelo, con sus dos excepciones nuevas;
+  - la del hada en el navegador.
+- 1.156 pruebas y una falla esperada, las repeticiones de los nueve juegos en los tres navegadores y `npm run art:check` con todos los recursos iguales.
+
+## Lo que queda
+
+Los pendientes del bosque están cerrados. Quedan dos cosas para el autor:
+
+- **El salto desde un borde** (F10a): si se queda, como algo propio de la cápsula, o se va, con una regla que diga que solo aterriza una cara sobre la que se para. Cambia las huellas de todos los juegos.
+- **Si el bosque se cierra y empieza la fase 6** (red y niveles). En la fase 6 espera, además, el contacto con otro que se mueve en el mismo paso.

@@ -1,17 +1,39 @@
 # Manifold level 11
-# The return (the forest's F6): night is falling, and the Rot comes up out of the caves. From the cave's mouth, on the
-# young stag, the shards are taken back across the valley to the spring, where the guardians wait; the wolves of the
-# Rot on the way are outrun, or lit from the saddle.
+# The return (the forest's F10d: the spring's second half, its three levels of the F6 made one, as 0031 asks: 2 to 5
+# minutes, an arc, a well between its encounters). At dusk, from the lake's east shore: full to the reeds, 3.5 m deep
+# over its basin, the second shard on its bottom under a stone of the Rot, swum out to, dived to, the light held on it
+# under the water. Then up the valley to the clearing, where a young stag waits (`use` beside it gets on): north, a
+# grove walled in by rock, its only way in a step of 1.8 m no knight jumps up and a stag leaps over. From the grove, as
+# night falls and the Rot comes up out of the caves, the ride back north to the spring, the wolves on the way outrun,
+# or lit from the saddle; the guardians wait.
 title The return
 terrain valley  0 0 0  name ground
-spawn 151 11.9 -30
+spawn -44 6.9 110
 facing -1 0 0
-sky 19.5
-sensor well  151 11.9 -30  3 2 3  name start
-sensor stagling  148 11.9 -27  0.4 0.4 0.4  facing -1 0
+sky 19.1
+
+# THE LAKE (introduce: the water, the breath): its east shore a well; the stone of the Rot on its bottom.
+sensor well  -44 6.9 110  3 2 3  name start
+sensor water  -118 3.25 110  64 2.25 58  density 1000  name lake
+box -120 2.6 110  0.6 0.6 0.6  affords forest.rot spring.veil  color #2a2430  name veil
+
+# THE YOUNG STAG (develop: the mount), in the clearing, a well beside it; the grove north of it, its rock walls and the
+# step across its way in, a well inside; two wolves of the Rot roaming to the east.
+sensor well  18 8.9 20  3 2 3  name clearing
+sensor stagling  14 8.9 15  0.4 0.4 0.4  facing 0 -1
+box 16 10.5 -32.5  6.5 2.5 0.5  color #5a5650
+box 9.5 10.5 -26  0.5 2.5 7  color #5a5650
+box 22.5 10.5 -26  0.5 2.5 7  color #5a5650
+box 16 8.9 -19.5  6 0.9 0.5  color #6a645a  name step
+sensor well  16 9.5 -28  3 1.5 3  name grove
+sensor wolf  32 8.6 2  0.4 0.4 0.4  facing -1 0
+sensor wolf  36 8.6 8  0.4 0.4 0.4  facing -1 0
+
+# THE RIDE BACK (twist and conclude: night, the Rot out of the caves, the spring): wolves on the way north from the
+# grove, the guardian stags, the spring.
+sensor wolf  28 7.33 -60  0.4 0.4 0.4  facing -1 0
+sensor wolf  -12 8.89 -95  0.4 0.4 0.4  facing 1 0
+sensor wolf  22 7.3 -128  0.4 0.4 0.4  facing 1 0
 sensor stag  -16 12 -166  0.5 0.5 0.5  turn 60
 sensor stag  17 12 -163  0.5 0.5 0.5  turn -60
-sensor wolf  100 9.9 -42  0.4 0.4 0.4  facing 1 0
-sensor wolf  60 9.8 -82  0.4 0.4 0.4  facing 1 0
-sensor wolf  22 7.3 -128  0.4 0.4 0.4  facing 1 0
 sensor goal  0 12.5 -160  3 2 3  name spring

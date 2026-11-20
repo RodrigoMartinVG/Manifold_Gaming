@@ -1,17 +1,31 @@
 # Manifold level 11
-# The canopy's third level (the forest's F4d): up a taller pillar onto the oldest trees' crowns, two lianas, and on
-# the last crown, the owl's cage: the canopy's end.
+# The canopy's third level (the forest's F4d; longer since the F10d, as 0031 asks): up a taller pillar onto the oldest
+# trees' crowns, and round the hill where they grow, six lianas: two westward, one north, one back east, two north
+# again, up its back; and on the last crown, at the hill's top, the owl's cage: the canopy's end.
 title The owl's tree
 terrain valley  0 0 0  name ground
 spawn -90 15 -90
 facing -1 0 0
 sky 10.5
+
 kit pillar  -93.9 40 -90
 kit crown  -100 40 -90  rotate y 180
 kit crown  -122 40 -90  rotate y 180
-kit crown  -144 40 -90  rotate y 180
-sensor liana  -109.5 49.6 -90.0  0.3 0.3 0.3  length 13
-sensor liana  -131.5 49.6 -90.0  0.3 0.3 0.3  length 13
+kit crown  -144 40 -90  rotate y 90
+kit crown  -144 40 -112  rotate y 0
+kit crown  -122 40 -112  rotate y 90
+kit crown  -122 40 -134  rotate y 90
+kit crown  -122 40 -156  rotate y 90
+sensor liana  -109.5 49.6 -90  0.3 0.3 0.3  length 13
+sensor liana  -131.5 49.6 -90  0.3 0.3 0.3  length 13
+sensor liana  -144 49.6 -99.5  0.3 0.3 0.3  length 13
+sensor liana  -134.5 49.6 -112  0.3 0.3 0.3  length 13
+sensor liana  -122 49.6 -121.5  0.3 0.3 0.3  length 13
+sensor liana  -122 49.6 -143.5  0.3 0.3 0.3  length 13
 sensor checkpoint  -100 41.5 -90  3 1.5 3  name lowest
 sensor checkpoint  -122 41.5 -90  3 1.5 3  name middle
-sensor goal  -144 41.5 -90  3 1.5 3  name goal
+sensor checkpoint  -144 41.5 -90  3 1.5 3  name west
+sensor checkpoint  -144 41.5 -112  3 1.5 3  name north
+sensor checkpoint  -122 41.5 -112  3 1.5 3  name east
+sensor checkpoint  -122 41.5 -134  3 1.5 3  name high
+sensor goal  -122 41.5 -156  3 1.5 3  name goal

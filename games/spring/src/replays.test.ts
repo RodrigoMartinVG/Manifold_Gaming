@@ -12,4 +12,5 @@ describeReferences(
   SPRING_CARTRIDGE,
   SPRING_REPLAYS,
   SPRING_LEVEL_LIST.map((l) => l.id),
+  SPRING_LEVEL_LIST,
 );

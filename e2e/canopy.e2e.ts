@@ -6,7 +6,7 @@ import { errors } from './helpers';
  * games/canopy/src/references/canopy.test.ts; here, the shell round them: its title, its lines, a level drawn within
  * the floor's budget, its lianas drawn, and a level done at once by a link that puts the climber on its goal.
  */
-const atGoal = 'recipe=wait+1;set+climber+transform.position+-124+36+-30';
+const atGoal = 'recipe=wait+1;set+climber+transform.position+-190+36+-74';
 
 test('the canopy: its title, its lines, its first level drawn within the floor’s budget, done at its goal', async ({ page }) => {
   test.setTimeout(120_000);

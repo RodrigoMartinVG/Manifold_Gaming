@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { errors } from './helpers';
+import { afterSteps, errors } from './helpers';
 
 /**
  * THE FAIRY (the forest's F9): her game, as the shell plays it. Her levels are flown to their ends by
@@ -33,9 +33,11 @@ test('the fairy: her title, her lines, her first level drawn within the floor’
   const height = async () => Number((await game.getAttribute('data-player'))!.split(' ')[1]);
   const stood = await height();
   let highest = stood;
+  // (A beat every 12 of the match's steps, not every 180 ms: with five other game pages drawing beside it, ten beats
+  // by the clock went by in two tenths of a second of its match, the forest's F10d found.)
   for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Space');
-    await page.waitForTimeout(180);
+    await afterSteps(page, 12);
     highest = Math.max(highest, await height());
   }
   expect(highest).toBeGreaterThan(stood + 1);

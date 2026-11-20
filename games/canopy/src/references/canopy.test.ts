@@ -27,13 +27,13 @@ function played(id: string) {
 }
 
 describe('the canopy, played (the forest’s F4d)', () => {
-  test('first: up the bark and two lianas to its goal, no fall, no jump in its place; a reference', async () => {
+  test('first: up the bark and seven lianas to its goal, turning twice, no fall, no jump in its place; a reference', async () => {
     await expect(played('first')).toMatchFileSnapshot('../../replays/first.replay');
   }, 300_000);
-  test('current: a liana, a gap glided across, a liana; a reference', async () => {
+  test('current: two lianas, a gap glided across, a liana, a second glide let go over its crown, a liana turning south; a reference', async () => {
     await expect(played('current')).toMatchFileSnapshot('../../replays/current.replay');
   }, 300_000);
-  test('owl: up a taller pillar, two lianas, to the owl’s cage; a reference', async () => {
+  test('owl: up a taller pillar, six lianas round the hill, to the owl’s cage; a reference', async () => {
     await expect(played('owl')).toMatchFileSnapshot('../../replays/owl.replay');
   }, 300_000);
 });

@@ -12,4 +12,5 @@ describeReferences(
   NIGHT_CARTRIDGE,
   NIGHT_REPLAYS,
   NIGHT_LEVEL_LIST.map((l) => l.id),
+  NIGHT_LEVEL_LIST,
 );

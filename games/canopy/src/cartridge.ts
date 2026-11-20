@@ -7,9 +7,10 @@ export const CANOPY_CARTRIDGE: Cartridge = createCanopy(CANOPY_LEVELS);
 
 /** Its levels, in order: each one's recipe, its name's key and its gold time (s). */
 export const CANOPY_LEVEL_LIST = [
-  { id: 'first', recipe: 'canopy.level first', name: 'canopy.level.first', gold: 75 },
-  { id: 'current', recipe: 'canopy.level current', name: 'canopy.level.current', gold: 60 },
-  { id: 'owl', recipe: 'canopy.level owl', name: 'canopy.level.owl', gold: 80 },
+  // (The forest's F10d) Longer, as 0031 asks: gold, 1.3 times its reference run (37, 24 and 35 s), as phase 5's.
+  { id: 'first', recipe: 'canopy.level first', name: 'canopy.level.first', gold: 50 },
+  { id: 'current', recipe: 'canopy.level current', name: 'canopy.level.current', gold: 35 },
+  { id: 'owl', recipe: 'canopy.level owl', name: 'canopy.level.owl', gold: 45 },
 ];
 
 /** Whether the level being played is done, and how it went (the shell reads it on every frame). */

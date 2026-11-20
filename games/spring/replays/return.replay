@@ -7,39 +7,192 @@ rules character 1 forest 3 forest.light 1 kit 1 shell 1 spring 2
 game spring
 profile rapier-deterministic server 60
 birth spring.level return
-input 31 1 move @225
-input 74 1 use
-input 75 1
-input 76 1 move @314 run
-input 1071 1 move @313 run
-input 1167 1 move @312 run
-input 1192 1 move @214 run
-input 1193 1 move @213 run
-input 1194 1 move @212 run
-input 1195 1 move @211 run
-input 1196 1 move @209 run
-input 1198 1 move @207 run
-input 1200 1 move @205 run
-input 1201 1 move @204 run
-input 1202 1 move @203 run
-input 1204 1 move @201 run
-input 1206 1 move @199 run
-input 1208 1 move @198 run
-input 1209 1 move @197 run
-input 1210 1 move @196 run
-input 1212 1 move @194 run
-input 1214 1 move @193 run
-input 1216 1 move @192 run
-input 1217 1 move @191 run
-input 1219 1 move @190 run
-input 1221 1 move @188 run
-input 1224 1 move @187 run
-input 1226 1 move @186 run
-input 1228 1 move @185 run
-input 1230 1 move @184 run
-input 1232 1 move @183 run
-input 1234 1 move @182 run
-input 1237 1 move @181 run
-input 1240 1 move @180 run
-input 1244 1 move @179 run
-end 1253 f58a5262
+input 31 1 move @270 run
+input 1082 1 face @270 crouch
+input 1148 1 face @270 crouch forest.shine
+input 1208 1 face @90 jump
+input 1209 1 face @90
+input 1210 1 face @90 jump
+input 1211 1 face @90
+input 1212 1 face @90 jump
+input 1213 1 face @90
+input 1214 1 face @90 jump
+input 1215 1 face @90
+input 1216 1 face @90 jump
+input 1217 1 face @90
+input 1218 1 face @90 jump
+input 1219 1 face @90
+input 1220 1 face @90 jump
+input 1221 1 face @90
+input 1222 1 face @90 jump
+input 1223 1 face @90
+input 1224 1 face @90 jump
+input 1225 1 face @90
+input 1226 1 face @90 jump
+input 1227 1 face @90
+input 1228 1 face @90 jump
+input 1229 1 face @90
+input 1230 1 face @90 jump
+input 1231 1 face @90
+input 1232 1 face @90 jump
+input 1233 1 face @90
+input 1234 1 face @90 jump
+input 1235 1 face @90
+input 1236 1 face @90 jump
+input 1237 1 face @90
+input 1238 1 face @90 jump
+input 1239 1 face @90
+input 1240 1 face @90 jump
+input 1241 1 face @90
+input 1242 1 face @90 jump
+input 1243 1 face @90
+input 1244 1 face @90 jump
+input 1245 1 face @90
+input 1246 1 face @90 jump
+input 1247 1 face @90
+input 1248 1 face @90 jump
+input 1249 1 face @90
+input 1250 1 face @90 jump
+input 1251 1 face @90
+input 1252 1 face @90 jump
+input 1253 1 face @90
+input 1254 1 face @90 jump
+input 1255 1 face @90
+input 1256 1 face @90 jump
+input 1257 1 face @90
+input 1258 1 face @90 jump
+input 1259 1 face @90
+input 1260 1 face @90 jump
+input 1261 1 face @90
+input 1262 1 face @90 jump
+input 1263 1 face @90
+input 1264 1 face @90 jump
+input 1265 1 face @90
+input 1266 1 face @90 jump
+input 1267 1 face @90
+input 1268 1 face @90 jump
+input 1269 1 face @90
+input 1270 1 face @90 jump
+input 1271 1 face @90
+input 1272 1 face @90 jump
+input 1273 1 face @90
+input 1274 1 face @90 jump
+input 1275 1 face @90
+input 1276 1 face @90 jump
+input 1277 1 face @90
+input 1278 1 face @90 jump
+input 1279 1 face @90
+input 1280 1 face @90 jump
+input 1281 1 face @90
+input 1282 1 face @90 jump
+input 1283 1 face @90
+input 1284 1 face @90 jump
+input 1285 1 face @90
+input 1286 1 face @90 jump
+input 1287 1 face @90
+input 1288 1 face @90 jump
+input 1289 1 face @90
+input 1290 1 face @90 jump
+input 1291 1 face @90
+input 1292 1 face @90 jump
+input 1293 1 face @90
+input 1294 1 face @90 jump
+input 1295 1 face @90
+input 1296 1 face @90 jump
+input 1297 1 face @90
+input 1298 1 face @90 jump
+input 1299 1 face @90
+input 1300 1 face @90 jump
+input 1301 1 face @90
+input 1302 1 face @90 jump
+input 1303 1 face @90
+input 1304 1 face @90 jump
+input 1305 1 face @90
+input 1306 1 face @90 jump
+input 1307 1 face @90
+input 1308 1 face @90 jump
+input 1309 1 face @90
+input 1310 1 face @90 jump
+input 1311 1 face @90
+input 1312 1 face @90 jump
+input 1313 1 face @90
+input 1314 1 face @90 jump
+input 1315 1 face @90
+input 1316 1 face @90 jump
+input 1317 1 face @90
+input 1318 1 face @90 jump
+input 1319 1 face @90
+input 1320 1 face @90 jump
+input 1321 1 face @90
+input 1322 1 face @90 jump
+input 1323 1 face @90
+input 1324 1 face @90 jump
+input 1325 1 face @90
+input 1326 1 face @90 jump
+input 1327 1 face @90
+input 1328 1 move @90 run
+input 2360 1 move @89 run
+input 2371 1 move @38 run
+input 2691 1 move @37 run
+input 3210 1 move @36 run
+input 3269 1 move @23
+input 3271 1 move @21
+input 3283 1 move @325
+input 3285 1 move @324
+input 3327 1 move @323
+input 3356 1 use
+input 3357 1
+input 3358 1 move @4
+input 3703 1 move @5
+input 3704 1 face @0
+input 3734 1 move @0
+input 3788 1 move @0 jump
+input 3808 1 move @0
+input 3912 1 move @359
+input 3918 1 move @180
+input 3962 1 move @179
+input 3964 1 face @180
+input 3994 1 move @180
+input 4048 1 move @180 jump
+input 4068 1 move @180 run
+input 4108 1 move @262 run
+input 4110 1 move @264 run
+input 4112 1 move @265 run
+input 4113 1 move @266 run
+input 4115 1 move @268 run
+input 4117 1 move @269 run
+input 4119 1 move @271 run
+input 4121 1 move @272 run
+input 4123 1 move @274 run
+input 4126 1 move @276 run
+input 4128 1 move @277 run
+input 4130 1 move @278 run
+input 4132 1 move @280 run
+input 4135 1 move @281 run
+input 4136 1 move @282 run
+input 4138 1 move @283 run
+input 4140 1 move @284 run
+input 4142 1 move @285 run
+input 4144 1 move @286 run
+input 4146 1 move @287 run
+input 4148 1 move @288 run
+input 4150 1 move @289 run
+input 4152 1 move @290 run
+input 4155 1 move @291 run
+input 4158 1 move @292 run
+input 4162 1 move @293 run
+input 4170 1 move @294 run
+input 4206 1 move @359 run
+input 4210 1 move @0 run
+input 4214 1 move @1 run
+input 4218 1 move @2 run
+input 4222 1 move @3 run
+input 4228 1 move @4 run
+input 4255 1 move @5 run
+input 4363 1 move @6 run
+input 4366 1 move @358 run
+input 4816 1 move @359 run
+input 4876 1 move @358 run
+input 4911 1 move @357 run
+input 4966 1 move @356 run
+end 5006 167a615d

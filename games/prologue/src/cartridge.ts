@@ -6,7 +6,8 @@ import { PROLOGUE_LEVELS } from './levels';
 export const PROLOGUE_CARTRIDGE: Cartridge = createPrologue(PROLOGUE_LEVELS);
 
 /** Its one level: its recipe (none: the cartridge builds its level), its name's key and its gold time (s). */
-export const PROLOGUE_LEVEL_LIST = [{ id: 'bridge', recipe: '', name: 'prologue.level', gold: 150 }];
+// (The forest's F10d) Gold, 1.3 times its reference run (106 s), as phase 5's (`goldOf`).
+export const PROLOGUE_LEVEL_LIST = [{ id: 'bridge', recipe: '', name: 'prologue.level', gold: 140 }];
 
 /** Whether it is done, and how it went (the shell reads it on every frame). */
 export function prologueDone(_: World, hero: Entity | undefined) {

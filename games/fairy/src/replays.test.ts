@@ -12,4 +12,5 @@ describeReferences(
   FAIRY_CARTRIDGE,
   FAIRY_REPLAYS,
   FAIRY_LEVEL_LIST.map((l) => l.id),
+  FAIRY_LEVEL_LIST,
 );

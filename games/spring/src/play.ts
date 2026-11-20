@@ -8,13 +8,14 @@ import { shieldOfKnight } from './rules';
 
 /**
  * A LEVEL OF THE SPRING, PLAYED (the forest's F5d): as a player does, from what the level says, its bots thinking as
- * a page hosting the match has them. Walking, not running (running is loud); the light held up on the Rot from a few
+ * a page hosting the match has them. Walking near the Rot (running is loud); the light held up on the Rot from a few
  * meters, and on every wolf of the Rot that comes, aimed at it until it is purified, waiting for the light to come
- * back when there is little left. Each level's own moves: in the spring its three stones, then its wolf, then into
- * the spring; in the ruins the light on the mirror under the gate's crystal, the wolf inside, the fox ordered onto
- * the plate and the door it holds open; in the cave the wolf at its mouth, the veil, the two behind it; (F6) in the lake
- * swum out and dived to the stone of the Rot on its bottom; on the young stag, the grove's step leapt; the ride back to
- * the spring along the navigation's way, at a gallop.
+ * back when there is little left. (The forest's F10d) Its two halves, each its encounters in order and the valley
+ * between them, run across until 30 m short: the light (in the spring its three stones, then its wolf, then into the
+ * spring; in the ruins the light on the mirror under the gate's crystal, the wolf inside, the fox ordered onto the
+ * plate and the door it holds open; in the cave the wolf at its mouth, the veil, the two behind it) and the return (in
+ * the lake swum out and dived to the stone of the Rot on its bottom; on the young stag, the grove's step leapt; the ride
+ * back to the spring along the navigation's way, at a gallop).
  */
 export function playSpring(id: string) {
   const d = drive(SPRING_CARTRIDGE, `spring.level ${id}`, {
@@ -100,21 +101,43 @@ export function playSpring(id: string) {
     purify(e, distance + 1);
   };
 
-  for (let i = 0; i < 30; i++) tick({});
-  if (id === 'spring') {
+  /** The wolves of the Rot within `r` m of (x, z). */
+  const wolvesNear = (x: number, z: number, r: number) => wolves().filter((w) => flat(w.transform!.position, [x, 0, z]) < r);
+  /**
+   * Across the valley to (x, z) along the navigation's way over its ground (its walls are the level's to go round,
+   * by `through`), meeting what comes; running (loud) until 30 m short, then walking.
+   */
+  const travel = (
+    x: number,
+    z: number,
+    through: readonly (readonly number[])[] = [],
+    body?: NonNullable<Parameters<typeof terrainNavOf>[1]>['body'],
+  ) => {
+    for (const p of through) toward(p, 0.8, 2400, flat(at(), [x, 0, z]) > 30);
+    const nav = terrainNavOf(world(), { ...(body ? { body } : {}), avoid: ['water'] });
+    const path = nav?.path([...at()], [x, at()[1], z]) ?? [[x, 0, z]];
+    for (const p of path) toward(p, 1.5, 2400, flat(at(), [x, 0, z]) > 30);
+    toward([x, 0, z], 0.5);
+  };
+  /** The young stag's body, for the navigation's way at a gallop. */
+  const STAG = { radius: 0.55, halfHeight: 0.3, stepUp: 0.35, jumpUp: 0, jumpAcross: 0, speed: 11, climbSpeed: 0, gravity: 9.81 };
+
+  /** THE DARK SPRING: its three stones, its wolf, and into it (a well: its light back). */
+  const spring = () => {
     for (const name of ['stone_west', 'stone_east', 'stone_north']) clean(named(name));
     rest(80);
-    for (const w of wolves()) purify(w, 11);
+    for (const w of wolvesNear(0, -165, 60)) purify(w, 11);
     toward(named('spring').transform!.position, 0.5);
-  } else if (id === 'ruins') {
-    // Under the mirror, the light on it: up to the crystal over the wall, and the gate opens.
+  };
+  /** THE RUINS: the light on the mirror under the gate's crystal, the wolf inside, the fox onto the plate, the door. */
+  const ruins = () => {
     const mirror = named('mirror').transform!.position;
     toward([mirror[0], 0, mirror[2] + 5], 0.25);
     for (let i = 0; i < 300 && world().signal('gate_open') === 0 && !done(); i++) tick({ face: [0, 0, -1], [SHINE]: true });
     for (let i = 0; i < 80; i++) tick({});
     // Through the gate, the wolf inside purified from it.
     toward([135, 0, -24.5], 0.4);
-    const inside = wolves().sort((a, b) => flat(at(), a.transform!.position) - flat(at(), b.transform!.position))[0];
+    const inside = wolvesNear(140, -34, 8)[0];
     if (inside) purify(inside, 12);
     // The fox onto the plate: 4 m ahead of the knight looking at it.
     const plate = named('room_plate').transform!.position;
@@ -125,40 +148,12 @@ export function playSpring(id: string) {
     for (let i = 0; i < 60; i++) tick({});
     // Through the door it holds open, into the shard's room.
     toward([140.5, 0, -30], 0.4);
-    toward(named('shard').transform!.position, 0.5);
-  } else if (id === 'lake') {
-    // Out into the water and across it, swimming hard, to above the stone of the Rot; down to it; the light on it.
-    const veil = named('veil');
-    const v = veil.transform!.position;
-    toward([v[0] + 3.5, 0, v[2]], 0.3, 3000, true);
-    for (let i = 0; i < 300 && at()[1] > v[1] + 0.4 && !done(); i++) tick({ crouch: true, face: [-1, 0, 0] });
-    for (let i = 0; i < 600 && world().entities.has(veil.id) && !done(); i++)
-      tick({ crouch: true, face: [-1, 0, 0], [SHINE]: true });
-    for (let i = 0; i < 600 && !done(); i++) tick({ crouch: true, move: way(at(), v) });
-  } else if (id === 'stag') {
-    // On the young stag; to the grove's step, and over it with a leap; into the grove.
-    mount();
-    const step = named('step').transform!.position;
-    toward([step[0], 0, step[2] + 6], 0.4);
-    for (let i = 0; i < 30; i++) tick({ face: [0, 0, -1] });
-    for (let i = 0; i < 300 && at()[2] > step[2] + 1.9 && !done(); i++) tick({ move: [0, 0, -1] });
-    for (let i = 0; i < 20; i++) tick({ move: [0, 0, -1], jump: true });
-    toward(named('grove').transform!.position, 0.5);
-  } else if (id === 'return') {
-    // On the young stag, the navigation's way over the valley to the spring, at a gallop.
-    mount();
-    const goal = named('spring').transform!.position;
-    const nav = terrainNavOf(world(), {
-      body: { radius: 0.55, halfHeight: 0.3, stepUp: 0.35, jumpUp: 0, jumpAcross: 0, speed: 11, climbSpeed: 0, gravity: 9.81 },
-      avoid: ['water'],
-    });
-    const path = nav?.path([...at()], [...goal]) ?? [goal];
-    for (const p of path) toward(p, 1.5, 2400, true);
-    toward(goal, 0.5, 600, true);
-  } else if (id === 'cave') {
-    // The wolf at its mouth, from outside; inside, the light back at the well; the veil; the wolves behind it.
+    toward(named('room').transform!.position, 0.5);
+  };
+  /** THE CAVE: the wolf at its mouth, from outside; inside, the light back at the well; the veil; the wolves behind it. */
+  const cave = () => {
     toward([157, 0, -30], 0.4);
-    const first = wolves().sort((a, b) => flat(at(), a.transform!.position) - flat(at(), b.transform!.position))[0];
+    const first = wolvesNear(168, -35, 6)[0];
     if (first) purify(first, 13);
     toward(named('inside').transform!.position, 0.5);
     rest(100);
@@ -168,8 +163,75 @@ export function playSpring(id: string) {
     fight();
     rest(80);
     toward([174.5, 0, -24], 0.4);
-    for (const w of wolves()) purify(w, 12);
+    for (const w of wolvesNear(180, -30, 10)) purify(w, 12);
     toward(named('shard').transform!.position, 0.5);
+  };
+  /** THE LAKE: out into the water and across it, swimming hard, to above the stone of the Rot; down to it; the light on it; back to the shore. */
+  const lake = () => {
+    const veil = named('veil');
+    const v = veil.transform!.position;
+    toward([v[0] + 3.5, 0, v[2]], 0.3, 3000, true);
+    for (let i = 0; i < 300 && at()[1] > v[1] + 0.4 && !done(); i++) tick({ crouch: true, face: [-1, 0, 0] });
+    for (let i = 0; i < 600 && world().entities.has(veil.id) && !done(); i++)
+      tick({ crouch: true, face: [-1, 0, 0], [SHINE]: true });
+    // Up, and back to the shore it came from, swimming hard.
+    for (let i = 0; i < 120 && !done(); i++) tick({ jump: i % 2 === 0, face: [1, 0, 0] });
+    toward([-50, 0, 110], 0.8, 3000, true);
+  };
+  /** THE YOUNG STAG: on it; to the grove's step, and over it with a leap; into the grove. */
+  const stag = () => {
+    mount();
+    const step = named('step').transform!.position;
+    toward([step[0], 0, step[2] + 6], 0.4);
+    for (let i = 0; i < 30; i++) tick({ face: [0, 0, -1] });
+    for (let i = 0; i < 300 && at()[2] > step[2] + 1.9 && !done(); i++) tick({ move: [0, 0, -1] });
+    for (let i = 0; i < 20; i++) tick({ move: [0, 0, -1], jump: true });
+    toward(named('grove').transform!.position, 0.5);
+  };
+  /** THE RIDE BACK: out of the grove over its step, round its west wall, the navigation's way to the spring at a gallop. */
+  const ride = () => {
+    const step = named('step').transform!.position;
+    toward([step[0], 0, step[2] - 6], 0.4);
+    for (let i = 0; i < 30; i++) tick({ face: [0, 0, 1] });
+    for (let i = 0; i < 300 && at()[2] < step[2] - 1.9 && !done(); i++) tick({ move: [0, 0, 1] });
+    for (let i = 0; i < 20; i++) tick({ move: [0, 0, 1], jump: true });
+    for (let i = 0; i < 40; i++) tick({ move: [0, 0, 1], run: true });
+    const goal = named('spring').transform!.position;
+    travel(
+      goal[0],
+      goal[2],
+      [
+        [4, 0, -14],
+        [4, 0, -42],
+      ],
+      STAG,
+    );
+    toward(goal, 0.5, 600, true);
+  };
+
+  for (let i = 0; i < 30; i++) tick({});
+  if (id === 'light') {
+    spring();
+    // East across the valley to the ruins' well.
+    const ruinsWell = named('ruins').transform!.position;
+    travel(ruinsWell[0], ruinsWell[2]);
+    ruins();
+    // Out of the shard's room by its door, through the courtyard and its gate, round the ruins to the cave's mouth.
+    travel(154, -30, [
+      [144.5, 0, -30],
+      [141, 0, -30],
+      [135, 0, -26],
+      [135, 0, -18],
+      [153, 0, -18],
+    ]);
+    cave();
+  } else if (id === 'return') {
+    lake();
+    // Up the valley to the clearing.
+    const clearing = named('clearing').transform!.position;
+    travel(clearing[0], clearing[2]);
+    stag();
+    ride();
   }
   for (let i = 0; i < 60 && !done(); i++) tick({});
   return { ...d, steps, most };

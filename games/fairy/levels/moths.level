@@ -1,6 +1,8 @@
 # Manifold level 11
-# The moths (the forest's F9): the last night, in the clearing. Two nests of the Rot let out the moths that hunt light,
-# and three lanterns are near them. Fast, she is seen from far; gliding, she is quieter. A sting takes some of her light.
+# The moths (the forest's F9; twice as long since the F10d, as 0031 asks): the last night, in the clearing. Two nests
+# of the Rot let out the moths that hunt light, and three lanterns are near them. Then north up the creek towards the
+# spring, three more, a third nest between them. Fast, she is seen from far; gliding, she is quieter. A sting takes
+# some of her light.
 title The moths
 terrain valley  0 0 0  name ground
 spawn 26 8.9 34
@@ -11,6 +13,10 @@ sensor well  26 8.9 34  2 2 2  name start
 lamp 26 10.4 33  8 1.2  name start_light
 box -16 8.8 -10  0.8 0.8 0.8  affords fairy.nest  model forest.stone  color #2a2430  name nest_west
 box 5 8.8 22  0.8 0.8 0.8  affords fairy.nest  model forest.stone  color #2a2430  name nest_east
+box -12 7.57 -60  0.8 0.8 0.8  affords fairy.nest  model forest.stone  color #2a2430  name nest_north
 sensor lantern  10 9.5 -5  1.8 1.8 1.8  name lantern_1
 sensor lantern  -12 8.1 14  1.8 1.8 1.8  name lantern_2
 sensor lantern  -25 9.5 -20  1.8 1.8 1.8  name lantern_3
+sensor lantern  -8 8.19 -40  1.8 1.8 1.8  name lantern_4
+sensor lantern  -2 8.67 -75  1.8 1.8 1.8  name lantern_5
+sensor lantern  -15 9.07 -105  1.8 1.8 1.8  name lantern_6

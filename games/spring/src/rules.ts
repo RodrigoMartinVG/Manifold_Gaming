@@ -41,8 +41,7 @@ import { KIT, KIT_VERSION } from '@manifold/kit';
 import { followPlayers, notice, SHELL_VERSION } from '@manifold/shell/run';
 
 /**
- * The zones a level of the spring understands: the wells (where one comes back to, its light full), the goal, the
- * spring (a goal that counts only once all the Rot of the level is purified), a plate
+ * The zones a level of the spring understands: the wells (where one comes back to, its light full), the goal, a plate
  * (what a signal counts on), where the young stag stands (`stagling`, F6: `facing`, its x and z), where a wolf of the
  * Rot starts (`facing`: its x and z), where the fox starts, where a guardian stag stands (`turn`: degrees about the
  * vertical); and the forest's water.
@@ -50,7 +49,6 @@ import { followPlayers, notice, SHELL_VERSION } from '@manifold/shell/run';
 export const SPRING_ZONES: ZoneKinds = {
   well: {},
   goal: {},
-  spring: {},
   plate: {},
   wolf: { facing: 2 },
   fox: {},
@@ -107,13 +105,6 @@ function makeKnight(world: World, player: number, at: Vec3, facing: Vec3) {
   setComponent(e, SHIELD, shieldOf(LIGHT.most, LIGHT.drain));
 }
 
-/** Whether all the Rot of the level is purified. */
-export const allPurified = (world: World) =>
-  [...world.entities.values()].every((e) => {
-    const r = component<Rot>(e, ROT);
-    return !r || r.purified;
-  });
-
 /**
  * A KNIGHT DIMMED (its light gone under a bite, its breath out, the water it cannot swim): off what it rides, back at
  * its last well, its light and breath full, counted.
@@ -150,8 +141,9 @@ export const SPRING_VERSION = 2;
  *
  * The light is life, weapon and key: the shield spends it while up and gets it back while down; a bite takes some,
  * and one with less left than that dims the knight, back at its last well with its light full. A well fills it.
- * What the light purifies is told, and a veil of the Rot vanishes when purified (the way it closed opens). The spring,
- * a goal, counts only once all the Rot of the level is purified. Headless: what it keeps is the world's.
+ * What the light purifies is told, and a veil of the Rot vanishes when purified (the way it closed opens). (The
+ * forest's F10d: the spring, a goal that counted only once all the Rot of its level was purified, is a well in the
+ * middle of the first half now, and that rule went with it.) Headless: what it keeps is the world's.
  */
 export function createSpring(levels: Readonly<Record<string, Level>>): Cartridge {
   const names = Object.keys(levels);
@@ -178,7 +170,7 @@ export function createSpring(levels: Readonly<Record<string, Level>>): Cartridge
         description: 'Which level of the spring is built: one of `games/spring/levels/`.',
         scope: 'startup',
         type: { kind: 'option', options: names },
-        default: names.includes('spring') ? 'spring' : names[0]!,
+        default: names.includes('light') ? 'light' : names[0]!,
       });
     },
     onStart(world, registry) {
@@ -273,11 +265,6 @@ export function createSpring(levels: Readonly<Record<string, Level>>): Cartridge
           }
           case 'goal':
             if (run.finish < 0) run.finish = world.tick;
-            break;
-          case 'spring':
-            if (run.finish >= 0) break;
-            if (allPurified(world)) run.finish = world.tick;
-            else notice(world, player, 'spring.notyet');
             break;
         }
       }

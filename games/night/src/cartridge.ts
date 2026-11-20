@@ -7,9 +7,10 @@ export const NIGHT_CARTRIDGE: Cartridge = createNight(NIGHT_LEVELS);
 
 /** Its levels, in order: each one's recipe, its name's key and its gold time (s). */
 export const NIGHT_LEVEL_LIST = [
-  { id: 'bridge', recipe: 'night.level bridge', name: 'night.level.bridge', gold: 60 },
-  { id: 'forest', recipe: 'night.level forest', name: 'night.level.forest', gold: 90 },
-  { id: 'caves', recipe: 'night.level caves', name: 'night.level.caves', gold: 120 },
+  // (The forest's F10d) Gold, 1.3 times its reference run (49, 33 and 77 s), as phase 5's (`goldOf`).
+  { id: 'bridge', recipe: 'night.level bridge', name: 'night.level.bridge', gold: 65 },
+  { id: 'forest', recipe: 'night.level forest', name: 'night.level.forest', gold: 45 },
+  { id: 'caves', recipe: 'night.level caves', name: 'night.level.caves', gold: 100 },
 ];
 
 /** Whether the level being played is done, and how it went (the shell reads it on every frame). */

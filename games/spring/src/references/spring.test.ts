@@ -28,23 +28,11 @@ function played(id: string) {
   return text;
 }
 
-describe('the spring, played (the forest’s F5d)', () => {
-  test('spring: three stones and a wolf purified, then into the spring; a reference', async () => {
-    await expect(played('spring')).toMatchFileSnapshot('../../replays/spring.replay');
+describe('the spring, played (the forest’s F5d; its two halves since the F10d)', () => {
+  test('the light: the spring’s stones and its wolf, the ruins’ mirror and the fox on the plate, the cave’s veil and the first shard; a reference', async () => {
+    await expect(played('light')).toMatchFileSnapshot('../../replays/light.replay');
   }, 300_000);
-  test('ruins: the mirror lights the gate’s crystal, the fox holds the plate, through the door; a reference', async () => {
-    await expect(played('ruins')).toMatchFileSnapshot('../../replays/ruins.replay');
-  }, 300_000);
-  test('cave: the wolf at its mouth, the veil, the two behind it, the first shard; a reference', async () => {
-    await expect(played('cave')).toMatchFileSnapshot('../../replays/cave.replay');
-  }, 300_000);
-  test('lake: swum out, dived to the stone of the Rot on its bottom, the light on it under the water; a reference', async () => {
-    await expect(played('lake')).toMatchFileSnapshot('../../replays/lake.replay');
-  }, 300_000);
-  test('stag: on the young stag, the grove’s step leapt; a reference', async () => {
-    await expect(played('stag')).toMatchFileSnapshot('../../replays/stag.replay');
-  }, 300_000);
-  test('return: on the young stag, back across the valley to the spring at a gallop; a reference', async () => {
+  test('the return: the lake swum and dived, the young stag ridden over the grove’s step, the ride back to the spring; a reference', async () => {
     await expect(played('return')).toMatchFileSnapshot('../../replays/return.replay');
   }, 300_000);
 });

@@ -12,4 +12,5 @@ describeReferences(
   PROLOGUE_CARTRIDGE,
   PROLOGUE_REPLAYS,
   PROLOGUE_LEVEL_LIST.map((l) => l.id),
+  PROLOGUE_LEVEL_LIST,
 );

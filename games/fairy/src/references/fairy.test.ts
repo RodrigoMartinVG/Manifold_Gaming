@@ -33,7 +33,7 @@ describe('the fairy, played (the forest’s F9)', () => {
   test('wind: east into the breeze, round the old trees, five lanterns; a reference', async () => {
     await expect(played('wind')).toMatchFileSnapshot('../../replays/wind.replay');
   }, 300_000);
-  test('moths: three lanterns by the nests of the moths that hunt light; a reference', async () => {
+  test('moths: six lanterns by the nests of the moths that hunt light, in the clearing and up the creek; a reference', async () => {
     await expect(played('moths')).toMatchFileSnapshot('../../replays/moths.replay');
   }, 300_000);
 });

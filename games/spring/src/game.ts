@@ -19,12 +19,8 @@ export const SPRING_WORDS = {
   es: {
     'spring.title': 'El manantial',
     'spring.tagline':
-      'Al atardecer, con la luz del escudo: limpiá la podredumbre, que nada muera, y encontrá la primera astilla.',
-    'spring.level.spring': 'El manantial apagado',
-    'spring.level.ruins': 'Las ruinas',
-    'spring.level.cave': 'La cueva',
-    'spring.level.lake': 'El lago',
-    'spring.level.stag': 'El ciervo joven',
+      'Al atardecer, con la luz del escudo: limpiá la podredumbre, que nada muera, y devolvé al manantial sus dos astillas de luz.',
+    'spring.level.light': 'La luz',
     'spring.level.return': 'La vuelta',
     'spring.who.stag': 'El guardián',
     'spring.open.1': 'El manantial se apagó. Una sombra se le pegó a las piedras y se come su luz.',
@@ -45,16 +41,12 @@ export const SPRING_WORDS = {
     'spring.well': 'Una fuente de luz: tu escudo se llena, y acá volvés',
     'spring.water': 'El lago es hondo: de vuelta a la última fuente',
     'spring.drowned': 'Sin aire: de vuelta a la última fuente',
-    'spring.notyet': 'El manantial no te recibe: queda sombra cerca',
   },
   en: {
     'spring.title': 'The spring',
-    'spring.tagline': 'At dusk, with the shield’s light: clean the Rot, let nothing die, and find the first shard.',
-    'spring.level.spring': 'The dark spring',
-    'spring.level.ruins': 'The ruins',
-    'spring.level.cave': 'The cave',
-    'spring.level.lake': 'The lake',
-    'spring.level.stag': 'The young stag',
+    'spring.tagline':
+      'At dusk, with the shield’s light: clean the Rot, let nothing die, and bring the spring back its two shards of light.',
+    'spring.level.light': 'The light',
     'spring.level.return': 'The return',
     'spring.who.stag': 'The guardian',
     'spring.open.1': 'The spring has gone dark. A shadow clings to its stones and eats its light.',
@@ -76,7 +68,6 @@ export const SPRING_WORDS = {
     'spring.well': 'a well of light: your shield fills, and you come back here',
     'spring.water': 'the lake is deep: back to the last well',
     'spring.drowned': 'out of air: back to the last well',
-    'spring.notyet': 'the spring does not take you in: there is shadow near',
   },
 } as const satisfies Words;
 

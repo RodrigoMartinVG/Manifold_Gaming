@@ -8,7 +8,7 @@ import { CANOPY_LEVELS } from './levels';
  * starts on the ground (pushing into its bark until over its top, then onto the crown beside it); then crown to crown:
  * to the edge facing the liana, a run and a held jump to its line, pumped (pushing the way it swings) until it is
  * higher than the next crown and going towards it, let go, steered onto the crown. Or, where no liana hangs from a
- * crown towards the next, a glide: a run off the edge and the jump held, steering towards it.
+ * crown towards the next, a glide: a run off the edge and the jump held, steering towards it, let go over it.
  */
 export function playCanopy(id: string) {
   const level = CANOPY_LEVELS[id]!;
@@ -66,7 +66,10 @@ export function playCanopy(id: string) {
       }
     } else
       for (let i = 0; i < 400 && !done(); i++) {
-        tick({ move: dir, run: true, jump: true });
+        // (The forest's F10d) Over the crown, the glide let go, to drop onto it: where the air holds a glider up, it
+        // went on 7 m over the next crown, and past it.
+        const over = flat(at(), to) < 3 && at()[1] > to[1] + 1.5;
+        tick({ move: way(at(), to), run: true, ...(over ? {} : { jump: true }) });
         if (i > 10 && me().character!.grounded) break;
       }
     // Onto the next crown.

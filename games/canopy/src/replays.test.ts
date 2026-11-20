@@ -12,4 +12,5 @@ describeReferences(
   CANOPY_CARTRIDGE,
   CANOPY_REPLAYS,
   CANOPY_LEVEL_LIST.map((l) => l.id),
+  CANOPY_LEVEL_LIST,
 );
