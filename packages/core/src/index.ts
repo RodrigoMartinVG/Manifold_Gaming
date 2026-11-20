@@ -46,6 +46,8 @@ export {
   turned,
   upAt,
   poseOf,
+  SWIM,
+  waterAt,
 } from './character';
 export { castHit, MOST_BACK, poseBack, rayBall, rayCapsule, shotDice, spread, type ShotHit } from './hits';
 export {
@@ -179,6 +181,8 @@ export {
   type GhostPose,
 } from './ghost';
 export { eyeEmitter, lampEmitter, reaches, type Emitter } from './features/light';
+export { dismount, MOUNT_REACH, RIDE_SYSTEM, seatOf } from './features/ride';
+export { DRAG as WATER_DRAG, WATER_SYSTEM } from './features/water';
 export { carryAlong } from './systems/flows';
 export {
   addResourceMaker,

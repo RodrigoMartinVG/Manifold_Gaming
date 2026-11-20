@@ -21,7 +21,9 @@ import { arcOf, circling, isZero, turned, upAt } from './steer';
 export function sense(world: World, e: Entity, c: Character, body: Body, m: Motion, dt: number): Senses {
   // Down (stage 4c: its points ran out), it asks for nothing until it comes back.
   const down = (e.health?.down ?? -1) >= 0;
-  const input = down ? NO_INPUT : (world.inputs.get(c.player) ?? NO_INPUT);
+  // (The forest's F6) A mount ridden is driven by its rider's player: the inputs routed.
+  const player = c.rider ?? c.player;
+  const input = down ? NO_INPUT : (world.inputs.get(player) ?? NO_INPUT);
   const gravity = vec3.length(gravityAt(world.gravity, e.transform!.position));
   const up = upAt(world, e.transform!.position);
 
@@ -35,7 +37,7 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
   if (!told && turn !== 0) c.facing = turned(c.facing, up, turn, c.movement.turn, dt);
   // 1b: LOCKED ON (stage 4f): `lock` takes the nearest one in front, or lets go; gone, down or too far,
   // it lets go by itself.
-  if (!down && pressed(world, c.player, 'lock')) c.lock = c.lock === null ? lockTarget(world, e, up) : null;
+  if (!down && pressed(world, player, 'lock')) c.lock = c.lock === null ? lockTarget(world, e, up) : null;
   const locked = c.lock === null ? undefined : world.entities.get(c.lock);
   const toLocked = locked?.transform ? vec3.onPlane(vec3.sub(locked.transform.position, e.transform!.position), up) : null;
   if (c.lock !== null && (!toLocked || (locked!.health?.down ?? -1) >= 0 || vec3.length(toLocked) > LOCK_RANGE)) c.lock = null;
@@ -91,7 +93,7 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
     c.roll.steps === 0 &&
     c.can.roll &&
     (before === 'walk' || before === 'crouch') &&
-    pressed(world, c.player, 'roll')
+    pressed(world, player, 'roll')
   ) {
     c.roll.steps = Math.max(1, Math.round(c.movement.roll.time / dt));
     c.roll.way = vec3.length(move) > 0.1 ? vec3.normalize(move) : vec3.normalize(vec3.onPlane(c.facing, up));
@@ -189,7 +191,26 @@ export function sense(world: World, e: Entity, c: Character, body: Body, m: Moti
     jumpSpeed: arced ? arced.speed : c.movement.jump.speed,
     // (The forest's F4) Only a glider reads it; asked only where the game has a wind.
     lift: c.can.glide && (world.wind[0] !== 0 || world.wind[2] !== 0) ? airAt(world, here)[1] : 0,
+    // (The forest's F6) Only a swimmer reads it.
+    water: c.can.swim ? waterAt(world, here) : null,
   };
+}
+
+/**
+ * THE WATER AT A PLACE (the forest's F6, decision 0032: "zones of a medium"): the first zone with a `density` (kg/m³)
+ * whose box, as it stands (a medium's zone is not turned), holds the point: its surface's
+ * height and its density. Null where there is none.
+ */
+export function waterAt(world: World, at: Vec3): { surface: number; density: number } | null {
+  for (const z of world.with('sensor')) {
+    const density = z.sensor.params.density?.[0];
+    if (density === undefined || !z.transform) continue;
+    const c = z.transform.position;
+    const h = z.sensor.half;
+    if (Math.abs(at[0] - c[0]) <= h[0] && Math.abs(at[2] - c[2]) <= h[2] && Math.abs(at[1] - c[1]) <= h[1])
+      return { surface: c[1] + h[1], density };
+  }
+  return null;
 }
 
 /**

@@ -54,6 +54,7 @@ const NAMED: Record<ComponentName, true> = {
   objective: true,
   scene: true,
   anchor: true,
+  mount: true,
   affords: true,
   brain: true,
   source: true,

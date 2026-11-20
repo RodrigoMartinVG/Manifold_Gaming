@@ -68,6 +68,8 @@ export interface Senses {
   readonly jumpSpeed: number;
   /** (The forest's F4) What the relief lifts the air at its place (m/s up: `airAt`), 0 without a wind. */
   readonly lift: number;
+  /** (The forest's F6) The water at its place, if it can swim (`waterAt`): its surface's height and its density. */
+  readonly water: { surface: number; density: number } | null;
 }
 
 /**
@@ -103,6 +105,8 @@ interface Mode {
   steer(c: Character, now: Vec3, wanted: Vec3, move: Vec3, dt: number, traction: number): Vec3;
   /** If it holds itself against gravity: its own velocity up. */
   holds?(c: Character, move: Vec3): number;
+  /** If the velocity up is its own business from the one it has (swimming: buoyancy and drag): that velocity. */
+  vertical?(c: Character, s: Senses, vUp: number, dt: number): number;
   /** If it slows the fall: the fastest it falls, m/s. */
   fall?(c: Character): number;
   /**
@@ -271,7 +275,87 @@ export const MODES: Record<ModeName, Mode> = {
     own: swingOn,
     jump: letGo,
   },
+  // (The forest's F6, decision 0032) Swimming, in water deeper than half its height, if it can: along the water as
+  // asked, slower than on land (harder, a little faster); up and down the water's business (`swimUp`: it holds it up as
+  // much as it is under, against gravity, and drags it), diving while it crouches, coming up while it jumps under. At
+  // the surface, a jump hops out, its feet clearing a bank half a meter over the water.
+  swim: {
+    applies: (c, s) => c.can.swim === true && s.water !== null && submerged(s) > SWIM_DEPTH,
+    steer: (c, now, wanted, move, dt) => {
+      const sw = c.movement.swim ?? SWIM;
+      const hard = vec3.length(wanted) > c.movement.walk.speed * vec3.length(move) + 1e-9;
+      return approach(now, vec3.scale(move, hard ? sw.run : sw.speed), sw.acceleration * dt);
+    },
+    vertical: swimUp,
+    holdsOn: true,
+    ownWay: true,
+    jump(c, s, m) {
+      c.jump.pending = 0;
+      if (submerged(s) > SWIM_HOP) return;
+      // As fast up as its feet must go to clear a bank `SWIM_BANK` over the water: v = √(2 g (depth + bank)).
+      m.vUp = Math.sqrt(2 * s.gravity * (submerged(s) * 2 * s.frame.bottom + SWIM_BANK));
+      m.leapt = true;
+      c.jump.rising = true;
+      c.mode = 'air';
+    },
+  },
+  // (The forest's F6, decision 0032) Riding a mount: it gives up its body while it rides, so it does not move itself
+  // (its mount does, with its inputs); its place is its mount's seat (the riding system's, `features/ride`).
+  ride: {
+    applies: (c) => c.riding !== undefined,
+    steer: () => [0, 0, 0],
+    holds: () => 0,
+    ownWay: true,
+  },
 };
+
+/**
+ * HOW A CHARACTER SWIMS (the forest's F6), if its game gives no numbers of its own (`movement.swim`): 2.4 m/s, 3.6 hard,
+ * a body of 800 kg/m³ (in water of 1000 it floats a fifth out: its head), diving and coming up at 9 m/s², the water's
+ * drag 2.5 a second, breath for 20 s.
+ */
+export const SWIM = { speed: 2.4, run: 3.6, acceleration: 6, density: 800, dive: 9, drag: 2.5, breath: 20 } as const;
+/** More of its height under than this, it swims; less than `SWIM_HOP` under, a jump hops out, over a bank of `SWIM_BANK` m. */
+const SWIM_DEPTH = 0.55;
+const SWIM_HOP = 0.9;
+const SWIM_BANK = 0.5;
+
+/** How much of a character's height is under the water's surface (0 to 1). */
+export function submerged(s: Senses): number {
+  if (!s.water) return 0;
+  const bottom = s.frame.bottom;
+  const under = s.water.surface - (vec3.dot(s.here, s.up) - bottom);
+  return Math.min(1, Math.max(0, under / (2 * bottom)));
+}
+
+/**
+ * ITS VELOCITY UP IN WATER (the forest's F6): what gravity pulls, less what the water holds up, the part of it under
+ * times the water's density over its body's (Archimedes: g (f ρw/ρb − 1)); diving, `dive` down; jumping under the
+ * water, `dive` up; and the water's drag, v ← v (1 − k Δt). Products and sums: the same in every browser.
+ */
+function swimUp(c: Character, s: Senses, vUp: number, dt: number): number {
+  const sw = c.movement.swim ?? SWIM;
+  const f = submerged(s);
+  let a = s.gravity * ((f * s.water!.density) / sw.density - 1);
+  if (s.crouching) a -= sw.dive;
+  else if (s.jumping && f >= 1) a += sw.dive;
+  return (vUp + a * dt) * (1 - sw.drag * dt);
+}
+
+/**
+ * ITS BREATH (the forest's F6), measured: under the water, its head below the surface, it runs out a second a second;
+ * out, it comes back at twice that, and is all there (absent) again. What running out does is its game's.
+ */
+export function breathe(c: Character, s: Senses, dt: number) {
+  if (!c.can.swim) return;
+  const full = (c.movement.swim ?? SWIM).breath;
+  const head = vec3.dot(s.here, s.up) + s.frame.bottom;
+  if (s.water && head < s.water.surface) c.breath = Math.max(0, (c.breath ?? full) - dt);
+  else if (c.breath !== undefined) {
+    c.breath = Math.min(full, c.breath + 2 * dt);
+    if (c.breath >= full) delete c.breath;
+  }
+}
 
 /** How a swing is pumped (m/s² along what is asked), what of a jump letting go adds up, for how long it does not grab again (steps). */
 export const SWING = { push: 3, jump: 0.6, regrab: 24 } as const;
@@ -364,8 +448,12 @@ export const seenOf = (c: Character): number => MODES[c.mode].seen?.(c) ?? 1;
  */
 const CHOICE: readonly (readonly [ModeName, Mode['applies']])[] = [
   ['roll', MODES.roll.applies],
+  // (The forest's F6) Riding, it does nothing of its own.
+  ['ride', MODES.ride.applies],
   // (The forest's F4) Holding an anchor, it swings, whatever else it might do.
   ['swing', MODES.swing.applies],
+  // (The forest's F6) In water deep enough, it swims.
+  ['swim', MODES.swim.applies],
   ['crouch', (c, s) => MODES[c.mode].low === true && !s.room],
   ['climb', MODES.climb.applies],
   ['hang', MODES.hang.applies],

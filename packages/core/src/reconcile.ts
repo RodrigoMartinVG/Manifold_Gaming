@@ -68,12 +68,24 @@ export function resimulateOwn(
     for (let step = from + 1; step <= to && !differs; step++) {
       for (const c of replay.changes) if (c.step === step) session.registry.run(c.line, 'console');
       for (const i of replay.inputs) if (i.step === step && i.player === player) session.setInput(i.player, i.input);
-      placeOthers(session.world, recorded.get(step - 1)!, own);
+      // (The forest's F6) What it rides is its own too: its inputs drive it (the prediction moved to the mount).
+      const owns = ownsOf(session.world, own);
+      placeOthers(session.world, recorded.get(step - 1)!, owns);
       session.step();
-      const now = session.world.entities.get(own);
-      const then = recorded.get(step)!.get(own);
-      const what = !now || !then ? 'its character is gone' : firstDifference(copyData(now), then, 'own');
-      if (what) differs = { step, what };
+      for (const id of owns) {
+        const now = session.world.entities.get(id);
+        const then = recorded.get(step)!.get(id);
+        const what =
+          !now || !then
+            ? id === own
+              ? 'its character is gone'
+              : 'its mount is gone'
+            : firstDifference(copyData(now), then, id === own ? 'own' : 'mount');
+        if (what) {
+          differs = { step, what };
+          break;
+        }
+      }
     }
     results.push({ from, to, differs });
   }
@@ -81,11 +93,17 @@ export function resimulateOwn(
   return results;
 }
 
+/** One's own: its character, and the mount it rides, if it rides one (the forest's F6). */
+function ownsOf(world: World, own: EntityId): Set<EntityId> {
+  const riding = world.entities.get(own)?.character?.riding;
+  return new Set(riding ? [own, riding.mount] : [own]);
+}
+
 /** Every entity but one's own where the recording had it, moving as it moved (only those that are not already so). */
-function placeOthers(world: World, recorded: ReadonlyMap<EntityId, Entity>, own: EntityId) {
+function placeOthers(world: World, recorded: ReadonlyMap<EntityId, Entity>, owns: ReadonlySet<EntityId>) {
   for (const [id, r] of recorded) {
     const e = world.entities.get(id);
-    if (id === own || !e?.transform || !r.transform) continue;
+    if (owns.has(id) || !e?.transform || !r.transform) continue;
     const moved =
       firstDifference(e.transform, r.transform, '') !== null ||
       (e.body &&

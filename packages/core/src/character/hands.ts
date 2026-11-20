@@ -37,7 +37,7 @@ export function hold(world: World, e: Entity, c: Character, up: Vec3, dt: number
   }
   const position = e.transform!.position;
   const ahead = vec3.normalize(vec3.onPlane(c.facing, up));
-  if (pressed(world, c.player, 'grab')) {
+  if (pressed(world, c.rider ?? c.player, 'grab')) {
     if (held) {
       c.holding = 0;
       return;

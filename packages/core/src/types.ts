@@ -40,6 +40,11 @@ export interface Entity {
    * the entity is. A character that can swing grabs it where its hands pass its line, and swings from it.
    */
   readonly anchor?: Anchor;
+  /**
+   * (The forest's F6, decision 0032: "a character that rides another: the inputs routed") Something a character may
+   * ride: where its rider sits, from its middle in its frame (its −Z where it looks), and who rides it now.
+   */
+  readonly mount?: Mount;
   /** A route (stage 4d, level format 8): points a guard patrols, there and back or round. Nothing else in it. */
   readonly route?: Route;
   /** An objective (stage 4f, level format 8): what it says, the signal that completes it, the one after it, and how it stands. */
@@ -464,10 +469,18 @@ export interface Movement {
    * top while the jump is held, if it does: a moment to aim the landing, its height the same.
    */
   arc?: { height: number; time: number; release: number; fall: number; terminal: number; corner: number; hang?: number };
+  /**
+   * (The forest's F6, decision 0032) SWIMMING, if its game gives it (`can.swim`; absent, the defaults: `SWIM`): how
+   * fast it swims and swims hard (m/s) and how quickly it gets there (m/s²); its body's density (kg/m³: under the
+   * water's, it floats with that part of it under); how hard it dives or comes up (m/s²); the water's drag on it
+   * (1/s); and how long its breath lasts under (s).
+   */
+  swim?: { speed: number; run: number; acceleration: number; density: number; dive: number; drag: number; breath: number };
 }
 
 /** The ways of moving (stage 2b): exactly one at each step. Gliding and climbing came with stage 2c; crouching and rolling with 4b. */
-export type ModeName = 'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing';
+export type ModeName =
+  'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing' | 'swim' | 'ride';
 
 /**
  * WHAT A CHARACTER CAN DO besides walking and jumping (stage 2c): each one, on or off, and it can
@@ -477,6 +490,12 @@ export type ModeName = 'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 
 /** What hangs from an anchor (the forest's F4): how long it is, down from the anchor (m). */
 export interface Anchor {
   length: number;
+}
+
+/** A mount (the forest's F6): its rider's seat, from its middle in its frame (m), and its rider's entity (null: none). */
+export interface Mount {
+  seat: Vec3;
+  rider: EntityId | null;
 }
 
 export interface Capabilities {
@@ -506,6 +525,12 @@ export interface Capabilities {
    * material (`Material.climbable`: the old trees' bark), not any wall. Absent, any wall, as before the forest.
    */
   climbable?: boolean;
+  /**
+   * (The forest's F6, decision 0032) In water (a zone with a `density`) deeper than half its height, it swims: the
+   * water holds it up as much as its body is under, it dives and comes up, and its breath lasts under. Absent, as
+   * false: no character before the forest has it.
+   */
+  swim?: boolean;
 }
 
 /**
@@ -577,6 +602,15 @@ export interface Character {
   swing?: { anchor: EntityId; at: Vec3; length: number; velocity: Vec3; from: Vec3; want: Vec3 };
   /** For how many more steps it does not grab an anchor again, having let one go; absent, none. */
   swingRegrab?: number;
+  /** (The forest's F6) Its breath under water: seconds left; absent while it has all of it. */
+  breath?: number;
+  /**
+   * (The forest's F6, decision 0032) Riding a mount: which, and its body's shape, which it gives up while it rides
+   * (it sits; its mount's body is what meets the world) and takes back when it gets off. Absent: it rides nothing.
+   */
+  riding?: { mount: EntityId; shape: Shape };
+  /** (The forest's F6) A mount ridden: the player whose inputs drive it (its rider's). Absent: its own player's. */
+  rider?: number;
   /**
    * Off a wall (stage 5c): the wall it jumped off, and for how many more steps it cannot steer back
    * towards it (`lock`); and (stage 5p, decision 0031: forgiveness) the last wall it was against in the

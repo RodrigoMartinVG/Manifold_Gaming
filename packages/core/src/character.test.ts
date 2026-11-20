@@ -1416,8 +1416,10 @@ describe('the ways of moving, each a record (stage 5.5e)', () => {
       'crouch',
       'glide',
       'hang',
+      'ride',
       'roll',
       'slide',
+      'swim',
       'swing',
       'walk',
     ]);

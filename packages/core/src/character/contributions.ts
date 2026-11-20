@@ -3,7 +3,7 @@ import { CHARACTER_GAP, STANDS_ON } from '../physics';
 import type { Character, Entity } from '../types';
 import type { World } from '../world';
 import { crouchPoseOf } from './body';
-import { MODES, type Motion, type Senses } from './modes';
+import { breathe, MODES, type Motion, type Senses } from './modes';
 import { pulled } from './steer';
 
 /**
@@ -39,7 +39,8 @@ const GRAVITY: Contribution = {
     const mode = MODES[c.mode];
     const before = m.vUp;
     const { under, up } = s;
-    if (mode.holds) m.vUp = mode.holds(c, s.move);
+    if (mode.vertical) m.vUp = mode.vertical(c, s, m.vUp, dt);
+    else if (mode.holds) m.vUp = mode.holds(c, s.move);
     else if (c.grounded && !m.leapt && m.vUp <= 0 && under && (vec3.dot(under.normal, up) >= STANDS_ON || s.held)) {
       m.vUp = 0;
       m.rise = Math.max(0, CHARACTER_GAP - under.distance);
@@ -83,7 +84,10 @@ const PLATFORM: Contribution = {
     m.ride && !m.leapt && s.under ? sweep(world, e, walked, m.ride.movement, s.under.entity) : [0, 0, 0],
 };
 
-export const CONTRIBUTIONS: readonly Contribution[] = [GRAVITY, CARRY, PLATFORM];
+/** (The forest's F6) ITS BREATH: measured whatever its mode, under the water or out of it (`breathe`). */
+const BREATH: Contribution = { velocity: (c, s, _m, dt) => breathe(c, s, dt) };
+
+export const CONTRIBUTIONS: readonly Contribution[] = [GRAVITY, CARRY, PLATFORM, BREATH];
 
 /**
  * A CHARACTER CARRIED THROUGH WHAT IS IN ITS WAY (stage 3a): its capsule swept from `from` along `by`
