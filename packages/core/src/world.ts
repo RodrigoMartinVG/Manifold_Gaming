@@ -31,6 +31,7 @@ import type {
 } from './types';
 import { SIMULATION_VERSION } from './version';
 import { breakApart } from './systems/breaks';
+import { makeResource, type Resource, type ResourceRecipe } from './resources';
 import { scheduleOf, type System } from './schedule';
 import { lightAt, transmission } from './systems/light';
 import { signalReadsProblem, WORD } from './words';
@@ -178,6 +179,8 @@ export interface WorldSnapshot {
   readonly lastInputs: readonly [number, PlayerInput][];
   readonly players: readonly number[];
   readonly entities: readonly Entity[];
+  /** Its resources (stage R3), as the recipes that make them and the names they came out with: never their numbers. */
+  readonly resources?: readonly { readonly name: string; readonly recipe: ResourceRecipe }[];
   /** Rapier's snapshot: its bodies, colliders, contacts and solver, as bytes. */
   readonly physics: Uint8Array;
 }
@@ -201,6 +204,9 @@ export interface Origin {
  * another hash) and NaN into null. Nor with `structuredClone`, which is the browser's and Node's,
  * not JavaScript's: the core runs on the language alone.
  */
+/** Whether two plain values are the same data (recipes made the same way: their keys in the same order). */
+const sameData = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 export function copyData<T>(x: T): T {
   if (Array.isArray(x)) return x.map(copyData) as T;
   // Bytes (Rapier's snapshot): copied as bytes, not as an object with numbered keys.
@@ -270,6 +276,26 @@ export class World {
    * added (a projectile fired in the walk) is.
    */
   private holders = new Map<ComponentName, Map<EntityId, Entity>>(COMPONENT_NAMES.map((c) => [c, new Map()]));
+  /** ITS RESOURCES (stage R3), by name: large data kept once, which entities name (`resource`). */
+  private readonly stock = new Map<string, Resource>();
+
+  /**
+   * THE RESOURCE A RECIPE MAKES (stage R3, decision 0034), made once and kept, and its name (`<kind>.<hash>`):
+   * what an entity holds instead of the numbers (a height field's `heights`). The same recipe, the same name.
+   */
+  resource(recipe: ResourceRecipe): string {
+    for (const r of this.stock.values()) if (sameData(r.recipe, recipe)) return r.name;
+    const made = makeResource(copyData(recipe) as ResourceRecipe);
+    if (!this.stock.has(made.name)) this.stock.set(made.name, made);
+    return made.name;
+  }
+
+  /** A resource of this world, by its name (thrown, if it has none by that name). */
+  resourceOf(name: string): Resource {
+    const r = this.stock.get(name);
+    if (!r) throw new Error(`no resource "${name}" in this world`);
+    return r;
+  }
 
   /** The entity whose body has this physics handle, if any. */
   entityOfHandle(handle: number): Entity | undefined {
@@ -425,6 +451,9 @@ export class World {
       players: [...this.players],
       // (Each without what equals its default, stage 5.5f: defaults.ts.)
       entities: [...this.entities.values()].map((e) => withoutDefaults(copyData(e))),
+      ...(this.stock.size
+        ? { resources: [...this.stock.values()].map((r) => ({ name: r.name, recipe: copyData(r.recipe) })) }
+        : {}),
       physics: this.physics.snapshot(),
     };
   }
@@ -453,6 +482,12 @@ export class World {
     for (const [player, input] of copyData(s.inputs)) world.inputs.set(player, input);
     for (const [player, input] of copyData(s.lastInputs)) world.lastInputs.set(player, input);
     for (const player of s.players) world.players.add(player);
+    // (R3) Its resources made again from their recipes, before the entities that name them: the same names, or another engine made them.
+    for (const { name, recipe } of s.resources ?? []) {
+      const made = makeResource(copyData(recipe));
+      if (made.name !== name) throw new Error(`the resource "${name}" was made again as "${made.name}": another engine's recipe`);
+      world.stock.set(name, made);
+    }
     for (const e of copyData(s.entities)) {
       world.entities.set(e.id, e);
       world.index(e);

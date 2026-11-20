@@ -1,6 +1,6 @@
 import { quat, sinCosDegrees, type Vec3 } from '@manifold/common';
 import { CHARACTER_SHAPE, characterParts } from '@manifold/character';
-import { stateHash, World, type PlayerInput, type Shape } from '@manifold/core';
+import { noise, stateHash, World, type PlayerInput, type Shape } from '@manifold/core';
 
 /**
  * THE TERRAIN'S MEASURES (the forest's F0a, decision 0032): height fields made the same everywhere, and a world
@@ -30,19 +30,8 @@ function lattice(seed: number, i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Value noise in [0, 1): the lattice's corners, blended smoothly (3t² − 2t³) inside each square of 1 × 1. */
-export function noise(seed: number, x: number, z: number): number {
-  const i = Math.floor(x);
-  const j = Math.floor(z);
-  const fade = (t: number) => t * t * (3 - 2 * t);
-  const u = fade(x - i);
-  const v = fade(z - j);
-  const a = lattice(seed, i, j);
-  const b = lattice(seed, i + 1, j);
-  const c = lattice(seed, i, j + 1);
-  const d = lattice(seed, i + 1, j + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
+/** Value noise in [0, 1) (the engine's since F2: `terrain.ts` in the core, the same arithmetic as F0a's). */
+export { noise };
 
 /** Hills: two octaves of noise, 16 m and 5 m across, up to 4 m and 1 m high, and nothing to hold a sense of up. */
 export const hills = (seed: number) => (x: number, z: number) => 4 * noise(seed, x / 16, z / 16) + noise(seed + 1, x / 5, z / 5);

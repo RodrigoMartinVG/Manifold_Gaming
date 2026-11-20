@@ -1,4 +1,5 @@
 import { newCharacter } from './character';
+import { resolvedShape } from './resources';
 import type { ComponentName, ComponentSpecs, Entity, GameComponents } from './types';
 import type { World } from './world';
 import { OWNED } from './words';
@@ -125,7 +126,10 @@ export const MAKERS: { readonly [K in keyof ComponentSpecs]: Maker<K> } = {
           density: body.density ?? material.density,
         }
       : body;
-    return world.physics.addBody(spec, e.transform);
+    // (R3) A shape that names a resource goes to the physics with its numbers, and stays named in the entity.
+    const resolved = resolvedShape(spec.shape, (name) => world.resourceOf(name).numbers);
+    if (resolved === spec.shape) return world.physics.addBody(spec, e.transform);
+    return { ...world.physics.addBody({ ...spec, shape: resolved }, e.transform), shape: spec.shape };
   },
   character(character, e) {
     if (e.body?.type !== 'character') throw new Error("A character needs a body of type 'character'.");

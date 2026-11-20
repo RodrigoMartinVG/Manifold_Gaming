@@ -99,9 +99,16 @@ const vecOf = (v: Vec3) => ({ x: v[0], y: v[1], z: v[2] });
 function heightsOf(s: Field): Float32Array {
   const across = s.cols + 1;
   const along = s.rows + 1;
+  const heights = fieldNumbers(s);
   const out = new Float32Array(across * along);
-  for (let i = 0; i < along; i++) for (let j = 0; j < across; j++) out[j * along + i] = s.heights[i * across + j]!;
+  for (let i = 0; i < along; i++) for (let j = 0; j < across; j++) out[j * along + i] = heights[i * across + j]!;
   return out;
+}
+/** A height field's numbers: the physics is given them (a resource's name is resolved by the core, at its boundary: R3). */
+function fieldNumbers(s: Field): readonly number[] {
+  if (typeof s.heights === 'string')
+    throw new Error(`a height field naming the resource "${s.heights}" reached the physics: the core gives it the numbers`);
+  return s.heights;
 }
 const fieldFlags = (s: Field) => (s.fixEdges ? RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES : undefined);
 
@@ -180,7 +187,7 @@ export function reachOf(shape: Shape): number {
       );
     case 'heightfield': {
       // To its farthest corner: half its extent across, and its highest or lowest height.
-      const most = shape.heights.reduce((m, h) => Math.max(m, Math.abs(h)), 0) * shape.size[1];
+      const most = fieldNumbers(shape).reduce((m, h) => Math.max(m, Math.abs(h)), 0) * shape.size[1];
       return length([shape.size[0] / 2, most, shape.size[2] / 2]);
     }
   }

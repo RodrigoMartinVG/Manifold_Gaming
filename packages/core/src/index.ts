@@ -178,3 +178,5 @@ export {
 } from './ghost';
 export { eyeEmitter, lampEmitter, reaches, type Emitter } from './systems/light';
 export { carryAlong } from './systems/flows';
+export { makeResource, RESOURCE_MAKERS, resolvedShape, type Resource, type ResourceRecipe } from './resources';
+export { heightAt, noise, sampleHeights, terrainHeights, terrainRecipe, type TerrainLayout } from './terrain';

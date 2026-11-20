@@ -322,10 +322,12 @@ export type Shape =
    * along X and `size[2]` along Z, centered on its body; `heights`, (cols + 1) × (rows + 1) of them, the
    * row at the lowest Z first and in each row the lowest X first, each times `size[1]` (meters, with 1).
    * For fixed bodies. With `fixEdges`, the physics treats what crosses from one cell to the next as on
-   * one surface (Rapier's `FIX_INTERNAL_EDGES`: F0a measures what it changes). Its heights are in the
-   * entity, as any shape's numbers: where they come from (a file, a generator) is F1's choice.
+   * one surface (Rapier's `FIX_INTERNAL_EDGES`: F0a measures what it changes). Its heights are the numbers
+   * themselves (a small field, a test), or (R3, decision 0034) the NAME of a world's resource that holds them
+   * (`world.resource`): the entity, its hash and its snapshots keep the name, and the core gives the physics
+   * the numbers.
    */
-  | { kind: 'heightfield'; cols: number; rows: number; heights: readonly number[]; size: Vec3; fixEdges?: boolean };
+  | { kind: 'heightfield'; cols: number; rows: number; heights: readonly number[] | string; size: Vec3; fixEdges?: boolean };
 
 /** One part of a compound shape: a box, centered `offset` from the body's center, turned `rotation` there (stage 4.5e: a kit's ramp). */
 export interface CompoundPart {

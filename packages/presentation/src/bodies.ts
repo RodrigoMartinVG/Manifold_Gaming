@@ -1,6 +1,15 @@
 import * as THREE from 'three';
 import type { Quat, Vec3 } from '@manifold/common';
-import { upAt, type Appearance, type Entity, type EntityId, type PhysicsBackend, type Shape, type World } from '@manifold/core';
+import {
+  resolvedShape,
+  upAt,
+  type Appearance,
+  type Entity,
+  type EntityId,
+  type PhysicsBackend,
+  type Shape,
+  type World,
+} from '@manifold/core';
 import type { VariableInfo } from '@manifold/commands';
 import { surroundingsOf } from './hands';
 import { inertialize } from './inertia';
@@ -50,13 +59,16 @@ const below = (s: Shape): number =>
  * One mesh for the whole field; its levels of detail and patches are F3's.
  */
 function fieldGeometry(s: Extract<Shape, { kind: 'heightfield' }>): THREE.BufferGeometry {
+  // (R3) Its numbers: a resource's name was resolved by whoever asked (`create`, from the page's world).
+  if (typeof s.heights === 'string') throw new Error(`a height field naming "${s.heights}" was not resolved to be drawn`);
+  const heights = s.heights;
   const across = s.cols + 1;
   const points = new Float32Array(across * (s.rows + 1) * 3);
   for (let i = 0; i <= s.rows; i++)
     for (let j = 0; j <= s.cols; j++) {
       const k = (i * across + j) * 3;
       points[k] = -s.size[0] / 2 + (j * s.size[0]) / s.cols;
-      points[k + 1] = s.heights[i * across + j]! * s.size[1];
+      points[k + 1] = heights[i * across + j]! * s.size[1];
       points[k + 2] = -s.size[2] / 2 + (i * s.size[2]) / s.rows;
     }
   const index: number[] = [];
@@ -458,7 +470,9 @@ export function mountBodies(page: GamePage, models: Models, o: { timeScale(): nu
     // TWICE, when walking the world and through their `entityCreated` event; the second mesh hid
     // the first one in the map, and the first stayed in the scene, forgotten at the origin.)
     if (!e.appearance || !e.transform || meshes.has(e.id)) return;
-    const { object, model, drawn } = meshFor(e.appearance, e.body?.shape);
+    // (R3) A shape naming a resource, drawn with its numbers, from the world the page draws.
+    const shape = e.body && resolvedShape(e.body.shape, (name) => page.session.world.resourceOf(name).numbers);
+    const { object, model, drawn } = meshFor(e.appearance, shape);
     // Which entity it is, for a click on it and for what the tests count.
     object.userData.entity = e.id;
     scene.add(object);
