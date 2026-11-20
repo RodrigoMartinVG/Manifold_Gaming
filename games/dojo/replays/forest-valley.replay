@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules arms 1 character 1 dojo 1 forest 2 kit 1 shell 1
+rules arms 1 character 1 dojo 1 forest 3 kit 1 shell 1
 # The forest's valley, run from its entrance to its spring along the path over its ground, a second player beside.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/dojo/src/references/valley.test.ts;
@@ -106,4 +106,4 @@ input 3212 1 move @327 run
 input 3224 2 move @327 run
 input 3240 1
 input 3246 2
-end 3269 ef3351af
+end 3269 5a5e76e2

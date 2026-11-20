@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules character 1 forest 2 prologue 1 shell 1
+rules character 1 forest 3 prologue 1 shell 1
 # The prologue, played from the entrance to the spring: after the light, the three motes, over the bridge.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/prologue/src/references/prologue.test.ts;
@@ -964,4 +964,4 @@ input 6349 1 move @14 run
 input 6351 1
 input 6353 1 move @14 run
 input 6355 1
-end 6356 b841580a
+end 6356 6f4d9026

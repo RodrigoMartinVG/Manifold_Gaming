@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules canopy 1 character 1 forest 2 shell 1
+rules canopy 1 character 1 forest 3 shell 1
 # The canopy's level "owl", played to its goal.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/canopy/src/references/canopy.test.ts;

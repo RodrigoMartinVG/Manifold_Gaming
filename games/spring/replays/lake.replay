@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules character 1 forest 2 forest.light 1 kit 1 shell 1 spring 2
+rules character 1 forest 3 forest.light 1 kit 1 shell 1 spring 2
 # The spring's level "lake", played to its goal.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/spring/src/references/spring.test.ts;

@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules character 1 forest 2 forest.light 1 night 1 shell 1
+rules character 1 forest 3 forest.light 1 night 1 shell 1
 # The night's level "forest", played to its end.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/night/src/references/night.test.ts;

@@ -57,8 +57,6 @@ export const SPRING_ZONES: ZoneKinds = {
   stag: { turn: 1 },
   stagling: { facing: 2 },
   ...FOREST_ZONES,
-  // (The forest's F6) Its water is a medium: its density (kg/m³), which the engine reads (one swims in it).
-  water: { density: 1 },
 };
 
 /** What a level's thing that vanishes when purified affords (a veil of the Rot across a way: it opens it). */
@@ -140,6 +138,7 @@ const BOTS = 100;
  *
  *   1  the forest's F5d: the light as life, the wolves' bites, the wells, the veils, the spring once all is purified
  *   2  the forest's F6: the knight swims (its breath out, it is dimmed), rides the young stag; water a medium
+ *      (the forest's own since F8: `FOREST_ZONES`)
  */
 export const SPRING_VERSION = 2;
 

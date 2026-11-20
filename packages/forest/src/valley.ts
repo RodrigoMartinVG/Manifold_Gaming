@@ -57,17 +57,20 @@ export const PLACES = {
   entrance: [30, 225],
 } as const satisfies Record<string, readonly [number, number]>;
 
-/** The lake's water: its surface's height (m), over the basin's 2 m. */
-export const LAKE_SURFACE = 3.2;
+/**
+ * The lake's water: its surface's height (m), 3.5 m over the basin's 2 m (the forest's F8: one water for the whole
+ * valley; the prologue's and the Dojo's lake was 1.2 m deep, too shallow to dive, and the spring's its own).
+ */
+export const LAKE_SURFACE = 5.5;
 
 /** The forest's terrains, by the name a level's `terrain` line gives (format 11). */
 export const FOREST_TERRAINS: TerrainLayouts = { valley: VALLEY };
 
 /**
- * The forest's zones (format 2's sensors): water, a box whose top is its surface (swimming in it is F6's; for now it
- * is where water is, drawn so, and what the navigation keeps out of).
+ * The forest's zones (format 2's sensors): water, a box whose top is its surface, with its medium's `density` (kg/m³),
+ * which the engine reads: one that can swim swims in it (F6); drawn so, and what the navigation keeps out of.
  */
-export const FOREST_ZONES: ZoneKinds = { water: {} };
+export const FOREST_ZONES: ZoneKinds = { water: { density: 1 } };
 
 /**
  * THE VERSION OF ITS RULES (decision 0033's parts): the valley's layout and zones. It goes up when what they make
@@ -75,5 +78,6 @@ export const FOREST_ZONES: ZoneKinds = { water: {} };
  *
  *   1  the forest's F2: the valley's first layout
  *   2  the forest's F3b: the valley's trees, planted
+ *   3  the forest's F8: one water, a medium (its density), the lake full
  */
-export const FOREST_VERSION = { forest: 2 } as const;
+export const FOREST_VERSION = { forest: 3 } as const;
