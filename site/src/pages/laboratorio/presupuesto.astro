@@ -1,0 +1,208 @@
+---
+/**
+ * THE BUDGET SWEEP (the forest's F0e, decision 0032): what a frame costs this machine's GPU on the engine's own
+ * stage (the floor tier, six real lights), as draw calls and triangles grow, with the games' look (the atmosphere:
+ * the finished image's passes, glow and tone) and without it; first the stage empty. Two sweeps: draw calls (each
+ * a mesh of its own, 50,000 triangles in all) and triangles (one instanced mesh, beside 100 draw calls). Each frame is drawn and then waited for (a pixel read back), so what is timed is the CPU's part and the
+ * GPU's together, the frame's cost without the screen's wait. `?auto` starts it when the page loads; the script
+ * `perf/gpu-sweep.mjs` reads its table. (The texts are the site's, in Spanish.)
+ */
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>El barrido del presupuesto · Manifold Gaming</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #14161c;
+        color: #e8e8e8;
+        font: 14px/1.4 system-ui, sans-serif;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #panel {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        max-width: 34rem;
+        padding: 0.8rem 1rem;
+        background: rgb(20 22 28 / 0.85);
+        border-radius: 6px;
+      }
+      table {
+        border-collapse: collapse;
+        margin-top: 0.5rem;
+      }
+      td,
+      th {
+        padding: 0.15rem 0.6rem;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="panel" data-state="waiting">
+      <strong>El barrido del presupuesto</strong>
+      <p>
+        Cuánto le cuesta un cuadro a la GPU de esta máquina con el escenario del motor, a medida que crecen las llamadas de
+        dibujo y los triángulos. Dejá la máquina quieta mientras mide.
+      </p>
+      <button id="go">Medir</button>
+      <span id="gpu"></span>
+      <table>
+        <thead><tr><th>Barrido</th><th>Llamadas</th><th>Triángulos</th><th>ms por cuadro</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <script>
+      import * as THREE from 'three';
+      import { FLOOR } from '@manifold/presentation/quality';
+      import { createStage } from '@manifold/presentation/stage';
+
+      const panel = document.getElementById('panel')!;
+      const rows = panel.querySelector('tbody')!;
+      // The tier's samples and resolution, as the address says (`?samples=0&ratio=0.75`): what each knob costs.
+      const asked = new URLSearchParams(location.search);
+      const tier = {
+        ...FLOOR,
+        samples: Number(asked.get('samples') ?? FLOOR.samples),
+        pixelRatio: Number(asked.get('ratio') ?? FLOOR.pixelRatio),
+      };
+      panel.dataset.samples = String(tier.samples);
+      panel.dataset.ratio = String(tier.pixelRatio);
+      const stage = createStage(document.getElementById('stage')!, tier);
+      stage.lights.resize(6);
+      const gl = stage.renderer.getContext();
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+      panel.dataset.gpu = gpu;
+      document.getElementById('gpu')!.textContent = ` ${gpu}`;
+      stage.camera.position.set(0, 6, 14);
+      stage.camera.lookAt(0, 0, -10);
+      const materials = [0x6f8f4e, 0x8a7a5a, 0x93d9c9, 0xb08a4a, 0x5a6a8a, 0xd8c8a0, 0x7a4a3a, 0x4a7a5a].map(
+        (color) => new THREE.MeshLambertMaterial({ color }),
+      );
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80).rotateX(-Math.PI / 2), materials[0]);
+      stage.scene.add(ground);
+      let added: THREE.Object3D[] = [];
+      const clear = () => {
+        for (const o of added) {
+          stage.scene.remove(o);
+          if (o instanceof THREE.Mesh) o.geometry.dispose();
+        }
+        added = [];
+      };
+      /** A sphere of about `triangles` triangles. */
+      const sphere = (triangles: number) => {
+        const segments = Math.max(3, Math.round(Math.sqrt(triangles / 2)));
+        return new THREE.SphereGeometry(0.4, segments, segments);
+      };
+      /** `draws` meshes of their own, on a grid in front of the camera, `triangles` in all. */
+      const meshes = (draws: number, triangles: number) => {
+        const side = Math.ceil(Math.sqrt(draws));
+        const geometry = sphere(triangles / draws);
+        for (let k = 0; k < draws; k++) {
+          const m = new THREE.Mesh(geometry, materials[k % materials.length]);
+          m.position.set(((k % side) - side / 2) * 1.1, 0.5, -Math.floor(k / side) * 1.1);
+          stage.scene.add(m);
+          added.push(m);
+        }
+      };
+      /** One instanced mesh of `count` copies of `each` triangles. */
+      const instanced = (count: number, each: number) => {
+        const mesh = new THREE.InstancedMesh(sphere(each), materials[2], count);
+        const side = Math.ceil(Math.sqrt(count));
+        const at = new THREE.Matrix4();
+        for (let k = 0; k < count; k++) mesh.setMatrixAt(k, at.makeTranslation(((k % side) - side / 2) * 0.5, 0.3, -Math.floor(k / side) * 0.5));
+        stage.scene.add(mesh);
+        added.push(mesh);
+      };
+      const pixel = new Uint8Array(4);
+      /** The frame's cost: drawn and waited for, the median of `frames`, after 20 to warm up. */
+      const frame = (frames = 60) => {
+        const times: number[] = [];
+        for (let i = 0; i < 20 + frames; i++) {
+          for (let l = 0; l < 6; l++)
+            stage.lights.ask({ key: `l${l}`, at: [-8 + l * 3, 2, -4 - l], radius: 12, intensity: 30, color: 0xffd9a0, decay: 1, priority: 0 });
+          const start = performance.now();
+          stage.render();
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          if (i >= 20) times.push(performance.now() - start);
+        }
+        times.sort((a, b) => a - b);
+        return times[Math.floor(times.length / 2)]!;
+      };
+      let look = 'atmósfera';
+      const row = (sweep: string, ms: number) => {
+        const tr = document.createElement('tr');
+        tr.dataset.sweep = sweep;
+        tr.dataset.look = look;
+        tr.dataset.draws = String(stage.drawn.calls);
+        tr.dataset.triangles = String(stage.drawn.triangles);
+        tr.dataset.ms = ms.toFixed(3);
+        for (const text of [`${sweep} (${look})`, String(stage.drawn.calls), String(stage.drawn.triangles), ms.toFixed(2)]) {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.append(td);
+        }
+        rows.append(tr);
+      };
+      const pause = () => new Promise((r) => setTimeout(r, 50));
+      /** Both sweeps with the games' look (their atmosphere: the finished image's passes, glow, tone) and without it. */
+      async function sweep() {
+        panel.dataset.state = 'measuring';
+        rows.replaceChildren();
+        for (const on of [true, false]) {
+          look = on ? 'atmósfera' : 'sin atmósfera';
+          stage.atmosphere(on);
+          stage.glow(on);
+          clear();
+          row('vacío', frame());
+          for (const draws of [50, 100, 200, 300, 500, 700, 1000, 1500]) {
+            clear();
+            meshes(draws, 50_000);
+            row('llamadas', frame());
+            await pause();
+          }
+          for (const triangles of [50_000, 150_000, 250_000, 500_000, 1_000_000, 2_000_000]) {
+            clear();
+            meshes(100, 10_000);
+            instanced(1000, triangles / 1000);
+            row('triángulos', frame());
+            await pause();
+          }
+        }
+        clear();
+        panel.dataset.state = 'done';
+      }
+      /** The stage empty, with its look and glow, its look without glow, and neither: what each part of the look costs. */
+      async function parts() {
+        panel.dataset.state = 'measuring';
+        rows.replaceChildren();
+        for (const [name, on, glow] of [
+          ['atmósfera y brillo', true, true],
+          ['atmósfera sin brillo', true, false],
+          ['sin atmósfera', false, false],
+        ] as const) {
+          look = name;
+          stage.atmosphere(on);
+          stage.glow(glow);
+          clear();
+          row('piezas', frame());
+          await pause();
+        }
+        panel.dataset.state = 'done';
+      }
+      document.getElementById('go')!.addEventListener('click', () => void sweep());
+      if (asked.has('auto')) void (asked.get('auto') === 'parts' ? parts() : sweep());
+    </script>
+  </body>
+</html>

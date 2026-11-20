@@ -14,6 +14,7 @@
     "./models": "./src/models.ts",
     "./quality": "./src/quality.ts",
     "./ragdoll": "./src/ragdoll.ts",
+    "./stage": "./src/stage.ts",
     "./tools": "./src/tools.ts"
   },
   "dependencies": {
