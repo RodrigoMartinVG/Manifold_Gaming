@@ -1,6 +1,6 @@
 import { moveCharacter } from './character';
 import { remember } from './systems/history';
-import { illuminate } from './systems/light';
+import { illuminate } from './features/light';
 import { fly } from './systems/projectiles';
 import { readBack } from './systems/readback';
 import { compute } from './systems/signals';
@@ -32,7 +32,7 @@ export interface System {
 const isSystemName = (name: string) => WORD.test(name) || OWNED.test(name);
 
 /**
- * THE ENGINE'S SYSTEMS (stage 2.5b's phases; one module each since 5.5e, `systems/`), in the order they always
+ * THE ENGINE'S SYSTEMS (stage 2.5b's phases; one module each since 5.5e, `systems/`, the light in `features/light/` since R5), in the order they always
  * run:
  *
  *   1. spin: what spins without a body turns here;

@@ -1,6 +1,12 @@
-import { poseOf, seenOf } from '../character';
-import type { Entity, EntityId } from '../types';
-import { insideLength, type World } from '../world';
+/**
+ * THE LIGHT, A FEATURE OF ITS OWN (decision 0036, the roadmap's R5: its pilot, the forest's F5): its system (every lamp
+ * on or off, how lit every character and what receives light is, who every watcher sees) and its emitters, gathered
+ * here from `systems/`. Its components' makers and its level lines stay in their tables, whose order is the level's.
+ * The forest's beam is born beside it as a library's system (decision 0036).
+ */
+import { poseOf, seenOf } from '../../character';
+import type { Entity, EntityId } from '../../types';
+import { insideLength, type World } from '../../world';
 import { quat, type Vec3, vec3 } from '@manifold/common';
 
 /**

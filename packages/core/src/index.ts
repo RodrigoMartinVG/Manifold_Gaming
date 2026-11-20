@@ -178,7 +178,7 @@ export {
   type Ghost,
   type GhostPose,
 } from './ghost';
-export { eyeEmitter, lampEmitter, reaches, type Emitter } from './systems/light';
+export { eyeEmitter, lampEmitter, reaches, type Emitter } from './features/light';
 export { carryAlong } from './systems/flows';
 export {
   addResourceMaker,

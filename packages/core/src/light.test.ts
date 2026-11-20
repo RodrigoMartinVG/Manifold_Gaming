@@ -3,7 +3,7 @@ import { quat, type Vec3 } from '@manifold/common';
 import { stateHash } from './hash';
 import { buildLevel, levelFromText } from './level';
 import { initPhysics } from './physics';
-import { eyeEmitter, lampEmitter, reaches } from './systems/light';
+import { eyeEmitter, lampEmitter, reaches } from './features/light';
 import { insideLength, World } from './world';
 
 beforeAll(initPhysics);

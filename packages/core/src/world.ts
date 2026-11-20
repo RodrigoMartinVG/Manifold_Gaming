@@ -33,7 +33,7 @@ import { SIMULATION_VERSION } from './version';
 import { breakApart } from './systems/breaks';
 import { makeResource, type Resource, type ResourceRecipe } from './resources';
 import { scheduleOf, type System } from './schedule';
-import { lightAt, transmission } from './systems/light';
+import { lightAt, transmission } from './features/light';
 import { signalReadsProblem, WORD } from './words';
 
 /** A body's mass, from its density (the physics' own, 1, without one) and its shape's volume: what Rapier gives it. */
