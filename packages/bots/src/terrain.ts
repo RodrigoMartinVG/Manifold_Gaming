@@ -170,7 +170,11 @@ export function buildTerrainNav(world: World, o: TerrainNavOptions = {}): Terrai
       const parts = resolvedShape(s, (name) => world.resourceOf(name).numbers) as Extract<Shape, { kind: 'compound' }>;
       for (const p of parts.parts as readonly CompoundPart[]) {
         const at = quat.rotate(e.transform.rotation, p.offset);
-        bin(e.transform.position[0] + at[0], e.transform.position[2] + at[2], Math.sqrt(p.halfExtents[0] * p.halfExtents[0] + p.halfExtents[2] * p.halfExtents[2]) + body.radius + 0.1);
+        bin(
+          e.transform.position[0] + at[0],
+          e.transform.position[2] + at[2],
+          Math.sqrt(p.halfExtents[0] * p.halfExtents[0] + p.halfExtents[2] * p.halfExtents[2]) + body.radius + 0.1,
+        );
       }
       continue;
     }
