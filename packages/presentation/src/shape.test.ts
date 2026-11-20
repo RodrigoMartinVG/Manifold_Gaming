@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { quat } from '@manifold/common';
 import { initPhysics, terrainRecipe, World } from '@manifold/core';
+import { fieldStep } from './bodies';
 import { createCosmeticPhysics } from './cosmetic';
 import { createEntityIndex } from './entities';
 import { own } from './owned';
@@ -139,5 +140,16 @@ describe("the view's shape (stage 5.5g)", () => {
     // A ray from above meets the ground the cosmetic world made from the resource's numbers.
     expect(physics.castRay([1, 10, 1], [0, -1, 0], 20)).not.toBeNull();
     world.dispose();
+  });
+
+  test('(F3c) a field patch’s detail by its distance: every corner, every second, every fourth, changed only past a margin', () => {
+    expect([fieldStep(30, null), fieldStep(80, null), fieldStep(130, null)]).toEqual([1, 2, 4]);
+    // Within 8 m of the line it keeps what it has, both ways.
+    expect(fieldStep(64, 1)).toBe(1);
+    expect(fieldStep(70, 1)).toBe(2);
+    expect(fieldStep(55, 2)).toBe(2);
+    expect(fieldStep(50, 2)).toBe(1);
+    expect(fieldStep(115, 2)).toBe(2);
+    expect(fieldStep(120, 2)).toBe(4);
   });
 });

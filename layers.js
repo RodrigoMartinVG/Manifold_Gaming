@@ -40,7 +40,7 @@ export const WORKSPACES = {
   'packages/presentation': { name: '@manifold/presentation', layer: 'view' },
   'packages/character': { name: '@manifold/character', layer: 'library', files: { 'models.ts': 'view', 'glb.ts': 'view' } },
   'packages/kit': { name: '@manifold/kit', layer: 'library', files: { 'models.ts': 'view' } },
-  'packages/forest': { name: '@manifold/forest', layer: 'library', files: { 'view.ts': 'view' } },
+  'packages/forest': { name: '@manifold/forest', layer: 'library', files: { 'view.ts': 'view', 'cover.ts': 'view' } },
   'packages/arms': { name: '@manifold/arms', layer: 'library', files: { 'models.ts': 'view', 'brain.ts': 'brain' } },
   'packages/shell': {
     name: '@manifold/shell',

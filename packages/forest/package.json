@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./trees": "./src/trees.ts",
     "./view": "./src/view.ts",
+    "./cover": "./src/cover.ts",
     "./assets": "./assets/assets.json"
   },
   "dependencies": {

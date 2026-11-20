@@ -61,51 +61,83 @@ const below = (s: Shape): number =>
  * surface cut into squares of `cells` × `cells` of its cells, each built when the camera comes within `near` m of
  * it and let go past `far` (the space between keeps one from being built and let go every frame at the edge). The
  * simulation keeps the whole field; the page draws what is near. A valley of 500 m drawn whole was 500,000
- * triangles; within 150 m, about 140,000 (their levels of detail are F3's).
+ * triangles; within 150 m, about 140,000.
+ *
+ * (F3c) Their levels of detail: a patch past `detail[0]` m takes every second corner, past `detail[1]` every fourth
+ * (a quarter and a sixteenth of the triangles), built again when it crosses one, with `margin` m between the way
+ * there and the way back. Where two patches of different detail meet, a skirt of `skirt` m hangs from each patch's
+ * edges, down: the gap between their edges is filled by it, not seen through.
  */
-export const FIELD_PATCH = { cells: 32, near: 150, far: 190 } as const;
+export const FIELD_PATCH = { cells: 32, near: 150, far: 190, detail: [60, 110], margin: 8, skirt: 1 } as const;
 
 type Field = Extract<Shape, { kind: 'heightfield' }>;
 
-/** A patch of a height field's surface, from its cell (i0, j0): a vertex at each corner, two triangles a cell, facing up. */
-function fieldPatch(s: Field, i0: number, j0: number): THREE.BufferGeometry {
+/** The step a patch at `d` m is built with (1, 2 or 4 corners), from the one it has (so it changes past a margin). */
+export function fieldStep(d: number, now: number | null): number {
+  const [near, far] = FIELD_PATCH.detail;
+  const want = d < near ? 1 : d < far ? 2 : 4;
+  if (now === null || want === now) return want;
+  // Only past the margin, both ways.
+  const edge = want > now ? (now === 1 ? near : far) : want === 1 ? near : far;
+  return Math.abs(d - edge) > FIELD_PATCH.margin ? want : now;
+}
+
+/**
+ * A patch of a height field's surface, from its cell (i0, j0), a vertex every `step` corners, two triangles a square,
+ * facing up; and its skirt, down from its edges.
+ */
+function fieldPatch(s: Field, i0: number, j0: number, step = 1): THREE.BufferGeometry {
   // (R3) Its numbers: a resource's name was resolved by whoever asked (`create`, from the page's world).
   if (typeof s.heights === 'string') throw new Error(`a height field naming "${s.heights}" was not resolved to be drawn`);
   const heights = s.heights;
   const across = s.cols + 1;
-  const di = Math.min(FIELD_PATCH.cells, s.rows - i0);
-  const dj = Math.min(FIELD_PATCH.cells, s.cols - j0);
+  const di = Math.ceil(Math.min(FIELD_PATCH.cells, s.rows - i0) / step);
+  const dj = Math.ceil(Math.min(FIELD_PATCH.cells, s.cols - j0) / step);
   const dx = s.size[0] / s.cols;
   const dz = s.size[2] / s.rows;
   const at = (i: number, j: number) =>
     heights[Math.max(0, Math.min(s.rows, i)) * across + Math.max(0, Math.min(s.cols, j))]! * s.size[1];
-  const points = new Float32Array((di + 1) * (dj + 1) * 3);
-  const normals = new Float32Array(points.length);
-  for (let a = 0; a <= di; a++)
-    for (let b = 0; b <= dj; b++) {
-      const i = i0 + a;
-      const j = j0 + b;
-      const k = (a * (dj + 1) + b) * 3;
-      points[k] = -s.size[0] / 2 + j * dx;
-      points[k + 1] = at(i, j);
-      points[k + 2] = -s.size[2] / 2 + i * dz;
-      // Its normal from the whole field's heights around it, so two patches meet without a seam in the light.
-      const nx = -(at(i, j + 1) - at(i, j - 1)) / (2 * dx);
-      const nz = -(at(i + 1, j) - at(i - 1, j)) / (2 * dz);
-      const n = Math.hypot(nx, 1, nz);
-      normals[k] = nx / n;
-      normals[k + 1] = 1 / n;
-      normals[k + 2] = nz / n;
-    }
+  const points: number[] = [];
+  const normals: number[] = [];
+  /** A vertex at corner (i, j), `down` m under it, its normal from the whole field's heights round it (no seam in the light). */
+  const vertex = (i: number, j: number, down = 0) => {
+    i = Math.min(s.rows, i);
+    j = Math.min(s.cols, j);
+    points.push(-s.size[0] / 2 + j * dx, at(i, j) - down, -s.size[2] / 2 + i * dz);
+    const nx = -(at(i, j + step) - at(i, j - step)) / (2 * step * dx);
+    const nz = -(at(i + step, j) - at(i - step, j)) / (2 * step * dz);
+    const n = Math.hypot(nx, 1, nz);
+    normals.push(nx / n, 1 / n, nz / n);
+    return points.length / 3 - 1;
+  };
+  for (let a = 0; a <= di; a++) for (let b = 0; b <= dj; b++) vertex(i0 + a * step, j0 + b * step);
   const index: number[] = [];
   for (let a = 0; a < di; a++)
     for (let b = 0; b < dj; b++) {
       const c = a * (dj + 1) + b;
       index.push(c, c + dj + 1, c + 1, c + 1, c + dj + 1, c + dj + 2);
     }
+  // The skirt: along each edge, each surface vertex and one under it, the quad between two of them facing out.
+  const top = (a: number, b: number) => a * (dj + 1) + b;
+  const edges: [number, number][][] = [
+    Array.from({ length: dj + 1 }, (_, b) => [0, b] as [number, number]),
+    Array.from({ length: di + 1 }, (_, a) => [a, dj] as [number, number]),
+    Array.from({ length: dj + 1 }, (_, b) => [di, dj - b] as [number, number]),
+    Array.from({ length: di + 1 }, (_, a) => [di - a, 0] as [number, number]),
+  ];
+  for (const edge of edges)
+    for (let k = 1; k < edge.length; k++) {
+      const [a0, b0] = edge[k - 1]!;
+      const [a1, b1] = edge[k]!;
+      const u0 = top(a0, b0);
+      const u1 = top(a1, b1);
+      const d0 = vertex(i0 + a0 * step, j0 + b0 * step, FIELD_PATCH.skirt);
+      const d1 = vertex(i0 + a1 * step, j0 + b1 * step, FIELD_PATCH.skirt);
+      index.push(u0, d0, u1, u1, d0, d1);
+    }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(points, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
   geometry.setIndex(index);
   geometry.computeBoundingSphere();
   return geometry;
@@ -170,15 +202,19 @@ export function mountBodies(page: GamePage, models: Models, o: { timeScale(): nu
           const d = Math.hypot(cx - seen.x, cz - seen.z);
           const key = `${i0} ${j0}`;
           const patch = f.patches.get(key);
-          if (!patch && d < FIELD_PATCH.near) {
-            const mesh = own(new THREE.Mesh(fieldPatch(shape, i0, j0), f.material), { geometry: true });
-            if (page.stage.quality.shadows) mesh.receiveShadow = true;
-            group.add(mesh);
-            f.patches.set(key, mesh);
-          } else if (patch && d > FIELD_PATCH.far) {
+          const now = patch ? (patch.userData.step as number) : null;
+          const step = fieldStep(d, now);
+          if (patch && (d > FIELD_PATCH.far || step !== now)) {
             group.remove(patch);
             patch.geometry.dispose();
             f.patches.delete(key);
+          }
+          if ((!patch || step !== now) && d < FIELD_PATCH.near) {
+            const mesh = own(new THREE.Mesh(fieldPatch(shape, i0, j0, step), f.material), { geometry: true });
+            mesh.userData.step = step;
+            if (page.stage.quality.shadows) mesh.receiveShadow = true;
+            group.add(mesh);
+            f.patches.set(key, mesh);
           }
         }
     }
