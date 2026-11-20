@@ -110,6 +110,16 @@ jobs:
       # determinism tests, 33 of 33 in the three browsers, under Xvfb in Playwright's Ubuntu 24.04 image.)
       - name: Browser tests (builds the site)
         run: xvfb-run -a npx playwright test ${{ matrix.projects }}
+      # The reference picture (the forest's F10c), every run's, as Chromium drew it here: the knight on the bridge,
+      # compared with e2e/reference-picture.json by the prologue's test; kept so a look can be followed across runs.
+      - name: The reference picture
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v7
+        with:
+          name: reference-picture
+          path: test-results/**/reference-picture.png
+          if-no-files-found: ignore
+          retention-days: 30
       # The browser tests' HTML report, with each failed test's trace (playwright.config.ts): download it,
       # then `npx playwright show-report <its folder>`.
       - name: Playwright report (if something failed)

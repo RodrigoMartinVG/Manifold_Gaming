@@ -36,7 +36,9 @@ What anyone working on this repository (a person, a session) needs first. The re
 **Browser tests on a port and a build of your own** (two sessions share this folder; never the author's dev server
 on 4321): build to a folder of yours (`npx astro build --outDir <dir>` in `site/`), then
 `E2E_PORT=<port> E2E_DIST=<dir> E2E_OUTPUT=<dir> npx playwright test --project chromium …`. A server already on
-the port is used only with `E2E_REUSE=1`.
+the port is used only with `E2E_REUSE=1`. The reference picture (the knight on the bridge, `e2e/reference-picture.json`)
+is compared on every run; a look changed on purpose records it again: the same command with
+`e2e/prologue.e2e.ts -g "reference picture" --update-snapshots`.
 
 ## Rules that hold everywhere
 

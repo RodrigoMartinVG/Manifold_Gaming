@@ -1,6 +1,6 @@
 ---
 title: 'Etapa F10 del bosque: lo que quedó abierto'
-description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida y con su repetición de referencia en los tres navegadores; poses propias para nadar y montar; y lo que encontraron al medirse.'
+description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida y con su repetición de referencia en los tres navegadores; poses propias para nadar y montar; la imagen de referencia comparada en cada corrida; y lo que encontraron al medirse.'
 sidebar:
   order: 89
 ---
@@ -70,6 +70,24 @@ La prueba del modelo cuida que la cadera solo baje, porque así rebota un paso. 
 
 **Lo que encontró:** `npm run art:check`, que vuelve a hacer cada recurso con Blender y lo compara byte a byte, no andaba desde la etapa 5.5d. Tomaba también a `art:hashes`, que no es un guion de Blender, y fallaba antes de hacer nada. Ahora toma solo los que corren Blender. Corrido de nuevo, cada modelo da los mismos bytes. Tres archivos JSON de los guiones (los árboles, la copa y el ciervo) diferían solo en el formato, porque los había reescrito prettier: quedan fuera de él, como ya estaban los del kit, el manantial y el hada.
 
+## F10c: la imagen de referencia, comparada
+
+La 0032 pedía una prueba del navegador que guardara la imagen de referencia en cada etapa (el caballero en el centro del puente, mirando al norte). La F8 la hizo y miraba solo que su medio no fuera negro. Ahora la compara con su referencia, `e2e/reference-picture.json`.
+
+**Qué compara.** Una imagen entera dibujada en otra máquina no da los mismos píxeles, así que la comparación no es píxel por píxel. Se compara el color medio de la imagen en una grilla de 32 × 18 celdas. Lee solo lo que dibujó el juego en su lienzo, no las palabras de la página encima (el HUD, el aviso de las teclas).
+
+**Por qué alcanza.** Las pruebas del navegador dibujan con SwiftShader, en la CPU, tanto acá como en la integración continua (`playwright.config.ts` lo fuerza), así que las dos dibujan con el mismo dibujante. Se midió primero:
+
+- la misma imagen de un cuadro a otro y de una corrida a otra varía 0,03 de 255 en promedio y 2,5 en su peor celda;
+- el caballero un metro más adelante en el puente la mueve 5,9 en promedio, con 141 celdas a más de 16;
+- el caballero girado 10° con la cámara quieta apenas la mueve: 0,11, sin celdas a más de 16.
+
+Así que pasa con una diferencia media menor que 1,5 y a lo sumo 6 celdas (el 1 %) a más de 16. Es 50 veces la variación natural, y muy por debajo de un cambio de verdad. Antes de comparar, espera a que la imagen se asiente (dos imágenes con medio segundo entre ellas, iguales), porque en una máquina ocupada lo que carga despacio puede no haber cargado a los tres segundos. Con una referencia alterada en diez celdas falla, y sin referencia también, diciendo cómo grabarla.
+
+**Un cambio del aspecto a propósito** (un modelo, una luz, la cámara) la graba otra vez: la prueba del prólogo con `--update-snapshots`. CLAUDE.md lo dice junto a cómo correr las pruebas del navegador. La integración continua guarda la imagen de cada corrida, para seguir el aspecto de una a otra, y el informe de una falla la trae adjunta con la diferencia.
+
+**Lo que no se verificó:** la referencia se grabó acá, con el SwiftShader de esta máquina. La integración continua compara con el suyo, en la imagen de Playwright para Linux, y no corrió porque no se subió nada. Si los dos difieren más que la tolerancia, la primera corrida dirá por cuánto, y la referencia se graba en esa imagen.
+
 ## Lo que sigue
 
-La imagen de referencia comparada en la integración continua, y los niveles más largos.
+Los niveles más largos.
