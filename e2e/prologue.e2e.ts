@@ -33,3 +33,48 @@ test('the prologue: its title at dusk, its lines, the valley drawn within the fl
   await expect(game).toHaveAttribute('data-dialog', 'El puente: listo', { timeout: 60_000 });
   expect(list).toEqual([]);
 });
+
+/**
+ * THE REFERENCE PICTURE (decision 0032: "a recipe that loads the valley, puts the hero at the bridge's center looking
+ * north and fixes the camera; a browser test keeps its capture at every stage"): the knight on the bridge, looking
+ * north up the creek, the camera behind it. Its capture is kept with the run's output; its middle is not black (the
+ * forest's demo blacked out its screen with a NaN its glow spread: what cannot be a colour is made one, 5.5a).
+ */
+const atBridge = 'recipe=wait+1;set+knight+transform.position+-5+8.6+0;set+knight+character.facing+0+0+-1';
+
+test('the reference picture: the knight on the bridge looking north, its middle not black', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.goto(`jugar/prologo/#${atBridge}`);
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await expect(game).toHaveAttribute('data-level', 'bridge');
+  await page.waitForTimeout(3000);
+  const picture = await page
+    .locator('#game canvas')
+    .first()
+    .screenshot({ path: info.outputPath('reference-picture.png') });
+  expect(picture.length).toBeGreaterThan(10_000);
+  // Read in a frame, right after the game drew it (the canvas keeps its picture only until it is shown).
+  const middle = await page.evaluate(
+    () =>
+      new Promise<number>((done) =>
+        requestAnimationFrame(() => {
+          const canvas = document.querySelector<HTMLCanvasElement>('#game canvas')!;
+          const copy = document.createElement('canvas');
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+          const c = copy.getContext('2d')!;
+          c.drawImage(canvas, 0, 0);
+          const d = c.getImageData(Math.floor(canvas.width / 2) - 20, Math.floor(canvas.height / 2) - 20, 40, 40).data;
+          let sum = 0;
+          for (let k = 0; k < d.length; k += 4) sum += d[k]! + d[k + 1]! + d[k + 2]!;
+          done(sum / (d.length / 4) / 3);
+        }),
+      ),
+  );
+  expect(middle).toBeGreaterThan(20);
+  expect(list).toEqual([]);
+});
