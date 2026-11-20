@@ -3,5 +3,15 @@
     "what": "The forest's old trees (the forest's F3b): three variants, 28 to 36 m tall, each two nodes, near (tree_<n>) and far (tree_<n>_far). Beside it, trees.json: each variant's trunk box, height, crown and triangles.",
     "madeBy": "art/trees.py",
     "sha256": "5f17558741a38a16b61d396810e44e4c7af258e79fec06ef4ffa4b4f7a86f516"
+  },
+  "knight.glb": {
+    "what": "The small knight (the forest's F3d): the mannequin's skeleton, pieces and clips, dressed: a horned helm, pauldrons, leather, and the old shield on its left forearm, its rim and emblem glowing.",
+    "madeBy": "art/knight.py",
+    "sha256": "53a1e8c7b9a0681628777bb4cd6b416687d6394cd8ccf33a29ab474a53ca8702"
+  },
+  "stag.glb": {
+    "what": "The guardian stag (the forest's F3d), 4.5 m at the withers, standing still: moss, antlers of pale wood, spots of light. Beside it, stag.json: its legs' boxes.",
+    "madeBy": "art/stag.py",
+    "sha256": "cda3ae68a9ae87697436efba57777bcb9bb7424d4d5ebf6f93dabeecea91c1ff"
   }
 }

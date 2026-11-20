@@ -40,7 +40,11 @@ export const WORKSPACES = {
   'packages/presentation': { name: '@manifold/presentation', layer: 'view' },
   'packages/character': { name: '@manifold/character', layer: 'library', files: { 'models.ts': 'view', 'glb.ts': 'view' } },
   'packages/kit': { name: '@manifold/kit', layer: 'library', files: { 'models.ts': 'view' } },
-  'packages/forest': { name: '@manifold/forest', layer: 'library', files: { 'view.ts': 'view', 'cover.ts': 'view' } },
+  'packages/forest': {
+    name: '@manifold/forest',
+    layer: 'library',
+    files: { 'view.ts': 'view', 'cover.ts': 'view', 'look.ts': 'view' },
+  },
   'packages/arms': { name: '@manifold/arms', layer: 'library', files: { 'models.ts': 'view', 'brain.ts': 'brain' } },
   'packages/shell': {
     name: '@manifold/shell',
@@ -56,6 +60,11 @@ export const WORKSPACES = {
     files: { 'index.ts': 'view', 'interface.ts': 'view', 'declarations.ts': 'view' },
   },
   'games/adventure': { name: '@manifold/adventure', layer: 'cartridge', files: { 'index.ts': 'view' } },
+  'games/prologue': {
+    name: '@manifold/prologue',
+    layer: 'cartridge',
+    files: { 'index.ts': 'view', 'game.ts': 'view' },
+  },
   'games/tower': {
     name: '@manifold/tower',
     layer: 'cartridge',

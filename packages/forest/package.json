@@ -9,6 +9,7 @@
     "./trees": "./src/trees.ts",
     "./view": "./src/view.ts",
     "./cover": "./src/cover.ts",
+    "./look": "./src/look.ts",
     "./assets": "./assets/assets.json"
   },
   "dependencies": {

@@ -13,6 +13,7 @@ import {
   type GamePage,
   type Hud,
   type InitialRecipe,
+  type Look,
   type Mount,
   type Piece,
   type Theme,
@@ -80,6 +81,8 @@ export interface Game {
   feel?: Feel;
   /** (Stage 5l) Pieces of its own on its page (the fortress's: how exposed, how noticed). */
   pieces?: readonly ((page: GamePage) => Piece)[];
+  /** Its world's look (the forest's F3d: its fog and glow), if not the games' (`ATMOSPHERE`). */
+  look?: Look;
 }
 
 /** A level's recipe, and the view lines its game gives every level (`Game.view`), after it. */
@@ -310,8 +313,9 @@ export async function startGame(container: HTMLElement, game: Game): Promise<Mou
     recipes,
     console: false,
     camera: 'orbit',
-    // (Stage 5j, decision 0031) The games' atmosphere: fog, a readable night, glow, background sounds.
-    atmosphere: true,
+    // (Stage 5j, decision 0031) The games' atmosphere: fog, a readable night, glow, background sounds; (the forest's
+    // F3d) a world's own look, if its game gives one.
+    atmosphere: game.look ?? true,
     words: wordsOf(game),
     ...(game.models ? { models: game.models } : {}),
     ...(game.hud ? { hud: game.hud } : {}),

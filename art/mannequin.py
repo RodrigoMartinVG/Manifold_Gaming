@@ -751,39 +751,6 @@ if "--preview" in sys.argv:
         image.save()
     print("PREVIEW:", ", ".join(t.name for t in tracks))
 
-# ---------------------------------------------------------------- written
-#
-# Half a turn around the vertical: Blender's front (-Y) becomes glTF's +Z when exported, and the
-# engine's front is -Z.
-
-arm_obj.rotation_euler = Euler((0, 0, math.pi))
-
-os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
-bpy.ops.export_scene.gltf(
-    filepath=OUT,
-    export_format="GLB",
-    export_animations=True,
-    export_animation_mode="NLA_TRACKS",
-    export_yup=True,
-    export_apply=True,
-    export_materials="EXPORT",
-    export_cameras=False,
-    export_lights=False,
-    # No texture coordinates: colors, not textures (and Blender's bevel gives them other last bits
-    # on every run, so the same script would not write the same file).
-    export_texcoords=False,
-    # Only what the script animates, the bones' turns (no translation or scale in any animation): not
-    # every channel sampled. Every bone keeps its channel even where it does not change, because
-    # constant is not resting (an elbow bent all through a walk).
-    export_force_sampling=False,
-    # Every animation from 0 s: its keys are made from frame 1, and written as they are a cycle held
-    # its first pose for a frame at each end (walking, 0.633 s instead of 0.6: two frames still in each step).
-    export_anim_slide_to_zero=True,
-    export_optimize_animation_size=True,
-    export_optimize_animation_keep_anim_armature=True,
-)
-
-
 # ---------------------------------------------------------------- compacted
 #
 # The exporter keeps every bone's three channels in every animation (it must keep the turns, even the
@@ -865,5 +832,44 @@ def compact(path):
     open(path, "wb").write(out)
 
 
-compact(OUT)
-print(f"MANNEQUIN written: {OUT}")
+
+# ---------------------------------------------------------------- written
+#
+# Half a turn around the vertical: Blender's front (-Y) becomes glTF's +Z when exported, and the
+# engine's front is -Z.
+# (The forest's F3b) A function, so the knight's script (art/knight.py) builds this mannequin, dresses it, and writes it.
+
+
+def write(out):
+    arm_obj.rotation_euler = Euler((0, 0, math.pi))
+
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    bpy.ops.export_scene.gltf(
+        filepath=out,
+        export_format="GLB",
+        export_animations=True,
+        export_animation_mode="NLA_TRACKS",
+        export_yup=True,
+        export_apply=True,
+        export_materials="EXPORT",
+        export_cameras=False,
+        export_lights=False,
+        # No texture coordinates: colors, not textures (and Blender's bevel gives them other last bits
+        # on every run, so the same script would not write the same file).
+        export_texcoords=False,
+        # Only what the script animates, the bones' turns (no translation or scale in any animation): not
+        # every channel sampled. Every bone keeps its channel even where it does not change, because
+        # constant is not resting (an elbow bent all through a walk).
+        export_force_sampling=False,
+        # Every animation from 0 s: its keys are made from frame 1, and written as they are a cycle held
+        # its first pose for a frame at each end (walking, 0.633 s instead of 0.6: two frames still in each step).
+        export_anim_slide_to_zero=True,
+        export_optimize_animation_size=True,
+        export_optimize_animation_keep_anim_armature=True,
+    )
+    compact(out)
+
+
+if __name__ == "__main__":
+    write(OUT)
+    print(f"MANNEQUIN written: {OUT}")
