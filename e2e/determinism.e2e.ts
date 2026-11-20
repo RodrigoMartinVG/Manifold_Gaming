@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { CHECKED_DUNGEONS, dungeon, textHash } from '@manifold/adventure/dungeon';
 import { initPhysics } from '@manifold/core';
 import { terrainProbe } from '@manifold/dojo/terrain';
+import { chainProbe, pendulumProbe } from '../site/src/probes/joints';
 
 /**
  * THE DETERMINISM CHECK (stage 2.5a; every game's since 5.5c): the page "La misma huella" plays the reference
@@ -85,5 +86,20 @@ test('this browser steps the terrain probe Node steps, to the same hash, with it
     await expect(box.locator(`tr[data-fix-edges="${fixEdges}"] td`).nth(2), `fixEdges ${fixEdges}`).toHaveText(
       terrainProbe(fixEdges),
     );
+  expect(errors).toEqual([]);
+});
+
+// The forest's F0d: a chain of ten Rapier joints, impulse and multibody, and the pendulum the liana will be, step
+// to the same hash in Node and in every browser (or the record says where they part).
+test('this browser steps the chain of joints and the pendulum Node steps, to the same hashes', async ({ page }) => {
+  await initPhysics();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('jugar/la-misma-huella/');
+  const box = page.locator('.same-joints');
+  await expect(box).toHaveAttribute('data-state', 'done', { timeout: 60_000 });
+  const node = { pendulum: pendulumProbe(), impulse: chainProbe('impulse'), multibody: chainProbe('multibody') };
+  for (const [kind, hash] of Object.entries(node))
+    await expect(box.locator(`tr[data-kind="${kind}"] td`).nth(2), kind).toHaveText(hash);
   expect(errors).toEqual([]);
 });

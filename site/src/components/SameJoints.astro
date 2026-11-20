@@ -1,0 +1,62 @@
+---
+/**
+ * THE SAME CHAIN (the forest's F0d, decision 0032): a chain of ten Rapier joints, impulse and multibody, and the
+ * pendulum the liana will be, stepped in the reader's browser, and the hash each one ends with. The browser test
+ * compares them with Node's, in every browser. (The texts are the site's, in Spanish.)
+ */
+---
+
+<div class="same-joints not-content" data-state="waiting">
+  <table>
+    <thead>
+      <tr>
+        <th>Qué cuelga</th>
+        <th>Pasos</th>
+        <th>Huella del final</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  import { initPhysics } from '@manifold/core';
+  import { CHAIN, chainProbe, pendulumProbe } from '../probes/joints';
+  const box = document.querySelector<HTMLElement>('.same-joints')!;
+  const body = box.querySelector('tbody')!;
+  void initPhysics().then(() => {
+    const rows: [string, string, () => string][] = [
+      ['pendulum', 'el péndulo calculado (la liana)', pendulumProbe],
+      ['impulse', 'diez articulaciones de impulso', () => chainProbe('impulse')],
+      ['multibody', 'diez articulaciones de un multicuerpo', () => chainProbe('multibody')],
+    ];
+    for (const [kind, text, probe] of rows) {
+      const row = document.createElement('tr');
+      row.dataset.kind = kind;
+      for (const value of [text, String(CHAIN.steps), probe()]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    box.dataset.state = 'done';
+  });
+</script>
+
+<style>
+  .same-joints {
+    margin: 1.5rem 0;
+  }
+  .same-joints table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sl-text-sm);
+  }
+  .same-joints th,
+  .same-joints :global(td) {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    text-align: left;
+  }
+</style>
