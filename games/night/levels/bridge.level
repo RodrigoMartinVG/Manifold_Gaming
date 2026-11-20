@@ -1,0 +1,18 @@
+# Manifold level 11
+# The bridge at night (the forest's F7, decision 0032): the Rot has come up out of the caves, and the valley is taken
+# back region by region. Here, the first: by the bridge, a nest of the Rot lets out its moths; purified, and the
+# region's beacon lit (the shield's light on its crystal), the clearing is the valley's again, and the beacon is where
+# the knight comes back to.
+title The bridge at night
+terrain valley  0 0 0  name ground
+spawn 20 8.9 30
+facing 0 0 -1
+sky 21.5
+sensor well  20 8.9 30  3 2 3  name start
+box -16 8.8 -10  0.8 0.8 0.8  affords night.nest  model forest.stone  color #2a2430  name nest
+box 8 8.6 -12  0.4 0.6 0.4  affords forest.crystal  model forest.crystal  color #bfeef0  name beacon_1
+signal beacon_1
+signal never
+signal beacon_1_on  latch beacon_1 never
+lamp 8 10.8 -12  12 1.3  signal beacon_1_on  name beacon_1_light
+sensor wolf  -26 8.6 6  0.4 0.4 0.4  facing 1 0

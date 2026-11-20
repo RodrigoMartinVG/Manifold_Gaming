@@ -1,0 +1,27 @@
+{
+  "name": "@manifold/night",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forest's shooter (decision 0032, F7): the night of the Rot, the valley taken back region by region; its heart the shield's light against what flies, beacons lit as checkpoints and keys, the Rot's nests as objectives.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts",
+    "./play": "./src/play.ts"
+  },
+  "dependencies": {
+    "@manifold/bots": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/forest": "0.0.0",
+    "@manifold/kit": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

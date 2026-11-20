@@ -1,0 +1,467 @@
+# Manifold replay 50
+rules character 1 forest 2 forest.light 1 night 1 shell 1
+# The night's level "bridge", played to its end.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/night/src/references/night.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game night
+profile rapier-deterministic server 60
+input 31 1 move @319
+input 368 1 move @318
+input 522 1 move @318 face @309.9 pitch 0.137 forest.shine
+input 523 1 move @318 face @309.8 pitch 0.138 forest.shine
+input 524 1 move @318 face @309.6 pitch 0.14 forest.shine
+input 525 1 move @318 face @309.6 pitch 0.141 forest.shine
+input 526 1 move @318 face @309.4 pitch 0.143 forest.shine
+input 527 1 move @318 face @309.4 pitch 0.144 forest.shine
+input 528 1 move @318 face @309.3 pitch 0.145 forest.shine
+input 529 1 move @318 face @309.2 pitch 0.146 forest.shine
+input 530 1 move @318 face @309.2 pitch 0.148 forest.shine
+input 531 1 move @318 face @309 pitch 0.149 forest.shine
+input 532 1 move @318 face @309 pitch 0.15 forest.shine
+input 533 1 move @318 face @308.9 pitch 0.152 forest.shine
+input 534 1 move @318 face @308.8 pitch 0.153 forest.shine
+input 535 1 move @318 face @308.7 pitch 0.154 forest.shine
+input 536 1 move @318 face @308.7 pitch 0.156 forest.shine
+input 537 1 move @318 face @308.5 pitch 0.157 forest.shine
+input 538 1 move @318 face @308.5 pitch 0.159 forest.shine
+input 539 1 move @318 face @308.3 pitch 0.16 forest.shine
+input 540 1 move @318 face @308.2 pitch 0.161 forest.shine
+input 541 1 move @318 face @308.1 pitch 0.163 forest.shine
+input 542 1 move @318 face @308 pitch 0.165 forest.shine
+input 543 1 move @318 face @307.9 pitch 0.166 forest.shine
+input 544 1 move @318 face @307.7 pitch 0.168 forest.shine
+input 545 1 move @318 face @307.7 pitch 0.169 forest.shine
+input 546 1 move @318 face @307.5 pitch 0.171 forest.shine
+input 547 1 move @318 face @307.3 pitch 0.172 forest.shine
+input 548 1 move @318 face @307.2 pitch 0.174 forest.shine
+input 549 1 move @318 face @307 pitch 0.176 forest.shine
+input 550 1 move @318 face @306.9 pitch 0.178 forest.shine
+input 551 1 move @318 face @306.7 pitch 0.18 forest.shine
+input 552 1 move @318 face @306.5 pitch 0.182 forest.shine
+input 553 1 move @318 face @318.6 pitch 0.158 forest.shine
+input 554 1 move @318 face @318.6 pitch 0.16 forest.shine
+input 555 1 move @318 face @318.6 pitch 0.161 forest.shine
+input 556 1 move @318 face @318.6 pitch 0.162 forest.shine
+input 557 1 move @318 face @318.6 pitch 0.163 forest.shine
+input 558 1 move @318 face @318.6 pitch 0.164 forest.shine
+input 559 1 move @318 face @318.6 pitch 0.165 forest.shine
+input 560 1 move @318 face @318.6 pitch 0.166 forest.shine
+input 561 1 move @318 face @318.6 pitch 0.168 forest.shine
+input 562 1 move @318 face @318.6 pitch 0.169 forest.shine
+input 563 100 move @74 run
+input 563 1 move @318 face @318.6 pitch 0.17 forest.shine
+input 564 1 move @318 face @253.4 pitch 0.081 forest.shine
+input 565 1 move @318 face @253.2 pitch 0.081 forest.shine
+input 566 1 move @318 face @253 pitch 0.08 forest.shine
+input 567 100 move @73 run
+input 567 1 move @318 face @252.8 pitch 0.08 forest.shine
+input 568 1 move @318 face @252.6 pitch 0.08 forest.shine
+input 569 1 move @318 face @252.4 pitch 0.08 forest.shine
+input 570 1 move @318 face @252.2 pitch 0.08 forest.shine
+input 571 1 move @318 face @252 pitch 0.08 forest.shine
+input 572 100 move @72 run
+input 572 1 move @318 face @251.8 pitch 0.08 forest.shine
+input 573 1 move @318 face @251.6 pitch 0.08 forest.shine
+input 574 1 move @318 face @251.4 pitch 0.08 forest.shine
+input 575 1 move @318 face @251.2 pitch 0.08 forest.shine
+input 576 1 move @318 face @251 pitch 0.08 forest.shine
+input 577 100 move @71 run
+input 577 1 move @318 face @250.8 pitch 0.08 forest.shine
+input 578 1 move @318 face @250.6 pitch 0.08 forest.shine
+input 579 1 move @318 face @250.4 pitch 0.08 forest.shine
+input 580 1 move @318 face @250.2 pitch 0.08 forest.shine
+input 581 100 move @70 run
+input 581 1 move @318 face @250 pitch 0.08 forest.shine
+input 582 1 move @318 face @249.8 pitch 0.08 forest.shine
+input 583 1 move @318 face @287 pitch 0.132 forest.shine
+input 584 1 move @318 face @286.8 pitch 0.133 forest.shine
+input 585 1 move @318 face @286.5 pitch 0.133 forest.shine
+input 586 100 move @69 run
+input 586 1 move @318 face @286.3 pitch 0.134 forest.shine
+input 587 1 move @318 face @286.1 pitch 0.135 forest.shine
+input 588 1 move @318 face @285.8 pitch 0.136 forest.shine
+input 589 1 move @318 face @285.6 pitch 0.137 forest.shine
+input 590 100 move @68 run
+input 590 1 move @318 face @285.3 pitch 0.138 forest.shine
+input 591 1 move @318 face @285.1 pitch 0.138 forest.shine
+input 592 1 move @318 face @284.8 pitch 0.139 forest.shine
+input 593 1 move @318 face @284.5 pitch 0.14 forest.shine
+input 594 1 move @318 face @284.2 pitch 0.141 forest.shine
+input 595 100 move @67 run
+input 595 1 move @318 face @283.9 pitch 0.143 forest.shine
+input 596 1 move @318 face @283.6 pitch 0.144 forest.shine
+input 597 1 move @318 face @283.3 pitch 0.145 forest.shine
+input 598 1 move @318 face @283 pitch 0.146 forest.shine
+input 599 100 move @66 run
+input 599 1 move @318 face @282.6 pitch 0.147 forest.shine
+input 600 1 move @318 face @282.3 pitch 0.148 forest.shine
+input 601 1 move @318 face @281.9 pitch 0.149 forest.shine
+input 602 1 move @318 face @281.5 pitch 0.15 forest.shine
+input 603 100 move @65 run
+input 603 1 move @318 face @281.2 pitch 0.151 forest.shine
+input 604 1 move @318 face @280.8 pitch 0.152 forest.shine
+input 605 1 move @318 face @280.3 pitch 0.153 forest.shine
+input 606 100 move @64 run
+input 606 1 move @318 face @279.9 pitch 0.155 forest.shine
+input 607 1 move @318 face @279.5 pitch 0.156 forest.shine
+input 608 1 move @318 face @279 pitch 0.157 forest.shine
+input 609 1 move @318 face @278.5 pitch 0.159 forest.shine
+input 610 100 move @63 run
+input 610 1 move @318 face @278 pitch 0.16 forest.shine
+input 611 1 move @318 face @277.5 pitch 0.162 forest.shine
+input 612 1 move @318 face @277 pitch 0.164 forest.shine
+input 613 1 move @317 face @276.4 pitch 0.166 forest.shine
+input 614 100 move @62 run
+input 614 1 move @317 face @296.3 pitch 0.127 forest.shine
+input 615 1 move @317 face @296.1 pitch 0.128 forest.shine
+input 616 1 move @317 face @295.9 pitch 0.128 forest.shine
+input 617 100 move @61 run
+input 617 1 move @317 face @295.7 pitch 0.129 forest.shine
+input 618 1 move @317 face @295.5 pitch 0.13 forest.shine
+input 619 1 move @317 face @295.3 pitch 0.13 forest.shine
+input 620 100 move @60 run
+input 620 1 move @317 face @295.1 pitch 0.131 forest.shine
+input 621 1 move @317 face @294.9 pitch 0.131 forest.shine
+input 622 1 move @317 face @294.7 pitch 0.132 forest.shine
+input 623 1 move @317 face @294.4 pitch 0.133 forest.shine
+input 624 100 move @59 run
+input 624 1 move @317 face @294.2 pitch 0.133 forest.shine
+input 625 1 move @316 face @293.9 pitch 0.134 forest.shine
+input 626 1 move @316 face @293.7 pitch 0.135 forest.shine
+input 627 100 move @58 run
+input 627 1 move @316 face @293.4 pitch 0.135 forest.shine
+input 628 1 move @316 face @293.1 pitch 0.136 forest.shine
+input 629 1 move @316 face @292.8 pitch 0.137 forest.shine
+input 630 100 move @57 run
+input 630 1 move @316 face @292.5 pitch 0.138 forest.shine
+input 631 1 move @316 face @292.2 pitch 0.139 forest.shine
+input 632 1 move @315 face @291.9 pitch 0.14 forest.shine
+input 633 100 move @56 run
+input 633 1 move @315 face @291.6 pitch 0.141 forest.shine
+input 634 1 move @315 face @291.2 pitch 0.142 forest.shine
+input 635 1 move @315 face @290.8 pitch 0.143 forest.shine
+input 636 100 move @55 run
+input 636 1 move @315 face @290.5 pitch 0.144 forest.shine
+input 637 1 move @314 face @290.1 pitch 0.145 forest.shine
+input 638 100 move @54 run
+input 638 1 face @289.6 pitch 0.146 forest.shine
+input 639 1 face @289.2 pitch 0.147 forest.shine
+input 640 1 face @288.9 pitch 0.149 forest.shine
+input 641 1 face @288.7 pitch 0.15 forest.shine
+input 642 1 face @288.6 pitch 0.152 forest.shine
+input 643 1 face @288.6 pitch 0.154 forest.shine
+input 644 1 face @288.5 pitch 0.157 forest.shine
+input 645 1 face @286.8 pitch 0.135 forest.shine
+input 646 1 face @286.8 pitch 0.137 forest.shine
+input 647 1 face @286.8 pitch 0.138 forest.shine
+input 648 1 face @286.7 pitch 0.139 forest.shine
+input 649 1 face @286.7 pitch 0.141 forest.shine
+input 650 1 face @286.6 pitch 0.142 forest.shine
+input 651 1 face @286.5 pitch 0.144 forest.shine
+input 652 1 face @286.5 pitch 0.145 forest.shine
+input 653 1 forest.burst
+input 654 1 face @233.1 pitch 0.061 forest.shine
+input 656 1 face @233.1 pitch 0.062 forest.shine
+input 657 1 face @233.1 pitch 0.061 forest.shine
+input 658 1 face @233.1 pitch 0.062 forest.shine
+input 659 100 move @53 run
+input 659 1 face @233 pitch 0.062 forest.shine
+input 671 1 face @233 pitch 0.063 forest.shine
+input 680 1 face @233 pitch 0.064 forest.shine
+input 687 1 face @233 pitch 0.065 forest.shine
+input 693 1 face @233 pitch 0.066 forest.shine
+input 698 1 face @233 pitch 0.067 forest.shine
+input 702 1 face @233 pitch 0.068 forest.shine
+input 705 1 face @233 pitch 0.069 forest.shine
+input 708 1 face @233 pitch 0.07 forest.shine
+input 710 1 face @233 pitch 0.071 forest.shine
+input 712 1 face @233 pitch 0.072 forest.shine
+input 714 1 face @233 pitch 0.073 forest.shine
+input 716 1 face @233 pitch 0.074 forest.shine
+input 717 100 move @53
+input 718 1 face @233 pitch 0.075 forest.shine
+input 719 1 face @233 pitch 0.076 forest.shine
+input 721 1 face @233 pitch 0.077 forest.shine
+input 723 1 face @233 pitch 0.078 forest.shine
+input 724 1 face @233 pitch 0.079 forest.shine
+input 726 1 face @233 pitch 0.075 forest.shine
+input 727 1 face @233 pitch 0.071 forest.shine
+input 728 1 face @233 pitch 0.067 forest.shine
+input 729 1 face @233 pitch 0.062 forest.shine
+input 730 1 face @233 pitch 0.058 forest.shine
+input 731 1 face @233 pitch 0.052 forest.shine
+input 732 1 face @233 pitch 0.047 forest.shine
+input 733 1 face @233 pitch 0.041 forest.shine
+input 734 1 face @233 pitch 0.035 forest.shine
+input 735 1 face @233 pitch 0.029 forest.shine
+input 736 1 face @233 pitch 0.022 forest.shine
+input 737 1 face @233 pitch 0.014 forest.shine
+input 738 1 face @233 pitch 0.007 forest.shine
+input 739 1 face @233 pitch -0.002 forest.shine
+input 740 1 face @233 pitch -0.011 forest.shine
+input 741 1 face @314.9 pitch 0.239 forest.shine
+input 742 1 face @314.9 pitch 0.24 forest.shine
+input 743 1 face @314.9 pitch 0.241 forest.shine
+input 744 1 forest.burst
+input 745 100 move @233 run
+input 745 1
+input 763 100 move @232 run
+input 770 100 move @231 run
+input 835 1 face @311.8 pitch 0.203 forest.shine
+input 836 1 face @311.4 pitch 0.203 forest.shine
+input 837 1 face @311 pitch 0.203 forest.shine
+input 838 1 face @310.7 pitch 0.203 forest.shine
+input 839 1 face @310.3 pitch 0.203 forest.shine
+input 840 1 face @310 pitch 0.203 forest.shine
+input 841 1 face @309.7 pitch 0.203 forest.shine
+input 842 1 face @309.3 pitch 0.203 forest.shine
+input 843 1 face @309 pitch 0.203 forest.shine
+input 844 1 face @308.8 pitch 0.203 forest.shine
+input 845 1 face @308.5 pitch 0.203 forest.shine
+input 846 1 face @308.2 pitch 0.203 forest.shine
+input 847 1 face @307.9 pitch 0.203 forest.shine
+input 848 1 face @307.7 pitch 0.203 forest.shine
+input 849 1 face @307.5 pitch 0.203 forest.shine
+input 850 1 face @307.2 pitch 0.203 forest.shine
+input 851 1 face @307 pitch 0.203 forest.shine
+input 852 1 face @306.8 pitch 0.203 forest.shine
+input 853 1 face @306.6 pitch 0.203 forest.shine
+input 854 1 face @306.4 pitch 0.203 forest.shine
+input 855 1 face @306.2 pitch 0.203 forest.shine
+input 856 1 face @306 pitch 0.203 forest.shine
+input 857 1 face @305.9 pitch 0.203 forest.shine
+input 858 1 face @305.7 pitch 0.203 forest.shine
+input 859 1 face @305.6 pitch 0.203 forest.shine
+input 860 1 face @305.4 pitch 0.203 forest.shine
+input 861 1 face @305.3 pitch 0.203 forest.shine
+input 862 1 face @305.2 pitch 0.203 forest.shine
+input 863 1 face @305.1 pitch 0.203 forest.shine
+input 864 1 face @305 pitch 0.203 forest.shine
+input 865 1 face @304.9 pitch 0.203 forest.shine
+input 866 1 face @314.9 pitch 0.08 forest.shine
+input 901 1 face @314.7 pitch 0.193 forest.shine
+input 902 1 face @314.6 pitch 0.195 forest.shine
+input 903 1 face @314.4 pitch 0.197 forest.shine
+input 904 1 face @314.3 pitch 0.198 forest.shine
+input 905 1 face @314.1 pitch 0.2 forest.shine
+input 906 1 face @314.1 pitch 0.202 forest.shine
+input 907 1 face @313.9 pitch 0.203 forest.shine
+input 908 1 face @313.8 pitch 0.205 forest.shine
+input 909 1 face @313.7 pitch 0.206 forest.shine
+input 910 1 face @313.6 pitch 0.207 forest.shine
+input 911 1 face @313.5 pitch 0.209 forest.shine
+input 912 1 face @313.4 pitch 0.21 forest.shine
+input 913 1 face @313.3 pitch 0.211 forest.shine
+input 914 1 face @313.2 pitch 0.212 forest.shine
+input 915 1 face @313.2 pitch 0.213 forest.shine
+input 916 1 face @313 pitch 0.214 forest.shine
+input 917 1 face @313 pitch 0.215 forest.shine
+input 918 1 face @312.9 pitch 0.216 forest.shine
+input 919 1 face @312.8 pitch 0.217 forest.shine
+input 920 1 face @312.7 pitch 0.218 forest.shine
+input 921 1 face @312.6 pitch 0.218 forest.shine
+input 922 1 face @312.4 pitch 0.219 forest.shine
+input 924 1 face @312.2 pitch 0.219 forest.shine
+input 925 1 face @312.1 pitch 0.219 forest.shine
+input 926 1 face @312 pitch 0.22 forest.shine
+input 927 1 face @311.8 pitch 0.22 forest.shine
+input 929 1 face @311.6 pitch 0.22 forest.shine
+input 930 1 face @311.5 pitch 0.219 forest.shine
+input 931 1 face @303.7 pitch 0.105 forest.shine
+input 932 1 face @303.4 pitch 0.105 forest.shine
+input 933 1 face @303.1 pitch 0.105 forest.shine
+input 934 1 face @302.8 pitch 0.105 forest.shine
+input 935 1 face @302.5 pitch 0.105 forest.shine
+input 936 1 face @302.3 pitch 0.105 forest.shine
+input 937 1 face @302 pitch 0.105 forest.shine
+input 938 1 face @301.8 pitch 0.105 forest.shine
+input 939 1 face @301.6 pitch 0.105 forest.shine
+input 940 1 face @301.3 pitch 0.105 forest.shine
+input 941 1 face @301.1 pitch 0.106 forest.shine
+input 942 1 face @301 pitch 0.106 forest.shine
+input 943 1 face @300.8 pitch 0.106 forest.shine
+input 944 1 face @300.6 pitch 0.106 forest.shine
+input 945 1
+input 982 1 face @295.8 pitch 0.121 forest.shine
+input 983 1 face @295.8 pitch 0.122 forest.shine
+input 984 1 face @295.8 pitch 0.123 forest.shine
+input 985 100
+input 985 1 face @295.8 pitch 0.124 forest.shine
+input 986 1 face @295.8 pitch 0.125 forest.shine
+input 987 1 face @295.8 pitch 0.126 forest.shine
+input 988 1 face @295.8 pitch 0.127 forest.shine
+input 989 1 face @295.8 pitch 0.128 forest.shine
+input 990 1 face @295.8 pitch 0.13 forest.shine
+input 991 1 face @295.8 pitch 0.131 forest.shine
+input 992 1 face @295.8 pitch 0.132 forest.shine
+input 993 1 face @295.8 pitch 0.134 forest.shine
+input 994 1 face @295.8 pitch 0.135 forest.shine
+input 995 1 face @295.8 pitch 0.136 forest.shine
+input 996 1 face @295.8 pitch 0.138 forest.shine
+input 997 1 face @295.8 pitch 0.14 forest.shine
+input 998 1 face @295.8 pitch 0.141 forest.shine
+input 999 1
+input 1090 1 face @351.1 pitch 0.117 forest.shine
+input 1093 1 face @351.1 pitch 0.118 forest.shine
+input 1097 1 face @351.1 pitch 0.119 forest.shine
+input 1101 1 face @351.1 pitch 0.12 forest.shine
+input 1105 1 face @351.1 pitch 0.121 forest.shine
+input 1108 1 face @351.1 pitch 0.122 forest.shine
+input 1110 1 face @351.1 pitch 0.123 forest.shine
+input 1113 1 face @351.1 pitch 0.124 forest.shine
+input 1115 1 face @351.1 pitch 0.125 forest.shine
+input 1117 1 face @351.1 pitch 0.126 forest.shine
+input 1118 1 face @351.1 pitch 0.127 forest.shine
+input 1120 1 face @351.1 pitch 0.128 forest.shine
+input 1121 1
+input 1129 1 face @343.3 pitch 0.142 forest.shine
+input 1133 1 face @343.3 pitch 0.143 forest.shine
+input 1138 1 face @343.3 pitch 0.144 forest.shine
+input 1142 1 face @343.3 pitch 0.145 forest.shine
+input 1145 1 face @343.3 pitch 0.146 forest.shine
+input 1148 1 face @343.3 pitch 0.147 forest.shine
+input 1149 1
+input 1171 1 face @320.8 pitch 0.228 forest.shine
+input 1173 1 face @320.8 pitch 0.229 forest.shine
+input 1178 1 face @320.8 pitch 0.23 forest.shine
+input 1182 1 face @320.8 pitch 0.231 forest.shine
+input 1186 1 face @320.8 pitch 0.232 forest.shine
+input 1189 1 face @320.8 pitch 0.233 forest.shine
+input 1191 1 face @320.8 pitch 0.234 forest.shine
+input 1194 1 face @320.8 pitch 0.235 forest.shine
+input 1196 1 face @320.8 pitch 0.236 forest.shine
+input 1198 1 face @320.8 pitch 0.237 forest.shine
+input 1199 1 face @320.8 pitch 0.238 forest.shine
+input 1201 1
+input 1238 1 face @318.2 pitch 0.228 forest.shine
+input 1241 1 face @318.2 pitch 0.229 forest.shine
+input 1246 1 face @318.2 pitch 0.23 forest.shine
+input 1250 1 face @318.2 pitch 0.231 forest.shine
+input 1253 1 face @318.2 pitch 0.232 forest.shine
+input 1256 1 face @318.2 pitch 0.233 forest.shine
+input 1259 1 face @318.2 pitch 0.234 forest.shine
+input 1261 1 face @318.2 pitch 0.235 forest.shine
+input 1263 1 face @318.2 pitch 0.236 forest.shine
+input 1265 1 face @318.2 pitch 0.237 forest.shine
+input 1266 1 face @318.2 pitch 0.238 forest.shine
+input 1268 1
+input 1313 1 face @311.6 pitch 0.23 forest.shine
+input 1318 1 face @311.6 pitch 0.231 forest.shine
+input 1323 1 face @311.6 pitch 0.232 forest.shine
+input 1326 1 face @311.6 pitch 0.233 forest.shine
+input 1330 1 face @311.6 pitch 0.234 forest.shine
+input 1332 1 face @311.6 pitch 0.235 forest.shine
+input 1335 1 face @311.6 pitch 0.236 forest.shine
+input 1337 1 face @311.6 pitch 0.237 forest.shine
+input 1339 1 face @311.6 pitch 0.238 forest.shine
+input 1341 1 face @311.6 pitch 0.239 forest.shine
+input 1342 1 face @311.6 pitch 0.24 forest.shine
+input 1343 1
+input 1622 1 face @0.8 pitch 0.092 forest.shine
+input 1624 1 face @0.8 pitch 0.093 forest.shine
+input 1628 1 face @0.9 pitch 0.093 forest.shine
+input 1629 1 face @0.9 pitch 0.094 forest.shine
+input 1633 1 face @1 pitch 0.095 forest.shine
+input 1637 1 face @1.1 pitch 0.096 forest.shine
+input 1640 1 face @1.2 pitch 0.097 forest.shine
+input 1642 1 face @1.3 pitch 0.097 forest.shine
+input 1643 1 face @1.3 pitch 0.098 forest.shine
+input 1645 1 face @1.4 pitch 0.099 forest.shine
+input 1647 1 face @1.5 pitch 0.1 forest.shine
+input 1648 1 move @179 face @1.5 pitch 0.1 forest.shine
+input 1649 1 move @179 face @1.6 pitch 0.101 forest.shine
+input 1653 1 face @356.5 pitch 0.098 forest.shine
+input 1656 1 face @356.6 pitch 0.098 forest.shine
+input 1657 1 face @356.6 pitch 0.099 forest.shine
+input 1660 1 face @356.6 pitch 0.1 forest.shine
+input 1662 1 face @356.6 pitch 0.101 forest.shine
+input 1663 1 face @356.6 pitch 0.102 forest.shine
+input 1665 1 face @356.6 pitch 0.103 forest.shine
+input 1666 1 face @356.6 pitch 0.104 forest.shine
+input 1668 1 face @356.6 pitch 0.105 forest.shine
+input 1669 1 face @356.6 pitch 0.106 forest.shine
+input 1670 1 face @356.6 pitch 0.107 forest.shine
+input 1671 1 face @356.6 pitch 0.108 forest.shine
+input 1672 1
+input 1694 1 face @341.5 pitch 0.121 forest.shine
+input 1696 1 face @341.5 pitch 0.122 forest.shine
+input 1698 1 face @341.6 pitch 0.123 forest.shine
+input 1700 1 face @341.6 pitch 0.124 forest.shine
+input 1702 1 face @341.6 pitch 0.125 forest.shine
+input 1703 1 face @341.7 pitch 0.125 forest.shine
+input 1705 1 face @341.7 pitch 0.126 forest.shine
+input 1706 1 face @341.8 pitch 0.126 forest.shine
+input 1707 1 face @341.8 pitch 0.127 forest.shine
+input 1709 1 face @341.9 pitch 0.127 forest.shine
+input 1710 1 face @341.9 pitch 0.128 forest.shine
+input 1711 1 face @342 pitch 0.128 forest.shine
+input 1713 1 face @342 pitch 0.129 forest.shine
+input 1714 1 face @342.1 pitch 0.129 forest.shine
+input 1716 1 face @342.2 pitch 0.13 forest.shine
+input 1718 1 move @149 face @342.4 pitch 0.13 forest.shine
+input 1719 1 move @149 face @342.4 pitch 0.131 forest.shine
+input 1721 1 move @149 face @342.2 pitch 0.132 forest.shine
+input 1722 1 move @149 face @342.1 pitch 0.133 forest.shine
+input 1723 1 move @149 face @341.9 pitch 0.134 forest.shine
+input 1724 1 move @149 face @341.7 pitch 0.134 forest.shine
+input 1725 1 face @318.7 pitch 0.232 forest.shine
+input 1726 1 face @318.9 pitch 0.231 forest.shine
+input 1727 1 face @319 pitch 0.23 forest.shine
+input 1728 1 face @319.1 pitch 0.23 forest.shine
+input 1731 1 face @319.1 pitch 0.231 forest.shine
+input 1733 1 face @319.1 pitch 0.232 forest.shine
+input 1734 1 face @319.1 pitch 0.233 forest.shine
+input 1736 1 face @319.1 pitch 0.234 forest.shine
+input 1738 1 face @319.1 pitch 0.235 forest.shine
+input 1739 1 face @319.1 pitch 0.236 forest.shine
+input 1740 1 face @319.1 pitch 0.237 forest.shine
+input 1741 1 face @319.1 pitch 0.238 forest.shine
+input 1742 1 face @319.1 pitch 0.239 forest.shine
+input 1743 1 face @319.1 pitch 0.24 forest.shine
+input 1744 1 face @319.1 pitch 0.241 forest.shine
+input 1745 1 face @319.1 pitch 0.242 forest.shine
+input 1746 1 face @319.1 pitch 0.244 forest.shine
+input 1747 1
+input 1777 1 face @320.2 pitch 0.223 forest.shine
+input 1782 1 face @320.2 pitch 0.224 forest.shine
+input 1786 1 face @320.2 pitch 0.225 forest.shine
+input 1790 1 face @320.2 pitch 0.226 forest.shine
+input 1793 1 face @320.2 pitch 0.227 forest.shine
+input 1796 1 face @320.2 pitch 0.228 forest.shine
+input 1798 1 face @320.2 pitch 0.229 forest.shine
+input 1799 1
+input 1846 1 face @320.7 pitch 0.218 forest.shine
+input 1852 1 face @320.7 pitch 0.219 forest.shine
+input 1856 1 face @320.7 pitch 0.22 forest.shine
+input 1859 1 face @320.7 pitch 0.221 forest.shine
+input 1863 1 face @320.7 pitch 0.222 forest.shine
+input 1865 1 face @320.7 pitch 0.223 forest.shine
+input 1868 1 face @320.7 pitch 0.224 forest.shine
+input 1870 1 face @320.7 pitch 0.225 forest.shine
+input 1872 1 face @320.7 pitch 0.226 forest.shine
+input 1874 1 face @320.7 pitch 0.227 forest.shine
+input 1875 1 face @320.7 pitch 0.228 forest.shine
+input 1876 1 face @320.7 pitch 0.229 forest.shine
+input 1877 1
+input 1926 1 face @307.2 pitch 0.21 forest.shine
+input 1931 1 face @307.2 pitch 0.211 forest.shine
+input 1935 1 face @307.2 pitch 0.212 forest.shine
+input 1939 1 face @307.2 pitch 0.213 forest.shine
+input 1942 1 face @307.2 pitch 0.214 forest.shine
+input 1945 1 face @307.2 pitch 0.215 forest.shine
+input 1947 1 face @307.2 pitch 0.216 forest.shine
+input 1949 1 face @307.2 pitch 0.217 forest.shine
+input 1951 1 face @307.2 pitch 0.218 forest.shine
+input 1953 1 face @307.2 pitch 0.219 forest.shine
+input 1955 1 face @307.2 pitch 0.22 forest.shine
+input 1956 1
+input 2745 1 move @331 face @317.2 pitch 0.083 forest.shine
+input 2746 1 move @62
+input 2905 1 move @63
+input 2914 1 move @64
+input 2919 1 move @65
+input 2921 1 move @72
+input 2926 1 move @73
+input 2929 1 face @68.1 pitch 0.013 forest.shine
+end 2929 90dd92f0

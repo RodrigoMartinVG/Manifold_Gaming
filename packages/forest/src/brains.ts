@@ -1,7 +1,7 @@
 import { vec3, type Vec3 } from '@manifold/common';
 import { component, pressed, type Brain, type Entity, type PlayerInput, type World } from '@manifold/core';
 import { presence, ROT, type Rot } from './beam';
-import { carrierOf, FOX_BRAIN, groundOf, knightsOf, ORDER, WOLF_BRAIN } from './creatures';
+import { carrierOf, FOX_BRAIN, groundOf, knightsOf, ORDER, PACK_BRAIN, WOLF_BRAIN } from './creatures';
 
 /**
  * THE CREATURES' BRAINS (the forest's F5, decision 0023: a brain thinks where the match is hosted and what it asks for
@@ -62,6 +62,34 @@ export const wolfBrain: Brain = (world, self, memory): PlayerInput => {
   return { move: toward(at, near.p), run: near.d > 3 };
 };
 
+/**
+ * (The forest's F7, decision 0032: "packs that circle") A WOLF OF A PACK: once it notices a knight (as a wolf of the Rot
+ * does), it circles it `PACK.radius` m off, going round, and darts in for `PACK.dart` steps once every `PACK.every`
+ * (each wolf at its own time, by its id), then back to its circle; purified, it runs off as any wolf.
+ */
+export const PACK = { radius: 6, round: 0.7, every: 300, dart: 70 } as const;
+export const packBrain: Brain = (world, self, memory): PlayerInput => {
+  const lone = wolfBrain(world, self, memory);
+  const rot = component<Rot>(self, ROT);
+  if (rot?.purified || !memory.hunting) return lone;
+  const at = self.transform!.position;
+  const near = knightsOf(world)
+    .map((k) => ({ k, p: groundOf(world, k)! }))
+    .sort((a, b) => flat(at, a.p) - flat(at, b.p))[0];
+  if (!near) return lone;
+  // (Circling it, it keeps it: its circle is outside a quiet knight's reach.)
+  if (flat(at, near.p) < PACK.radius + 4) memory.lost = 0;
+  const phase = (world.tick + self.id * 97) % PACK.every;
+  if (phase < PACK.dart) return { move: toward(at, near.p), run: true };
+  // Round its circle: towards a point `round` rad ahead of where it is, R / cos(round) out (chasing a point on the
+  // circle itself, it settles R cos(round) in: 4.6 m for 6, measured).
+  const r = [at[0] - near.p[0], at[2] - near.p[2]];
+  const a = Math.atan2(r[1]!, r[0]!) + PACK.round;
+  const out = PACK.radius / Math.cos(PACK.round);
+  const goal: Vec3 = [near.p[0] + Math.cos(a) * out, at[1], near.p[2] + Math.sin(a) * out];
+  return { move: toward(at, goal), run: true };
+};
+
 /** THE FOX: after its knight (2.5 m behind it); on the knight's order, to 4 m ahead of where the knight looks, and stays. */
 export const foxBrain: Brain = (world, self, memory): PlayerInput => {
   const at = self.transform!.position;
@@ -79,4 +107,8 @@ export const foxBrain: Brain = (world, self, memory): PlayerInput => {
 };
 
 /** The forest's brains, by the names its creatures' `brain` components give. */
-export const FOREST_BRAINS: Readonly<Record<string, Brain>> = { [WOLF_BRAIN]: wolfBrain, [FOX_BRAIN]: foxBrain };
+export const FOREST_BRAINS: Readonly<Record<string, Brain>> = {
+  [WOLF_BRAIN]: wolfBrain,
+  [FOX_BRAIN]: foxBrain,
+  [PACK_BRAIN]: packBrain,
+};

@@ -10,7 +10,21 @@ import {
   type PlayerInput,
   type WorldSnapshot,
 } from '@manifold/core';
-import { BEAM, BEAM_SYSTEM, beamPieces, FOREST_TERRAINS, plantTrees, SHIELD, shieldOf, SHINE, VALLEY } from '@manifold/forest';
+import {
+  BEAM,
+  BEAM_SYSTEM,
+  beamPieces,
+  FOREST_TERRAINS,
+  MOTH,
+  plantTrees,
+  ROT,
+  SHIELD,
+  shieldOf,
+  SHINE,
+  SWARM,
+  SWARM_SYSTEM,
+  VALLEY,
+} from '@manifold/forest';
 import { median, ms, record, ROUNDS, time } from './measure';
 
 /**
@@ -98,5 +112,72 @@ describe('the shield’s beam (the forest’s F5a), four shields in the old fore
     });
     // Measured on 2026-11-20 (the forest's F5a): 0.057 ms a shield, the four 0.39 of the step without them (0.59 ms).
     expect(beam, said).toBeLessThan(0.75);
+  }, 300_000);
+});
+
+/**
+ * THE ROT'S SWARM, A STEP (the forest's F7a, decision 0032: "swarms in 3D"; F0d measured 50 flyers steered by a system
+ * of the step's own at 0.35 ms): sixty moths over the valley's old forest, steered by the forest's swarm system (their
+ * neighbors by a grid, a ray each along its way so none flies through rock or trunk), round a knight whose light is up
+ * and swept through them (the beam's test of every ray against every moth). What the swarm adds to the step.
+ */
+describe('the Rot’s swarm (the forest’s F7a), sixty moths in the old forest', () => {
+  test('sixty moths steered, their rays and the beam through them, cost less than six steps without them', () => {
+    const world = new World({ seed: 1, edge: 800 }).attach({ terrains: FOREST_TERRAINS, systems: [SWARM_SYSTEM, BEAM_SYSTEM] });
+    buildLevel(world, levelFromText('# Manifold level 11\nterrain valley  0 0 0', { terrains: FOREST_TERRAINS }));
+    plantTrees(world);
+    const [x, z] = [-90, -30];
+    const knight = world.createEntity({
+      transform: { position: [x, heightAt(VALLEY, x, z) + 0.9, z], rotation: quat.identity() },
+      body: { type: 'character', shape: { kind: 'capsule', halfHeight: 0.5, radius: 0.3 } },
+      character: { player: 1, facing: [0, 0, -1] },
+    });
+    setComponent(knight, SHIELD, shieldOf(1e9, 0));
+    for (let k = 0; k < 60; k++) {
+      const a = (k * 2 * Math.PI) / 60;
+      const [mx, mz] = [x + Math.cos(a) * (6 + (k % 5)), z + Math.sin(a) * (6 + (k % 5))];
+      const m = world.createEntity({
+        transform: { position: [mx, heightAt(VALLEY, mx, mz) + 2 + (k % 3), mz], rotation: quat.identity() },
+      });
+      setComponent(m, MOTH, { velocity: [0, 0, 0], nest: -1, rest: 0 });
+      // (So much of the Rot that none is purified while it is measured.)
+      setComponent(m, ROT, { amount: 1e9, purified: false, told: false });
+      setComponent(m, 'forest.flyer', { radius: SWARM.radius });
+    }
+    for (let i = 0; i < 30; i++) world.step();
+    const snap = world.snapshot();
+    world.dispose();
+    const steps = 120;
+    const stepping = (systems: readonly (typeof SWARM_SYSTEM)[], moths: boolean) => {
+      const w = World.restore(snap);
+      w.attach({ terrains: FOREST_TERRAINS, systems });
+      if (!moths) for (const e of [...w.entities.values()]) if (e.game?.[MOTH]) w.removeEntity(e.id);
+      const held = new Map<number, PlayerInput>([[1, { [SHINE]: true }]]);
+      const spent = time(() => {
+        for (let i = 0; i < steps; i++) {
+          w.applyInputs(held);
+          w.step();
+        }
+      });
+      w.dispose();
+      return spent / steps;
+    };
+    const rounds = Array.from({ length: ROUNDS }, () => {
+      const without = stepping([BEAM_SYSTEM], false);
+      const swarm = stepping([SWARM_SYSTEM, BEAM_SYSTEM], true);
+      return { ratio: (swarm - without) / without, swarm, without };
+    });
+    const ratio = median(rounds.map((r) => r.ratio));
+    const said = `the step with sixty moths ${ms(median(rounds.map((r) => r.swarm)))}, without ${ms(median(rounds.map((r) => r.without)))}`;
+    console.log(said, `ratio ${ratio.toFixed(3)}`);
+    record('swarm', {
+      'ratio.swarm': ratio,
+      'ms.swarm': median(rounds.map((r) => r.swarm)),
+      'ms.without': median(rounds.map((r) => r.without)),
+    });
+    // Measured on 2026-11-20 (the forest's F7a): 0.74 ms for the sixty (12 µs a moth, its ray along its way most of it;
+    // F0d's flyers, without rays, 7), 3.7 times the step without them (0.18 ms: one knight on the valley). A level has
+    // twelve at most (two nests of six).
+    expect(ratio, said).toBeLessThan(6);
   }, 300_000);
 });

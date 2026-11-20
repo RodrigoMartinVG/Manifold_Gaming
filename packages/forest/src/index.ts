@@ -2,6 +2,11 @@ export {
   BEAM,
   BEAM_SYSTEM,
   beamPieces,
+  BURST,
+  BURST_INPUT,
+  BURST_INPUT_NAME,
+  FLYER,
+  flyersOf,
   FOREST_LIGHT_VERSION,
   CRYSTAL,
   MIRROR,
@@ -30,13 +35,15 @@ export {
   makeYoungStag,
   ORDER,
   ORDER_INPUT,
+  PACK_BRAIN,
   STAG_SEAT,
   WOLF,
   WOLF_BRAIN,
   type Creature,
   type Wolf,
 } from './creatures';
-export { FOREST_BRAINS, foxBrain, wolfBrain } from './brains';
+export { FOREST_BRAINS, foxBrain, PACK, packBrain, wolfBrain } from './brains';
+export { makeNest, MOTH, NEST, stings, SWARM, SWARM_SYSTEM, type Moth, type Nest } from './swarm';
 export { BARK, BRANCH, CANOPY_KIT } from './canopy';
 export { placeStag } from './stags';
 export { plantTrees, TREE_VARIANTS, TREES, TREES_RESOURCE, treesIn, treesOf, type Tree, type TreeVariant } from './trees';

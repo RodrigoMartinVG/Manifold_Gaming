@@ -42,11 +42,23 @@ export const BEAM = { range: 14, half: 9, tilt: 5, rays: 9, bounces: 2, clean: 1
  * of `most`) and spends a second while up (`drain`: 0, it never runs out). What fills it again, and what it costs to be
  * bitten, is a game's (decision 0032: in the spring the light is life, weapon and key).
  */
-export type Shield = { on: boolean; light: number; most: number; drain: number };
+export type Shield = { on: boolean; light: number; most: number; drain: number; burst?: number };
 /** The Rot on something: how much of it is left (1: all), whether it was purified, and whether its game said so. */
 export type Rot = { amount: number; purified: boolean; told: boolean };
 /** A crystal: the signal its light turns on, and whether the beam is on it. */
 export type Crystal = { signal: string; lit: boolean };
+
+/**
+ * (The forest's F7) THE SHIELD'S BURST: a flash of all round it, `radius` m, that takes `clean` of the Rot off everything
+ * in it at once (a moth: all of it), for `cost` of the light, at most once every `rest` steps (its `burst` counts them).
+ */
+export const BURST = { radius: 6, clean: 1, cost: 25, rest: 90 } as const;
+export const BURST_INPUT_NAME = 'forest.burst';
+export const BURST_INPUT: InputAction = {
+  name: BURST_INPUT_NAME,
+  kind: 'button',
+  description: 'the shield’s burst: a flash all round the character that cleans the Rot near it, for some of its light',
+};
 
 /** The input that holds the shield up (a game declares it among its actions). */
 export const SHINE_INPUT: InputAction = {
@@ -55,10 +67,12 @@ export const SHINE_INPUT: InputAction = {
   description: 'the shield held up: its light, a beam that cleans the Rot, is reflected by mirrors and lights crystals',
 };
 
-/** The cone's rays from where `e` looks: the middle one, and a ring of the rest at the half-angle, all tilted down. */
-function raysOf(facing: Vec3): Vec3[] {
+/** The cone's rays from where `e` looks: the middle one, and a ring of the rest at the half-angle, tilted down and with its aim. */
+function raysOf(facing: Vec3, pitch = 0): Vec3[] {
   const up: Vec3 = [0, 1, 0];
-  const [ts, tc] = sinCosDegrees(-BEAM.tilt);
+  // (The forest's F7) Tilted with where it aims, up or down (its `pitch`, degrees): light against what flies. (Never
+  // straight up or down: its ring needs a side.)
+  const [ts, tc] = sinCosDegrees(Math.max(-80, Math.min(80, pitch - BEAM.tilt)));
   const dir = vec3.normalize(vec3.add(vec3.scale(facing, tc), vec3.scale(up, ts)));
   const right = vec3.normalize(vec3.cross(dir, up));
   const upward = vec3.cross(right, dir);
@@ -73,20 +87,45 @@ function raysOf(facing: Vec3): Vec3[] {
   return out;
 }
 
+/**
+ * (The forest's F7) SOMETHING THAT FLIES WITH NO BODY (a moth of the Rot): the beam meets it as a ball of `radius` m
+ * round its place, every one along a ray up to what the ray strikes (a beam swept through a swarm lights all of it).
+ */
+export const FLYER = 'forest.flyer';
+export type Flyer = { radius: number };
+
+/** The flyers of the world: their entities, places and radii. */
+export const flyersOf = (world: World) =>
+  [...world.entities.values()].flatMap((f) => {
+    const r = component<Flyer>(f, FLYER)?.radius;
+    return r !== undefined && f.transform ? [{ id: f.id, at: f.transform.position, r }] : [];
+  });
+
 /** What the beam of `e` meets this step: how many rays each Rot was struck by, and the crystals lit. */
-export function shine(world: World, e: Entity): { rot: Map<number, number>; lit: Set<number> } {
+export function shine(
+  world: World,
+  e: Entity,
+  flyers: readonly { id: number; at: Vec3; r: number }[] = flyersOf(world),
+): { rot: Map<number, number>; lit: Set<number> } {
   const rot = new Map<number, number>();
   const lit = new Set<number>();
   const c = e.character;
   if (!c || !e.transform) return { rot, lit };
   const from = vec3.add(vec3.add(e.transform.position, [0, 0.3, 0]), vec3.scale(c.facing, 0.35));
-  for (const ray of raysOf(c.facing)) {
+  for (const ray of raysOf(c.facing, c.pitch)) {
     let at = from;
     let d = ray;
     let left: number = BEAM.range;
     for (let bounce = 0; bounce <= BEAM.bounces && left > 0; bounce++) {
       // (Riding, its mount is not in its light's way.)
       const hit = world.castRay(at, d, left, { skip: e.id, ...(c.riding ? { besides: c.riding.mount } : {}) });
+      // (The forest's F7) What flies along the ray, up to what it strikes: within its radius of the segment.
+      const length = hit ? hit.distance : left;
+      for (const f of flyers) {
+        const w = vec3.sub(f.at, at);
+        const t = vec3.dot(w, d);
+        if (t >= 0 && t <= length && vec3.dot(w, w) - t * t <= f.r * f.r) rot.set(f.id, (rot.get(f.id) ?? 0) + 1);
+      }
       if (!hit) break;
       const other = world.entities.get(hit.entity);
       if (!other) break;
@@ -109,13 +148,37 @@ export const BEAM_SYSTEM: System = {
   run(world) {
     const lit = new Set<number>();
     const struck = new Map<number, number>();
+    const flyers = flyersOf(world);
     for (const e of world.with('character')) {
       const shield = component<Shield>(e, SHIELD);
       if (!shield) continue;
+      // (The forest's F7) The burst: pressed, with light enough and rested.
+      if (shield.burst !== undefined && --shield.burst <= 0) delete shield.burst;
+      const input = world.inputs.get(e.character.player) ?? {};
+      if (
+        shield.burst === undefined &&
+        isDown(input, BURST_INPUT_NAME) &&
+        !isDown(world.lastInputs.get(e.character.player) ?? {}, BURST_INPUT_NAME) &&
+        shield.light >= BURST.cost &&
+        (e.health?.down ?? -1) < 0
+      ) {
+        shield.light -= BURST.cost;
+        shield.burst = BURST.rest;
+        const at = (e.character.riding ? world.entities.get(e.character.riding.mount) : e)?.transform?.position;
+        if (at)
+          for (const o of world.entities.values()) {
+            const r = component<Rot>(o, ROT);
+            if (!r || r.purified || !o.transform || o === e) continue;
+            if (vec3.length(vec3.sub(o.transform.position, at)) <= BURST.radius) {
+              r.amount = Math.max(0, r.amount - BURST.clean);
+              if (r.amount === 0) r.purified = true;
+            }
+          }
+      }
       shield.on = isDown(world.inputs.get(e.character.player) ?? {}, SHINE) && (e.health?.down ?? -1) < 0 && shield.light > 0;
       if (!shield.on) continue;
       shield.light = Math.max(0, shield.light - shield.drain * STEP);
-      const met = shine(world, e);
+      const met = shine(world, e, flyers);
       for (const [id, n] of met.rot) struck.set(id, (struck.get(id) ?? 0) + n);
       for (const id of met.lit) lit.add(id);
     }

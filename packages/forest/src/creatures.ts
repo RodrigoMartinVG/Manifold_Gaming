@@ -23,6 +23,9 @@ export type Wolf = { rest: number };
 /** A bite: how near (m, center to center, on the ground's plane) and how often (steps between two). */
 export const BITE = { reach: 1.15, rest: 60 } as const;
 export const FOX_BRAIN = 'forest.fox';
+/** (The forest's F7) A wolf of a pack: it circles the knight and darts in (`brains.ts`); the Rot on it, less than a lone wolf's. */
+export const PACK_BRAIN = 'forest.pack';
+export const PACK_ROT = 0.6;
 
 /** The knight's order to the fox (a game declares it among its actions): go where I look and stay; again, follow me. */
 export const ORDER = 'forest.order';
@@ -32,8 +35,8 @@ export const ORDER_INPUT: InputAction = {
   description: 'an order to the companion: go 4 m ahead of where the character looks and stay there; given again, follow',
 };
 
-/** A wolf of the Rot at `at`, its player number `player` (a bot's), looking along `facing`. */
-export function makeWolf(world: World, player: number, at: Vec3, facing: Vec3): Entity {
+/** A wolf of the Rot at `at`, its player number `player` (a bot's), looking along `facing`; (F7) of a pack, with `pack`. */
+export function makeWolf(world: World, player: number, at: Vec3, facing: Vec3, pack = false): Entity {
   const e = world.createEntity({
     transform: { position: [...at], rotation: quat.identity() },
     body: { type: 'character', shape: { kind: 'capsule', halfHeight: 0.15, radius: 0.4 } },
@@ -42,10 +45,11 @@ export function makeWolf(world: World, player: number, at: Vec3, facing: Vec3): 
       facing: [...facing],
       movement: { walk: { speed: 3.5, run: 6.5, acceleration: 30 } },
     },
-    brain: { name: WOLF_BRAIN, route: null },
+    brain: { name: pack ? PACK_BRAIN : WOLF_BRAIN, route: null },
   });
   setComponent(e, CREATURE, { kind: 'wolf' } satisfies Creature);
-  setComponent(e, ROT, { amount: 1, purified: false, told: false } satisfies Rot);
+  // (A pack's wolves carry less of it, `PACK_ROT`: they come three at a time, and a burst cleans one at once.)
+  setComponent(e, ROT, { amount: pack ? PACK_ROT : 1, purified: false, told: false } satisfies Rot);
   setComponent(e, WOLF, { rest: 0 } satisfies Wolf);
   return e;
 }

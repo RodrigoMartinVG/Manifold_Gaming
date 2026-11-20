@@ -8,5 +8,13 @@
     "types": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/view.ts", "src/cover.ts", "src/look.ts", "src/creatures-view.ts", "src/beam-view.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/view.ts",
+    "src/cover.ts",
+    "src/look.ts",
+    "src/creatures-view.ts",
+    "src/beam-view.ts",
+    "src/swarm-view.ts"
+  ]
 }

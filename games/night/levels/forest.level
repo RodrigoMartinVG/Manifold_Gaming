@@ -1,0 +1,18 @@
+# Manifold level 11
+# The old forest at night (the forest's F7): west of the creek, among the old trees, a pack of wolves of the Rot
+# circles what it hunts and darts in; deeper, a nest; past it, the region's beacon.
+title The old forest at night
+terrain valley  0 0 0  name ground
+spawn -66 10.5 2
+facing -0.6 0 -0.8
+sky 21.7
+sensor well  -66 10.5 2  3 2 3  name start
+sensor pack  -84 13.3 -22  0.4 0.4 0.4  facing 1 0
+sensor pack  -88 13.3 -18  0.4 0.4 0.4  facing 1 0
+sensor pack  -80 13.3 -26  0.4 0.4 0.4  facing 1 0
+box -95 14.67 -35  0.8 0.8 0.8  affords night.nest  model forest.stone  color #2a2430  name nest
+box -104 14.26 -44  0.4 0.6 0.4  affords forest.crystal  model forest.crystal  color #bfeef0  name beacon_2
+signal beacon_2
+signal never
+signal beacon_2_on  latch beacon_2 never
+lamp -104 16.4 -44  12 1.3  signal beacon_2_on  name beacon_2_light

@@ -98,9 +98,9 @@ export function mountBeam(page: GamePage): Piece {
         if (!e.transform) continue;
         const p = e.transform.position;
         if (shield?.on && e.character) {
-          // Where it goes: where it looks, tilted down as the simulation's rays are.
+          // Where it goes: where it looks, tilted down as the simulation's rays are, and with its aim (F7).
           const f = e.character.facing;
-          const tilt = (BEAM.tilt * Math.PI) / 180;
+          const tilt = ((BEAM.tilt - e.character.pitch) * Math.PI) / 180;
           way.set(f[0] * Math.cos(tilt), -Math.sin(tilt), f[2] * Math.cos(tilt)).normalize();
           from.set(p[0] + f[0] * 0.35, p[1] + 0.3, p[2] + f[2] * 0.35);
           const cone = mesh(cones, e.id, () => new THREE.Mesh(coneGeometry, coneMaterial));

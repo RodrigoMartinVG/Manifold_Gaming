@@ -13,6 +13,7 @@
     "./brains": "./src/brains.ts",
     "./creatures-view": "./src/creatures-view.ts",
     "./beam-view": "./src/beam-view.ts",
+    "./swarm-view": "./src/swarm-view.ts",
     "./assets": "./assets/assets.json"
   },
   "dependencies": {
