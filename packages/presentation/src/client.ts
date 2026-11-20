@@ -204,8 +204,11 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
       cosmetic.ready(session.world);
     },
   });
+  // (Stage 5.5g) The page's assets: each file loaded once for every page, counted, freed when no page uses it.
+  const assets = createAssets({ renderer: stage.renderer, ...(o.ktx2 ? { ktx2: o.ktx2 } : {}) });
   const page: GamePage = {
     cartridge,
+    assets,
     registry,
     container,
     stage,
@@ -273,12 +276,7 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
 
   // The pieces, in the order they draw (the bodies first, what is drawn on them after, the camera last).
   const playerControls = mountPlayerControls({ blocked: () => (gameConsole?.isOpen ?? false) || page.held, buttons: o.buttons });
-  // (Stage 5.5g) The page's assets: each file loaded once for every page, counted, freed when no page uses it.
-  const models = loadModels(
-    o.models,
-    stage.quality,
-    createAssets({ renderer: stage.renderer, ...(o.ktx2 ? { ktx2: o.ktx2 } : {}) }),
-  );
+  const models = loadModels(o.models, stage.quality, assets);
   const bodies = mountBodies(page, models, {
     timeScale: () => (match.paused ? 0 : match.timescale),
     ...(o.tools ? { tools: o.tools } : {}),

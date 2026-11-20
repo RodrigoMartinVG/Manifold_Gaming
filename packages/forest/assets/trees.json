@@ -1,0 +1,35 @@
+{
+  "sunk": 0.6,
+  "variants": {
+    "tree_1": {
+      "crown": 11.2,
+      "far": 76,
+      "height": 32.0,
+      "triangles": 732,
+      "trunk": {
+        "center": [0, 8.5, 0],
+        "half": [0.68, 9.1, 0.68]
+      }
+    },
+    "tree_2": {
+      "crown": 12.6,
+      "far": 76,
+      "height": 36.0,
+      "triangles": 812,
+      "trunk": {
+        "center": [0, 10.5, 0],
+        "half": [0.765, 11.1, 0.765]
+      }
+    },
+    "tree_3": {
+      "crown": 9.8,
+      "far": 76,
+      "height": 28.0,
+      "triangles": 652,
+      "trunk": {
+        "center": [0, 6.7, 0],
+        "half": [0.595, 7.3, 0.595]
+      }
+    }
+  }
+}

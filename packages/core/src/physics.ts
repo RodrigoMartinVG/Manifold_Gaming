@@ -75,10 +75,18 @@ function conforming(parts: readonly CompoundPart[]): CompoundPart[] {
  * ball rolls flat on a compound with its seams mended, but a box sliding at 8 m/s still trips there (50
  * cm up, tumbling); on voxels, both roll and slide flat, as on one slab.
  */
+/** A compound's parts: the physics is given them (a resource's name is resolved by the core, at its boundary: R3). */
+function partsIn(shape: Extract<Shape, { kind: 'compound' }>): readonly CompoundPart[] {
+  if (typeof shape.parts === 'string')
+    throw new Error(`a compound naming the resource "${shape.parts}" reached the physics: the core gives it the parts`);
+  return shape.parts;
+}
+
 function voxelsOf(shape: Extract<Shape, { kind: 'compound' }>, cell: Vec3) {
-  const low = [0, 1, 2].map((k) => Math.min(...shape.parts.map((p) => p.offset[k]! - p.halfExtents[k]!))) as Vec3;
+  const parts = partsIn(shape);
+  const low = [0, 1, 2].map((k) => Math.min(...parts.map((p) => p.offset[k]! - p.halfExtents[k]!))) as Vec3;
   const cells: number[] = [];
-  for (const p of shape.parts) {
+  for (const p of parts) {
     // Its first cell and how many, along each axis (rounded: the sums may be a hair off a whole cell).
     const from = [0, 1, 2].map((k) => Math.round((p.offset[k]! - p.halfExtents[k]! - low[k]!) / cell[k]!));
     const count = [0, 1, 2].map((k) => Math.round((2 * p.halfExtents[k]!) / cell[k]!));
@@ -115,7 +123,8 @@ const fieldFlags = (s: Field) => (s.fixEdges ? RAPIER.HeightFieldFlags.FIX_INTER
 /** A compound's parts as Rapier wants them: boxes cut to meet whole faces, where they are, unturned, with their seams mended. */
 const compoundOf = (shape: Extract<Shape, { kind: 'compound' }>) => {
   // (Parts turned within it, a kit's ramp, stage 4.5e, are not cut to meet face to face: as they are.)
-  const parts = shape.parts.some((p) => p.rotation) ? shape.parts : conforming(shape.parts);
+  const given = partsIn(shape);
+  const parts = given.some((p) => p.rotation) ? given : conforming(given);
   return [
     parts.map((p) => new RAPIER.Cuboid(...p.halfExtents)),
     parts.map((p) => ({ x: p.offset[0], y: p.offset[1], z: p.offset[2] })),
@@ -182,7 +191,7 @@ export function reachOf(shape: Shape): number {
       return length(shape.halfExtents);
     case 'compound':
       return (
-        shape.parts.reduce((most, p) => Math.max(most, length(p.offset) + length(p.halfExtents)), 0) +
+        partsIn(shape).reduce((most, p) => Math.max(most, length(p.offset) + length(p.halfExtents)), 0) +
         (shape.cell ? length(shape.cell) / 2 : 0)
       );
     case 'heightfield': {
@@ -255,7 +264,7 @@ export function bodyMass(body: Pick<Body, 'shape' | 'density'>): number {
     s.kind === 'box'
       ? box(s.halfExtents)
       : s.kind === 'compound'
-        ? s.parts.reduce((sum, p) => sum + box(p.halfExtents), 0)
+        ? partsIn(s).reduce((sum, p) => sum + box(p.halfExtents), 0)
         : s.kind === 'ball'
           ? (4 / 3) * Math.PI * s.radius * s.radius * s.radius
           : s.kind === 'capsule'

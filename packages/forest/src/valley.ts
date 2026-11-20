@@ -74,5 +74,6 @@ export const FOREST_ZONES: ZoneKinds = { water: {} };
  * changes what a replay gives; every game whose rules use it names it in its `versions`.
  *
  *   1  the forest's F2: the valley's first layout
+ *   2  the forest's F3b: the valley's trees, planted
  */
-export const FOREST_VERSION = { forest: 1 } as const;
+export const FOREST_VERSION = { forest: 2 } as const;

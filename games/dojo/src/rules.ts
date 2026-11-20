@@ -1,6 +1,6 @@
 import { quat, vec3, type Vec3 } from '@manifold/common';
 import { characterParts, PLATFORMER, CHARACTER_VERSION } from '@manifold/character';
-import { FOREST_TERRAINS, FOREST_VERSION } from '@manifold/forest';
+import { FOREST_TERRAINS, FOREST_VERSION, plantTrees } from '@manifold/forest';
 import { KIT, KIT_VERSION } from '@manifold/kit';
 import { followPlayers, notice as tell, SHELL_VERSION } from '@manifold/shell/run';
 import {
@@ -198,6 +198,8 @@ function buildDojoLevel(world: World, level: Level) {
       null,
       WEAPON_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'dart',
     );
+  // (The forest's F3b) On the valley's ground, its trees: planted by the forest's library, in the hash like the rest.
+  if (level.terrains.some((t) => t.layout === 'valley')) plantTrees(world);
   // (The forest's F2d) Its water: the zone drawn as the water it is, its top its surface (swimming in it is F6's).
   for (const zone of [...world.with('sensor')].filter((e) => e.sensor.kind === 'water')) {
     const half = zone.sensor.half;

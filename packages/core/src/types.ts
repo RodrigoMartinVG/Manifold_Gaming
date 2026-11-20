@@ -316,7 +316,7 @@ export type Shape =
    * size, counted from the lowest corner of all of them, and the physics makes them Rapier's voxels, made
    * for grids: no seam between two cells at all.
    */
-  | { kind: 'compound'; parts: CompoundPart[]; cell?: Vec3 }
+  | { kind: 'compound'; parts: CompoundPart[] | string; cell?: Vec3 }
   /**
    * HEIGHTS OVER A GRID (the forest's F0a, decision 0032's terrain): `cols` × `rows` cells over `size[0]`
    * along X and `size[2]` along Z, centered on its body; `heights`, (cols + 1) × (rows + 1) of them, the

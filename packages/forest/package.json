@@ -5,12 +5,17 @@
   "type": "module",
   "description": "The forest's library (decision 0032): what the forest's games share and is meaningless outside them, as the kit is: the valley's layout, its zones, its terrains. Rules only, without a screen.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./trees": "./src/trees.ts",
+    "./view": "./src/view.ts",
+    "./assets": "./assets/assets.json"
   },
   "dependencies": {
     "@manifold/bots": "0.0.0",
     "@manifold/common": "0.0.0",
-    "@manifold/core": "0.0.0"
+    "@manifold/core": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "three": "^0.187.0"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.rules.json"

@@ -1,4 +1,4 @@
-import { gravityAt, RapierPhysics, STEP, type PhysicsBackend, type World } from '@manifold/core';
+import { gravityAt, RapierPhysics, resolvedShape, STEP, type PhysicsBackend, type World } from '@manifold/core';
 
 /**
  * THE PHYSICS OF WHAT IS ONLY SEEN (stage 5.5g, the audit's V11): a break's fragments, a blast's rubble, the
@@ -28,13 +28,16 @@ export function createCosmeticPhysics(): CosmeticPhysics {
     of = world;
     pending = 0;
     physics = new RapierPhysics(gravityAt(world.gravity, [0, 0, 0]), STEP);
-    // The level's still pieces (boxes and compounds of boxes: a heightfield, when the forest brings one, too).
-    for (const e of world.with('body'))
-      if (e.body.type === 'fixed' && (e.body.shape.kind === 'box' || e.body.shape.kind === 'compound') && e.transform)
-        physics.addBody(
-          { type: 'fixed', shape: e.body.shape },
-          { position: [...e.transform.position], rotation: [...e.transform.rotation] },
-        );
+    // The level's still pieces: boxes, compounds of boxes and (the forest's F3b) height fields, their resources'
+    // names resolved to the numbers, as the core does for its own physics (R3).
+    for (const e of world.with('body')) {
+      const kind = e.body.shape.kind;
+      if (e.body.type !== 'fixed' || !e.transform || (kind !== 'box' && kind !== 'compound' && kind !== 'heightfield')) continue;
+      physics.addBody(
+        { type: 'fixed', shape: resolvedShape(e.body.shape, (name) => world.resourceOf(name).numbers) },
+        { position: [...e.transform.position], rotation: [...e.transform.rotation] },
+      );
+    }
     return physics;
   };
   return {

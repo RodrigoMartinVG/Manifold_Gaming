@@ -728,7 +728,7 @@ describe('the level format, version 9: a game’s kit of pieces (stage 4.5e, dec
     expect(gate.body!.shape.kind === 'compound' && gate.body!.shape.parts).toHaveLength(3);
     expect(gate.appearance).toMatchObject({ model: 'kit.door' });
     const ramp = [...world.entities.values()].find((e) => e.appearance?.model === 'kit.ramp')!;
-    const part = ramp.body!.shape.kind === 'compound' ? ramp.body!.shape.parts[0]! : null;
+    const part = ramp.body!.shape.kind === 'compound' && typeof ramp.body!.shape.parts !== 'string' ? ramp.body!.shape.parts[0]! : null;
     expect(part?.rotation).toEqual(quat.fromDegrees([1, 0, 0], 14));
     expect(ramp.body!.material).toBe('wood');
     // A ray down onto the ramp's middle meets it turned: its normal leans 14° (cos 14° = 0.970).

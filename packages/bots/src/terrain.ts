@@ -1,5 +1,5 @@
 import { quat, type Vec3 } from '@manifold/common';
-import { sampleHeights, type Entity, type Shape, type World } from '@manifold/core';
+import { resolvedShape, sampleHeights, type CompoundPart, type Entity, type Shape, type World } from '@manifold/core';
 import { CELL, NAV_BODY, type NavBody } from './navigation';
 
 /**
@@ -76,15 +76,6 @@ function across(shape: Shape): number {
       return shape.radius + shape.halfHeight;
     case 'box':
       return Math.sqrt(shape.halfExtents[0] ** 2 + shape.halfExtents[2] ** 2);
-    case 'compound':
-      return shape.parts.reduce(
-        (most, p) =>
-          Math.max(
-            most,
-            Math.sqrt(p.offset[0] ** 2 + p.offset[2] ** 2) + Math.sqrt(p.halfExtents[0] ** 2 + p.halfExtents[2] ** 2),
-          ),
-        0,
-      );
     default:
       return 0;
   }
@@ -162,15 +153,28 @@ export function buildTerrainNav(world: World, o: TerrainNavOptions = {}): Terrai
     ground.at[1] + sampleHeights(ground.heights, ground.cells, ground.size, x - ground.at[0], z - ground.at[2]);
   // What else never moves, by bins of 16 m: the cells near it ask the physics.
   const bins = new Map<string, { x: number; z: number; r: number }[]>();
-  for (const e of world.with('body')) {
-    if (e === ground.e || e.body.type !== 'fixed' || !e.transform) continue;
-    const r = across(e.body.shape) + body.radius + 0.1;
-    const [x, , z] = e.transform.position;
+  const bin = (x: number, z: number, r: number) => {
     for (let bi = Math.floor((x - r) / 16); bi <= Math.floor((x + r) / 16); bi++)
       for (let bj = Math.floor((z - r) / 16); bj <= Math.floor((z + r) / 16); bj++) {
         const k = `${bi} ${bj}`;
-        bins.set(k, [...(bins.get(k) ?? []), { x, z, r }]);
+        const list = bins.get(k);
+        if (list) list.push({ x, z, r });
+        else bins.set(k, [{ x, z, r }]);
       }
+  };
+  for (const e of world.with('body')) {
+    if (e === ground.e || e.body.type !== 'fixed' || !e.transform) continue;
+    const s = e.body.shape;
+    // A compound, a part at a time (the forest's trees are one compound over the whole valley, its parts by a resource).
+    if (s.kind === 'compound') {
+      const parts = resolvedShape(s, (name) => world.resourceOf(name).numbers) as Extract<Shape, { kind: 'compound' }>;
+      for (const p of parts.parts as readonly CompoundPart[]) {
+        const at = quat.rotate(e.transform.rotation, p.offset);
+        bin(e.transform.position[0] + at[0], e.transform.position[2] + at[2], Math.sqrt(p.halfExtents[0] * p.halfExtents[0] + p.halfExtents[2] * p.halfExtents[2]) + body.radius + 0.1);
+      }
+      continue;
+    }
+    bin(e.transform.position[0], e.transform.position[2], across(s) + body.radius + 0.1);
   }
   const near = (x: number, z: number) =>
     (bins.get(`${Math.floor(x / 16)} ${Math.floor(z / 16)}`) ?? []).some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r);

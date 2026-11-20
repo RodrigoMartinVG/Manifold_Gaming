@@ -1,0 +1,7 @@
+{
+  "trees.glb": {
+    "what": "The forest's old trees (the forest's F3b): three variants, 28 to 36 m tall, each two nodes, near (tree_<n>) and far (tree_<n>_far). Beside it, trees.json: each variant's trunk box, height, crown and triangles.",
+    "madeBy": "art/trees.py",
+    "sha256": "5f17558741a38a16b61d396810e44e4c7af258e79fec06ef4ffa4b4f7a86f516"
+  }
+}

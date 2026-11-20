@@ -50,7 +50,9 @@ const below = (s: Shape): number =>
     : s.kind === 'ball'
       ? s.radius
       : s.kind === 'compound'
-        ? Math.max(...s.parts.map((p) => p.halfExtents[1] - p.offset[1]))
+        ? typeof s.parts === 'string'
+          ? 0
+          : Math.max(...s.parts.map((p) => p.halfExtents[1] - p.offset[1]))
         : s.kind === 'heightfield'
           ? 0
           : s.halfExtents[1];

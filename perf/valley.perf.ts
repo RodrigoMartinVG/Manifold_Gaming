@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { quat, type Vec3 } from '@manifold/common';
 import { buildNav, buildTerrainNav } from '@manifold/bots';
-import { initPhysics, replayFromText, resimulateOwn, terrainRecipe, World, type Shape } from '@manifold/core';
+import { initPhysics, replayFromText, resimulateOwn, stateHash, terrainRecipe, World, type Shape } from '@manifold/core';
 import { DojoCartridge } from '@manifold/dojo/cartridge';
 import { REFERENCE_REPLAYS } from '@manifold/dojo/replays';
-import { FOREST_ZONES, PLACES, VALLEY } from '@manifold/forest';
+import { FOREST_ZONES, PLACES, plantTrees, VALLEY } from '@manifold/forest';
 import { fieldFrom, hills } from '@manifold/dojo/terrain';
 import { record, time } from './measure';
 
@@ -253,5 +253,40 @@ describe('the valley at scale (the forest’s F0c): its navigation and its snaps
     console.log(message);
     record('valley.resimulation', { perWindowMs: perWindow, perStepMs: perWindow / 30, windows });
     expect(windows).toBeGreaterThan(10);
+  }, 300_000);
+
+  test('(F3b) the valley with its trees planted: what a step and the hash cost, and the snapshot weighs', () => {
+    const world = new World({ seed: 1, edge: 800 });
+    world.createEntity({
+      transform: { position: [0, 0, 0], rotation: quat.identity() },
+      body: {
+        type: 'fixed',
+        shape: {
+          kind: 'heightfield',
+          cols: 500,
+          rows: 500,
+          heights: world.resource(terrainRecipe(VALLEY)),
+          size: [500, 1, 500],
+          fixEdges: true,
+        },
+      },
+    });
+    const forest = plantTrees(world);
+    const shape = forest.body!.shape;
+    const trees =
+      shape.kind === 'compound' && typeof shape.parts === 'string' ? world.resourceOf(shape.parts).numbers.length / 11 : 0;
+    world.step();
+    const stepMs =
+      time(() => {
+        for (let i = 0; i < 60; i++) world.step();
+      }) / 60;
+    const hashMs = time(() => void stateHash(world));
+    const snapshot = world.snapshot();
+    const message = `the valley with ${trees} trees: a step ${stepMs.toFixed(3)} ms, the hash ${hashMs.toFixed(2)} ms, Rapier's snapshot ${(snapshot.physics.length / 1e6).toFixed(2)} MB`;
+    console.log(message);
+    record('valley.trees', { trees, stepMs, hashMs, physicsBytes: snapshot.physics.length });
+    // 0032's target for the step, 1.5 ms on average: the trees are fixed, and cost the step little.
+    expect(stepMs, message).toBeLessThan(1);
+    world.dispose();
   }, 300_000);
 });

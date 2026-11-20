@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules arms 1 character 1 dojo 1 forest 1 kit 1 shell 1
+rules arms 1 character 1 dojo 1 forest 2 kit 1 shell 1
 # The forest's valley, run from its entrance to its spring along the path over its ground, a second player beside.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/dojo/src/references/valley.test.ts;
@@ -8,25 +8,102 @@ game dojo
 profile rapier-deterministic server 60
 birth seed 5
 birth dojo.level valley
-input 31 1 move @357 run
+input 31 1 move @358 run
 change 91 players.join 2
-input 92 2 move @348 run
-input 103 2 move @349 run
-input 112 2 move @350 run
-input 122 2 move @351 run
-input 133 2 move @352 run
-input 148 2 move @353 run
-input 167 2 move @354 run
-input 192 2 move @355 run
-input 227 2 move @356 run
-input 295 2 move @357 run
-input 1985 1 move @358 run
-input 2055 2 move @358 run
-input 2939 2 move @359 run
-input 3037 1 move @357 run
-input 3051 2 move @358 run
-input 3077 2 move @357 run
-input 3144 2 move @356 run
-input 3155 1 move @356 run
-input 3171 1
-end 3200 d980ad69
+input 92 2 move @349 run
+input 103 2 move @350 run
+input 112 2 move @351 run
+input 122 2 move @352 run
+input 134 2 move @353 run
+input 148 2 move @354 run
+input 166 2 move @355 run
+input 192 2 move @356 run
+input 229 2 move @357 run
+input 298 2 move @358 run
+input 684 2 move @359 run
+input 778 2 move @358 run
+input 2069 1 move @359 run
+input 2133 2 move @359 run
+input 2449 2 move @358 run
+input 2456 2 move @357 run
+input 2462 2 move @356 run
+input 2468 2 move @355 run
+input 2473 2 move @354 run
+input 2477 2 move @353 run
+input 2481 2 move @352 run
+input 2485 2 move @351 run
+input 2488 2 move @350 run
+input 2490 2 move @349 run
+input 2492 2 move @348 run
+input 2494 2 move @347 run
+input 2502 2 move @348 run
+input 2503 2 move @349 run
+input 2505 2 move @350 run
+input 2507 2 move @351 run
+input 2510 2 move @352 run
+input 2512 2 move @353 run
+input 2514 2 move @355 run
+input 2515 2 move @357 run
+input 2517 2 move @359 run
+input 2630 1 move @0 run
+input 2632 2 move @0 run
+input 2874 2 move @2 run
+input 2875 2 move @3 run
+input 2876 2 move @5 run
+input 2878 2 move @7 run
+input 2879 2 move @8 run
+input 2880 2 move @9 run
+input 2882 2 move @10 run
+input 2885 2 move @9 run
+input 2887 2 move @8 run
+input 2890 2 move @7 run
+input 2892 2 move @6 run
+input 2895 2 move @5 run
+input 2898 2 move @3 run
+input 2900 2 move @2 run
+input 2905 2 move @1 run
+input 2911 1 move @359 run
+input 2917 2 move @0 run
+input 2935 2 move @359 run
+input 2985 2 move @0 run
+input 3025 2 move @359 run
+input 3033 1 move @358 run
+input 3061 2 move @358 run
+input 3066 1 move @357 run
+input 3086 2 move @357 run
+input 3088 1 move @356 run
+input 3103 2 move @356 run
+input 3106 1 move @355 run
+input 3119 2 move @355 run
+input 3120 1 move @354 run
+input 3129 1 move @353 run
+input 3131 2 move @354 run
+input 3136 1 move @352 run
+input 3138 1 move @328 run
+input 3139 2 move @353 run
+input 3141 2 move @351 run
+input 3142 2 move @350 run
+input 3143 2 move @349 run
+input 3144 2 move @348 run
+input 3145 2 move @346 run
+input 3147 2 move @344 run
+input 3149 2 move @343 run
+input 3150 2 move @342 run
+input 3152 2 move @340 run
+input 3154 2 move @339 run
+input 3156 2 move @338 run
+input 3157 2 move @337 run
+input 3159 2 move @336 run
+input 3161 2 move @335 run
+input 3164 2 move @334 run
+input 3166 2 move @333 run
+input 3170 2 move @332 run
+input 3173 2 move @331 run
+input 3178 2 move @330 run
+input 3185 2 move @329 run
+input 3198 2 move @328 run
+input 3212 1 move @327 run
+input 3224 2 move @327 run
+input 3240 1
+input 3246 2
+end 3269 ef3351af

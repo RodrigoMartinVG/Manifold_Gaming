@@ -12,6 +12,7 @@ import type { Look } from './stage';
 import type { Mixer } from './mixer';
 import type { Language, Say } from './words';
 import type { Feel } from './feel';
+import type { Assets } from './assets';
 import type { ParticleService } from './particle-service';
 
 /**
@@ -43,6 +44,12 @@ export interface GamePage {
   player(): Entity | undefined;
   /** The entities of the world drawn now by what they have (stage 5.5g, entities.ts): what a piece looks in, not the whole world. */
   readonly index: EntityIndex;
+  /**
+   * The page's files (stage 5.5g's assets service; given to the pieces since the forest's F3b): each file loaded
+   * once for every page, counted, freed when no page uses it. A game's piece that draws a file of its own (the
+   * forest's trees) loads it here, as the models do.
+   */
+  readonly assets: Assets;
   /** The physics of what is only seen (stage 5.5g, cosmetic.ts): fragments, rubble, the falls. */
   readonly cosmetic: CosmeticPhysics;
   /** The page's particles (stage 5.5g, particle-service.ts): what adds light, what covers; spawned into, moved on by the page. */

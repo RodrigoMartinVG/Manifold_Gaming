@@ -12,6 +12,7 @@ import { ARMS_FEEL, ARMS_MODELS } from '@manifold/arms/models';
 // The door (stage 3c), made by art/door.py: what the machines room's door is drawn with.
 import door from '../assets/door.glb?url';
 // The lamp (stage 3e), whole and broken, made by art/lamp.py.
+import { mountTrees } from '@manifold/forest/view';
 import lamp from '../assets/lamp.glb?url';
 
 export interface DojoOptions {
@@ -62,7 +63,8 @@ export async function startDojo(container: HTMLElement, o: DojoOptions = {}): Pr
     // Its words, its HUD and the box at the goal (stage 3i).
     words: DOJO_WORDS,
     hud: dojoHud,
-    pieces: [dojoGoal],
+    // (The forest's F3b) The valley room's trees, drawn in batches.
+    pieces: [dojoGoal, mountTrees],
     // What each character carries, drawn in its hands (stage 4c).
     tools: dojoTool,
     // How its weapons feel (stage 5.5g: the arms library's).

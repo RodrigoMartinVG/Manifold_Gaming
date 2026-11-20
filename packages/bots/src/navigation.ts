@@ -168,7 +168,8 @@ function heightOn(t: Top, x: number, z: number): number | null {
 /** The boxes a shape is made of, in its body's frame: itself, or a compound's parts (turned within it: a kit's ramp, stage 4.5e). */
 function boxesOf(shape: Shape): { offset: Vec3; half: Vec3; rotation: Quat }[] {
   if (shape.kind === 'box') return [{ offset: [0, 0, 0], half: shape.halfExtents, rotation: quat.identity() }];
-  if (shape.kind === 'compound')
+  // (A compound naming its parts by a resource, the forest's trees, is the navigation over terrain's: not a level of boxes.)
+  if (shape.kind === 'compound' && typeof shape.parts !== 'string')
     return shape.parts.map((p) => ({ offset: p.offset, half: p.halfExtents, rotation: p.rotation ?? quat.identity() }));
   return [];
 }

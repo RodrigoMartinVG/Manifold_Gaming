@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { quat } from '@manifold/common';
-import { initPhysics, World } from '@manifold/core';
+import { initPhysics, terrainRecipe, World } from '@manifold/core';
 import { createCosmeticPhysics } from './cosmetic';
 import { createEntityIndex } from './entities';
 import { own } from './owned';
@@ -123,5 +123,21 @@ describe("the view's shape (stage 5.5g)", () => {
     cosmetic.dispose();
     world.dispose();
     other.dispose();
+  });
+
+  test('(F3b) the physics of what is only seen takes a world’s height field and compounds that name their resources, as the core does', () => {
+    const world = new World({ seed: 1 });
+    const layout = { cells: 8, size: 16, seed: 1, octaves: [{ across: 8, height: 1 }] };
+    world.createEntity({
+      transform: { position: [0, 0, 0], rotation: quat.identity() },
+      body: {
+        type: 'fixed',
+        shape: { kind: 'heightfield', cols: 8, rows: 8, heights: world.resource(terrainRecipe(layout)), size: [16, 1, 16] },
+      },
+    });
+    const physics = createCosmeticPhysics().of(world);
+    // A ray from above meets the ground the cosmetic world made from the resource's numbers.
+    expect(physics.castRay([1, 10, 1], [0, -1, 0], 20)).not.toBeNull();
+    world.dispose();
   });
 });
