@@ -209,14 +209,14 @@ lockstep; prediction and reconciliation (decision 0016) are phase 6's.
 
 ### 4.5 Host
 
-| Part              | The target                                                                                             | Today                                                 | Verdict                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Session and clock | a fixed step, inputs, save and load                                                                    | `Session`                                             | ✅                                                                                                                      |
-| Network           | a transport port (in the page, tabs, WebRTC, sockets); prediction and reconciliation; lag compensation | lockstep through a server in the page or between tabs | 🔧 phase 6 (decision 0016)                                                                                              |
-| Threads           | the simulation off the page's thread                                                                   | everything on the main thread                         | 🆕 a worker for the simulation, by messages: GitHub Pages cannot send the headers that shared memory needs (COOP, COEP) |
-| Input             | devices → one `PlayerInput`                                                                            | keys, mouse, pad, touch                               | ✅                                                                                                                      |
-| A game's page     | one place that mounts a game, its options grouped, a registry of games                                 | `startGame`, `campaign`, a list of mount options      | 🔧 G11 and the grouped options                                                                                          |
-| Site and book     | the engine's home and its teaching                                                                     | Astro (the tutorial's session owns the book)          | ✅                                                                                                                      |
+| Part              | The target                                                                                             | Today                                                                                                                               | Verdict                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Session and clock | a fixed step, inputs, save and load                                                                    | `Session`                                                                                                                           | ✅                                                                                                                      |
+| Network           | a transport port (in the page, tabs, WebRTC, sockets); prediction and reconciliation; lag compensation | lockstep through a server in the page or between tabs, behind a transport's port already (`Channel`, `packages/net/src/channel.ts`) | ✅ the port; 🔧 phase 6 (decision 0016): prediction, reconciliation, a channel over WebRTC or sockets                   |
+| Threads           | the simulation off the page's thread                                                                   | everything on the main thread                                                                                                       | 🆕 a worker for the simulation, by messages: GitHub Pages cannot send the headers that shared memory needs (COOP, COEP) |
+| Input             | devices → one `PlayerInput`                                                                            | keys, mouse, pad, touch                                                                                                             | ✅                                                                                                                      |
+| A game's page     | one place that mounts a game, its options grouped, a registry of games                                 | `startGame`, `campaign`, a list of mount options                                                                                    | 🔧 G11 and the grouped options                                                                                          |
+| Site and book     | the engine's home and its teaching                                                                     | Astro (the tutorial's session owns the book)                                                                                        | ✅                                                                                                                      |
 
 ### 4.6 View
 
@@ -256,7 +256,7 @@ lockstep; prediction and reconciliation (decision 0016) are phase 6's.
 
 ## 6. What to change, in order
 
-Each is tied to the stage that first needs it, so it is done when a measure asks for it, not before.
+Each is tied to the stage that first needs it, so it is done when a measure asks for it, not before. The forest's share is in [the roadmap](../ROADMAP.md) as R1 to R5 (2026-11-20), with 2 split in two and done first (R1, R2), as they change no bit and every later stage leans on them.
 
 1. **Resources by reference** (F1, for the terrain): immutable data kept once, named by its hash; the world's hash and
    snapshots carry the name. F0a's numbers: 27–30 ms of hash and 22 MB of snapshot with the heights inside.
@@ -269,7 +269,8 @@ Each is tied to the stage that first needs it, so it is done when a measure asks
 5. **Navigation by regions** (F2): portals, a grid per body size, the terrain answering for its cells.
 6. **The environment's times** (any time): Chromium sharded in CI, project references for the type check, each level
    played once in the tests (0033's corrected targets).
-7. **The network's transport port and the simulation in a worker** (phase 6), with prediction and reconciliation.
+7. **The network's transports and the simulation in a worker** (phase 6), with prediction and reconciliation. The
+   transport's port exists (`Channel`): what phase 6 adds is a channel over WebRTC or sockets behind it.
 8. **Our own physics pieces where the library cannot go** (phase 7): gravity by regions, queries and contacts across
    glued seams.
 9. **A core in Rust compiled to WebAssembly, and a native build** (phase 8, if the measures say so; a decision first).
