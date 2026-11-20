@@ -22,6 +22,6 @@
   "spring.glb": {
     "what": "The spring's pieces (the forest's F5): the wolf and the fox, each a node whose children are its four legs (their origins at the hips) and its tail, swung by the view; a mirror in a frame of stone, a crystal on its plinth (its material glows when lit), a stone for the Rot, and the shard of light. Beside it, spring.json: each creature's hips, leg, shoulder and length, each piece's half extents and triangles.",
     "madeBy": "art/spring.py",
-    "sha256": "b6b1205b2a9a28fda89d2354f99ce03324f60392f13a1a542b1bdfb03ba34e0d"
+    "sha256": "6153d6d2fff63bde33ef5ac7c4adae25f0a9afe85d8da5def2a56df16fbec2a0"
   }
 }

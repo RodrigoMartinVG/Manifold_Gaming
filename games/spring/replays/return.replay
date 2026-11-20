@@ -1,0 +1,45 @@
+# Manifold replay 50
+rules character 1 forest 2 forest.light 1 kit 1 shell 1 spring 2
+# The spring's level "return", played to its goal.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/spring/src/references/spring.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game spring
+profile rapier-deterministic server 60
+birth spring.level return
+input 31 1 move @225
+input 74 1 use
+input 75 1
+input 76 1 move @314 run
+input 1071 1 move @313 run
+input 1167 1 move @312 run
+input 1192 1 move @214 run
+input 1193 1 move @213 run
+input 1194 1 move @212 run
+input 1195 1 move @211 run
+input 1196 1 move @209 run
+input 1198 1 move @207 run
+input 1200 1 move @205 run
+input 1201 1 move @204 run
+input 1202 1 move @203 run
+input 1204 1 move @201 run
+input 1206 1 move @199 run
+input 1208 1 move @198 run
+input 1209 1 move @197 run
+input 1210 1 move @196 run
+input 1212 1 move @194 run
+input 1214 1 move @193 run
+input 1216 1 move @192 run
+input 1217 1 move @191 run
+input 1219 1 move @190 run
+input 1221 1 move @188 run
+input 1224 1 move @187 run
+input 1226 1 move @186 run
+input 1228 1 move @185 run
+input 1230 1 move @184 run
+input 1232 1 move @183 run
+input 1234 1 move @182 run
+input 1237 1 move @181 run
+input 1240 1 move @180 run
+input 1244 1 move @179 run
+end 1253 f58a5262

@@ -23,16 +23,20 @@ export const SPRING_WORDS = {
     'spring.level.spring': 'El manantial apagado',
     'spring.level.ruins': 'Las ruinas',
     'spring.level.cave': 'La cueva',
+    'spring.level.lake': 'El lago',
+    'spring.level.stag': 'El ciervo joven',
+    'spring.level.return': 'La vuelta',
     'spring.who.stag': 'El guardián',
     'spring.open.1': 'El manantial se apagó. Una sombra se le pegó a las piedras y se come su luz.',
     'spring.open.2':
       'Levantá el escudo (F): su luz limpia la sombra. Pero gasta, y se ve de lejos. Bajo, vuelve. Al zorro le pedís con Z.',
-    'spring.end.1': 'Una astilla de luz, tibia, entra en el hueco de tu escudo, y el escudo brilla más.',
-    'spring.end.2': 'Hay más astillas en el lago, y en el fondo de la cueva. Y esta noche la sombra va a salir. Descansá.',
+    'spring.end.1': 'Las astillas vuelven al agua, y el manantial se enciende otra vez: la luz sube por las raíces.',
+    'spring.end.2': 'Pero la sombra no se fue. Esta noche sale de las cuevas, con hambre. Descansá: vas a necesitar toda tu luz.',
     'spring.hud.time': 'Tiempo',
     'spring.hud.light': 'Luz',
     'spring.hud.seen': 'Te notan a',
     'spring.hud.dimmed': 'Apagones',
+    'spring.hud.breath': 'Aire',
     'spring.purified': 'La sombra se fue de la piedra',
     'spring.wolf': 'La sombra se fue: es un lobo otra vez, y se va',
     'spring.veil': 'La sombra se fue, y el paso está abierto',
@@ -40,6 +44,7 @@ export const SPRING_WORDS = {
     'spring.dimmed': 'Sin luz para aguantarla: de vuelta a la última fuente',
     'spring.well': 'Una fuente de luz: tu escudo se llena, y acá volvés',
     'spring.water': 'El lago es hondo: de vuelta a la última fuente',
+    'spring.drowned': 'Sin aire: de vuelta a la última fuente',
     'spring.notyet': 'El manantial no te recibe: queda sombra cerca',
   },
   en: {
@@ -48,6 +53,9 @@ export const SPRING_WORDS = {
     'spring.level.spring': 'The dark spring',
     'spring.level.ruins': 'The ruins',
     'spring.level.cave': 'The cave',
+    'spring.level.lake': 'The lake',
+    'spring.level.stag': 'The young stag',
+    'spring.level.return': 'The return',
     'spring.who.stag': 'The guardian',
     'spring.open.1': 'The spring has gone dark. A shadow clings to its stones and eats its light.',
     'spring.open.2':
@@ -59,6 +67,7 @@ export const SPRING_WORDS = {
     'spring.hud.light': 'Light',
     'spring.hud.seen': 'Noticed at',
     'spring.hud.dimmed': 'Dimmed',
+    'spring.hud.breath': 'Air',
     'spring.purified': 'the shadow left the stone',
     'spring.wolf': 'the shadow left: it is a wolf again, and it goes',
     'spring.veil': 'the shadow left, and the way is open',
@@ -66,13 +75,15 @@ export const SPRING_WORDS = {
     'spring.dimmed': 'no light to bear it: back to the last well',
     'spring.well': 'a well of light: your shield fills, and you come back here',
     'spring.water': 'the lake is deep: back to the last well',
+    'spring.drowned': 'out of air: back to the last well',
     'spring.notyet': 'the spring does not take you in: there is shadow near',
   },
 } as const satisfies Words;
 
 /**
  * What its HUD shows (the spring's design, decision 0032: how much light there is, and how lit and loud the knight is,
- * always on screen): the time, the shield's light, how far the knight is noticed now, its times dimmed.
+ * always on screen): the time, the shield's light, how far the knight is noticed now, its times dimmed; (F6) under
+ * the water, its breath.
  */
 export const springHud: Hud = ({ world, hero, say, language }) => {
   const run = hero && knight(hero);
@@ -82,8 +93,12 @@ export const springHud: Hud = ({ world, hero, say, language }) => {
   return [
     { label: say('spring.hud.time'), value: timeIn(language, seconds) },
     { label: say('spring.hud.light'), value: `${Math.round(shield.light)}` },
-    { label: say('spring.hud.seen'), value: `${Math.round(presence(hero).reach)} m` },
+    { label: say('spring.hud.seen'), value: `${Math.round(presence(hero, world).reach)} m` },
     { label: say('spring.hud.dimmed'), value: String(run.dimmed) },
+    // (The forest's F6) Under the water, the breath left.
+    ...(hero.character?.breath !== undefined
+      ? [{ label: say('spring.hud.breath'), value: `${Math.ceil(hero.character.breath)} s` }]
+      : []),
   ];
 };
 

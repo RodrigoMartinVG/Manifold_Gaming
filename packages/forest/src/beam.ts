@@ -85,7 +85,8 @@ export function shine(world: World, e: Entity): { rot: Map<number, number>; lit:
     let d = ray;
     let left: number = BEAM.range;
     for (let bounce = 0; bounce <= BEAM.bounces && left > 0; bounce++) {
-      const hit = world.castRay(at, d, left, { skip: e.id });
+      // (Riding, its mount is not in its light's way.)
+      const hit = world.castRay(at, d, left, { skip: e.id, ...(c.riding ? { besides: c.riding.mount } : {}) });
       if (!hit) break;
       const other = world.entities.get(hit.entity);
       if (!other) break;
@@ -155,18 +156,20 @@ export const shieldOf = (most: number, drain: number): Shield => ({ on: false, l
 
 /**
  * HOW FAR A CHARACTER IS NOTICED (the spring's design: how lit and loud the knight is, always on screen): `lit`, 1
- * with its shield's light up, else 0; `loud`, how fast it goes against its run (half of it crouched); `reach`, the
- * meters at which a creature notices it, `PRESENCE.quiet` plus `lit` and `loud` each their part. What the creatures'
- * brains read and the game's HUD shows.
+ * with its shield's light up, else 0; `loud`, how fast it goes against its run (half of it crouched; riding, its
+ * mount's, given the world); `reach`, the meters at which a creature notices it, `PRESENCE.quiet` plus `lit` and
+ * `loud` each their part. What the creatures' brains read and the game's HUD shows.
  */
 export const PRESENCE = { quiet: 5, lit: 12, loud: 6 } as const;
-export function presence(e: Entity): { lit: number; loud: number; reach: number } {
+export function presence(e: Entity, world?: World): { lit: number; loud: number; reach: number } {
   const c = e.character;
   if (!c || !e.transform) return { lit: 0, loud: 0, reach: 0 };
   const lit = component<Shield>(e, SHIELD)?.on ? 1 : 0;
-  const v = c.velocity;
+  // (The forest's F6) Riding, as loud as its mount goes.
+  const mount = c.riding && world ? world.entities.get(c.riding.mount)?.character : undefined;
+  const v = (mount ?? c).velocity;
   const speed = Math.sqrt(v[0] * v[0] + v[2] * v[2]);
-  const run = c.movement.walk.run;
+  const run = (mount ?? c).movement.walk.run;
   const loud = Math.min(1, speed / run) * (c.mode === 'crouch' ? 0.5 : 1);
   return { lit, loud, reach: PRESENCE.quiet + PRESENCE.lit * lit + PRESENCE.loud * loud };
 }

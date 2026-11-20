@@ -4,9 +4,10 @@ a signal for lit"): made by this script, run by Blender without a screen (`npm r
 writes `packages/forest/assets/spring.glb` and beside it `spring.json` (each creature's hips, stride and size, each
 piece's size, in its own frame):
 
-- **the wolf** and **the fox,** each a node (`wolf`, `fox`) whose children are its four legs and its tail
-  (`wolf_leg_fl`, ..., `wolf_tail`), each leg's origin at its hip: the view swings them by the distance walked (its
-  legs kinematic from its state, 0032). Their frame: the origin on the ground between their paws, looking at -Z.
+- **the wolf,** **the fox** and (F6) **the young stag** the knight rides, each a node (`wolf`, `fox`, `stag`) whose
+  children are its four legs and its tail (`wolf_leg_fl`, ..., `wolf_tail`), each leg's origin at its hip: the view
+  swings them by the distance walked (its legs kinematic from its state, 0032). Their frame: the origin on the ground
+  between their paws, looking at -Z.
 - **a mirror** in a frame of stone, **a crystal** on its plinth (its material `crystal`, which the view makes glow when
   the beam is on it), **a stone** the Rot is on, and **the shard** of light: each centered on its origin, as the box
   of the level line that draws it is.
@@ -50,6 +51,10 @@ def material(name, hex_color, roughness=0.85, glow=None, strength=2.5, metallic=
 GREY = material("wolf_fur", "6a6670")
 PALE = material("wolf_pale", "a49fa6")
 FOX = material("fox_fur", "d8823a")
+STAG = material("stag_fur", "8a6a48")
+CREAM = material("stag_cream", "d9c7a4")
+HOOF = material("hoof", "3a2a20")
+ANTLER = material("antler", "cfc2a4", 0.7)
 WHITE = material("fox_white", "eee6da")
 BLACK = material("fox_black", "2a2420")
 EYE = material("eye", "ffd27a", 0.4, glow="ffc861", strength=1.5)
@@ -58,7 +63,7 @@ MOSS = material("moss", "4f7a3a")
 SILVER = material("mirror", "cfdde6", 0.15, glow="7f9aa8", strength=0.5)
 CRYSTAL = material("crystal", "bfeef0", 0.2, glow="9fe8e8", strength=0.4)
 SHARD = material("shard", "fff1c4", 0.3, glow="ffe9a8", strength=4.0)
-MATERIALS = [GREY, PALE, FOX, WHITE, BLACK, EYE, STONE, MOSS, SILVER, CRYSTAL, SHARD]
+MATERIALS = [GREY, PALE, FOX, STAG, CREAM, HOOF, ANTLER, WHITE, BLACK, EYE, STONE, MOSS, SILVER, CRYSTAL, SHARD]
 INDEX = {m.name: k for k, m in enumerate(MATERIALS)}
 
 # In Blender's frame: engine (x, y, z) is Blender (x, -z, y); its front, the engine's -Z, is Blender's +Y.
@@ -125,10 +130,15 @@ def finish(obj, bm):
     bm.free()
 
 
-def creature(name, s, fur, belly, sock, tail_tip):
+def creature(name, s, fur, belly, sock, tail_tip, antlers=False):
     """A creature of four legs, `s` its scale against the wolf's: its body and head one node, its legs and tail its children."""
     body = new_object(name)
     bm = bmesh.new()
+    if antlers:
+        # A young stag's first antlers: two short beams, each with one tine.
+        for side in (-1, 1):
+            add_box(bm, (0.07 * side * s, 1.06 * s, -0.6 * s), (0.015 * s, 0.07 * s, 0.015 * s), ANTLER, turn_x=-15)
+            add_box(bm, (0.1 * side * s, 1.12 * s, -0.63 * s), (0.012 * s, 0.035 * s, 0.012 * s), ANTLER, turn_x=-40)
     add_box(bm, (0, 0.62 * s, 0.05 * s), (0.17 * s, 0.15 * s, 0.42 * s), fur)
     add_box(bm, (0, 0.6 * s, -0.32 * s), (0.19 * s, 0.19 * s, 0.17 * s), fur)
     add_box(bm, (0, 0.5 * s, -0.3 * s), (0.13 * s, 0.08 * s, 0.14 * s), belly)
@@ -161,6 +171,7 @@ objects = {}
 CREATURES = {}
 objects["wolf"], CREATURES["wolf"] = creature("wolf", 1.0, GREY, PALE, GREY, PALE)
 objects["fox"], CREATURES["fox"] = creature("fox", 0.72, FOX, WHITE, BLACK, WHITE)
+objects["stag"], CREATURES["stag"] = creature("stag", 1.9, STAG, CREAM, HOOF, CREAM, antlers=True)
 
 # The mirror: a face of polished metal in a frame of stone, 1.4 x 1.6 m, as thick as its box (0.1 m).
 obj = new_object("mirror")

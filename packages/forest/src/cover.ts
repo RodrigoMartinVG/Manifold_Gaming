@@ -106,10 +106,15 @@ export function mountCover(page: GamePage): Piece {
   const up = new THREE.Vector3(0, 1, 0);
   const color = new THREE.Color();
 
+  /** (The forest's F6) The world's water (zones with a density): nothing grows under it. */
+  let waters: { at: readonly number[]; half: readonly number[] }[] = [];
   const find = (w: World) => {
     world = w;
     ground = null;
     filledFor = '';
+    waters = [...w.with('sensor')]
+      .filter((z) => z.sensor.params.density !== undefined && z.transform)
+      .map((z) => ({ at: z.transform!.position, half: z.sensor.half }));
     for (const e of w.with('body')) {
       const s = e.body.shape;
       if (s.kind !== 'heightfield' || !e.transform) continue;
@@ -145,6 +150,12 @@ export function mountCover(page: GamePage): Piece {
             const old = x < -20 && z < 120;
             if (dice(i, j, n * 7 + 3) * (kind.open + kind.forest) > (old ? kind.forest : kind.open)) continue;
             const y = h(x, z);
+            if (
+              waters.some(
+                (v) => Math.abs(x - v.at[0]!) <= v.half[0]! && Math.abs(z - v.at[2]!) <= v.half[2]! && y < v.at[1]! + v.half[1]!,
+              )
+            )
+              continue;
             const sx = h(x + 0.5, z) - h(x - 0.5, z);
             const sz = h(x, z + 0.5) - h(x, z - 0.5);
             if (sx * sx + sz * sz > COVER.steepest * COVER.steepest) continue;

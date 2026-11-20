@@ -1,0 +1,13 @@
+# Manifold level 11
+# The lake (the forest's F6, decision 0032): at dusk, full to the reeds, 3.5 m deep over its basin. The second shard
+# is on its bottom, under a stone of the Rot: swum out to above it, dived to it, the light held on it under the water
+# (the breath runs out a second a second, and back at the surface it comes back), and the shard taken.
+title The lake
+terrain valley  0 0 0  name ground
+spawn -44 6.9 110
+facing -1 0 0
+sky 18.9
+sensor well  -44 6.9 110  3 2 3  name start
+sensor water  -118 3.25 110  64 2.25 58  density 1000  name lake
+box -120 2.6 110  0.6 0.6 0.6  affords forest.rot spring.veil  color #2a2430  name veil
+sensor goal  -120 2.6 110  0.7 0.7 0.7  name shard

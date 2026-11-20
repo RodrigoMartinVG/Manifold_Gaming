@@ -10,6 +10,9 @@ export const SPRING_LEVEL_LIST = [
   { id: 'spring', recipe: 'spring.level spring', name: 'spring.level.spring', gold: 90 },
   { id: 'ruins', recipe: 'spring.level ruins', name: 'spring.level.ruins', gold: 100 },
   { id: 'cave', recipe: 'spring.level cave', name: 'spring.level.cave', gold: 90 },
+  { id: 'lake', recipe: 'spring.level lake', name: 'spring.level.lake', gold: 60 },
+  { id: 'stag', recipe: 'spring.level stag', name: 'spring.level.stag', gold: 60 },
+  { id: 'return', recipe: 'spring.level return', name: 'spring.level.return', gold: 70 },
 ];
 
 /** Whether the level being played is done, and how it went (the shell reads it on every frame). */

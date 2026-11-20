@@ -1,7 +1,7 @@
 import { vec3, type Vec3 } from '@manifold/common';
 import { component, pressed, type Brain, type Entity, type PlayerInput, type World } from '@manifold/core';
 import { presence, ROT, type Rot } from './beam';
-import { FOX_BRAIN, ORDER, WOLF_BRAIN } from './creatures';
+import { carrierOf, FOX_BRAIN, groundOf, knightsOf, ORDER, WOLF_BRAIN } from './creatures';
 
 /**
  * THE CREATURES' BRAINS (the forest's F5, decision 0023: a brain thinks where the match is hosted and what it asks for
@@ -9,7 +9,7 @@ import { FOX_BRAIN, ORDER, WOLF_BRAIN } from './creatures';
  * off for a while, then wanders. The fox follows its knight, and on its knight's order goes where the knight looks and
  * stays there, until the next order.
  */
-const knights = (world: World) => [...world.with('character')].filter((e) => !e.brain && (e.health?.down ?? -1) < 0);
+
 const flat = (a: Vec3, b: Vec3) => Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[2] - a[2]) * (b[2] - a[2]));
 const toward = (from: Vec3, to: Vec3): Vec3 => {
   const d = flat(from, to);
@@ -36,15 +36,20 @@ export const wolfBrain: Brain = (world, self, memory): PlayerInput => {
   const at = self.transform!.position;
   memory.home ??= [...at];
   const rot = component<Rot>(self, ROT);
-  const near = knights(world)
-    .map((k) => ({ k, d: flat(at, k.transform!.position) }))
+  // (A knight riding is where its mount is, and seen there.)
+  const near = knightsOf(world)
+    .map((k) => {
+      const p = groundOf(world, k)!;
+      return { k, p, d: flat(at, p) };
+    })
     .sort((a, b) => a.d - b.d)[0];
   if (rot?.purified) {
     memory.fled = ((memory.fled as number | undefined) ?? 0) + 1;
     if (!near || (memory.fled as number) > 240) return {};
-    return { move: vec3.scale(toward(at, near.k.transform!.position), -1), run: true };
+    return { move: vec3.scale(toward(at, near.p), -1), run: true };
   }
-  if (near && near.d < presence(near.k).reach && sees(world, self, near.k)) [memory.hunting, memory.lost] = [true, 0];
+  if (near && near.d < presence(near.k, world).reach && sees(world, self, carrierOf(world, near.k)))
+    [memory.hunting, memory.lost] = [true, 0];
   else if (memory.hunting) {
     memory.lost = ((memory.lost as number | undefined) ?? 0) + 1;
     if (!near || (memory.lost as number) > 180 || near.d > 26) memory.hunting = false;
@@ -53,20 +58,21 @@ export const wolfBrain: Brain = (world, self, memory): PlayerInput => {
     const home = memory.home as Vec3;
     return flat(at, home) < 1 ? {} : { move: toward(at, home) };
   }
-  if (near.d < 0.9) return { face: toward(at, near.k.transform!.position) };
-  return { move: toward(at, near.k.transform!.position), run: near.d > 3 };
+  if (near.d < 0.9) return { face: toward(at, near.p) };
+  return { move: toward(at, near.p), run: near.d > 3 };
 };
 
 /** THE FOX: after its knight (2.5 m behind it); on the knight's order, to 4 m ahead of where the knight looks, and stays. */
 export const foxBrain: Brain = (world, self, memory): PlayerInput => {
   const at = self.transform!.position;
-  const leader = knights(world).find((k) => k.character!.player === 1) as Entity | undefined;
-  if (!leader?.transform) return {};
+  const leader = knightsOf(world).find((k) => k.character!.player === 1) as Entity | undefined;
+  const there = leader && groundOf(world, leader);
+  if (!leader || !there) return {};
   if (pressed(world, leader.character!.player, ORDER)) {
-    memory.stay = memory.stay ? undefined : vec3.add(leader.transform.position, vec3.scale(leader.character!.facing, 4));
+    memory.stay = memory.stay ? undefined : vec3.add(there, vec3.scale(leader.character!.facing, 4));
   }
   const stay = memory.stay as Vec3 | undefined;
-  const goal = stay ?? leader.transform.position;
+  const goal = stay ?? there;
   const d = flat(at, goal);
   if (d < (stay ? 0.3 : 2.5)) return {};
   return { move: toward(at, goal), run: d > 3.5 };
