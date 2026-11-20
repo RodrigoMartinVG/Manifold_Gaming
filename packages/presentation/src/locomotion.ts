@@ -44,6 +44,10 @@ export const CHARACTER_CLIPS = [
   'flip',
   'roll',
   'land',
+  // (The forest's F10b) Treading water, swimming (a crawl), riding astride.
+  'swim_idle',
+  'swim',
+  'ride',
 ] as const;
 export type CharacterClip = (typeof CHARACTER_CLIPS)[number];
 
@@ -237,9 +241,15 @@ export function targets(r: Reading, g: Pick<Gait, 'angle' | 'climbAngle'>): Part
   if (r.mode === 'hang') return { climb: 1 };
   // (The forest's F4) Swinging from a liana: its arms up, holding, as climbing's.
   if (r.mode === 'swing') return { climb: 1 };
-  // (The forest's F6) Swimming: its arms out, as gliding's; riding, its knees bent, as crouching still (until the clips have their own).
-  if (r.mode === 'swim') return { glide: 1 };
-  if (r.mode === 'ride') return { crouch_idle: 1 };
+  // (The forest's F10b) Swimming, its own: treading water still, a crawl moving (by its speed along the water);
+  // riding, astride; flying (the mannequin, in the Dojo's flight room), its arms out as gliding's. (F6 played gliding's
+  // arms for swimming and crouching's knees for riding.)
+  if (r.mode === 'swim') {
+    const along = smoothstep(0.3, 1.5, vec3.length(vec3.onPlane(r.velocity, r.up)));
+    return { swim_idle: 1 - along, swim: along };
+  }
+  if (r.mode === 'ride') return { ride: 1 };
+  if (r.mode === 'fly') return { glide: 1 };
   if (r.mode === 'air') {
     // Rising (fast up), and falling (from a little before the top): a jump reads its arc.
     const rise = clamp01((r.vertical + 1) / 4);

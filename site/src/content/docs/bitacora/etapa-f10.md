@@ -1,6 +1,6 @@
 ---
 title: 'Etapa F10 del bosque: lo que quedó abierto'
-description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida y con su repetición de referencia en los tres navegadores; y lo que encontraron al medirse.'
+description: 'Los pendientes del bosque, uno por uno: una sala del Dojo para cada mecanismo nuevo (la pileta, el corral, los espejos y el vuelo), cada una abierta por su medida y con su repetición de referencia en los tres navegadores; poses propias para nadar y montar; y lo que encontraron al medirse.'
 sidebar:
   order: 89
 ---
@@ -52,6 +52,24 @@ sidebar:
 
   La primera mitad de la causa es clara: el controlador dice que toca el piso cuando sube al personaje por un borde mientras todavía sube. Se probó arreglarla en el motor, pero la segunda mitad es la regla de la etapa 3a (el fondo redondo se para en un borde, en lo alto del salto). Cambiarla es una decisión de sensación que cambia las huellas de todos los juegos, así que no se tomó acá: queda abierta para el autor. Las salas miden lo que da un salto solo, y lo dicen.
 
+## F10b: poses para nadar y montar
+
+En la F6, quien nadaba hacía los brazos del planeo y quien montaba hacía las rodillas de agacharse, mientras los clips no tuvieran los suyos. Ahora el maniquí tiene tres clips más, hechos por su guion (`art/mannequin.py`), y el caballero los recibe porque está hecho sobre el maniquí:
+
+- **Pedalear en el agua** (`swim_idle`), quieto en la superficie: derecho (un quinto afuera: la cabeza y los hombros sobre el agua), las manos remando hacia los costados y las piernas pedaleando despacio.
+- **Nadar** (`swim`), un crol: el cuerpo a lo largo del agua, girado 80° hacia adelante desde la cadera y subido 0,4 m. El medio de la cápsula está 0,48 m bajo la superficie, así que la espalda queda en ella y no debajo. Cada brazo da una vuelta entera por ciclo, medio ciclo después del otro, con el codo doblado al volver sobre el agua, y las piernas patean dos veces por brazada.
+- **Montar** (`ride`), a horcajadas: la cadera baja 0,15 m hasta el lomo del cervatillo (a 1,46 m del suelo y de 0,64 m de ancho), los muslos hacia adelante y abiertos 45° alrededor de su cuerpo, las piernas colgando por sus costados, la espalda derecha y las manos adelante, en las riendas. La primera versión bajaba la cadera 0,3 m y abría los muslos 28°: se hundía en el lomo y las piernas quedaban adentro del cuerpo. Se vio en la imagen.
+
+![El maniquí nadando un crol en la pileta del Dojo, de costado, con la caja de madera flotando atrás](../../../assets/bitacora/f10-la-pileta.jpg)
+
+![El maniquí montado a horcajadas en el cervatillo, en el corral del Dojo, con las vallas y las plataformas atrás](../../../assets/bitacora/f10-el-corral.jpg)
+
+Nadando, la mezcla va de pedalear al crol según la velocidad a lo largo del agua, entre 0,3 y 1,5 m/s. Y el maniquí que vuela en el Dojo hace los brazos abiertos del planeo, porque antes volaba parado: el vuelo caía en la rama del suelo.
+
+La prueba del modelo cuida que la cadera solo baje, porque así rebota un paso. Ahora dice sus dos excepciones con nombre, como ya decía las de agacharse y rodar: el crol la sube 0,4 m y montar la baja 0,15 m.
+
+**Lo que encontró:** `npm run art:check`, que vuelve a hacer cada recurso con Blender y lo compara byte a byte, no andaba desde la etapa 5.5d. Tomaba también a `art:hashes`, que no es un guion de Blender, y fallaba antes de hacer nada. Ahora toma solo los que corren Blender. Corrido de nuevo, cada modelo da los mismos bytes. Tres archivos JSON de los guiones (los árboles, la copa y el ciervo) diferían solo en el formato, porque los había reescrito prettier: quedan fuera de él, como ya estaban los del kit, el manantial y el hada.
+
 ## Lo que sigue
 
-Las poses propias para nadar y montar (y una para volar: en el Dojo, el maniquí vuela parado), la imagen de referencia comparada en la integración continua, y los niveles más largos.
+La imagen de referencia comparada en la integración continua, y los niveles más largos.

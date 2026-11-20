@@ -35,8 +35,10 @@ if (process.argv.includes('--hashes')) {
 const blender = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 /** @type {Record<string, string>} */
 const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
+// (Only the scripts that run Blender: since 5.5d `art:hashes` is one too, and it threw here before anything was made
+// again; the forest's F10b found it.)
 const jobs = Object.entries(scripts)
-  .filter(([name]) => name.startsWith('art:') && name !== 'art:check')
+  .filter(([name, command]) => name.startsWith('art:') && command.includes('--python'))
   .map(([name, command]) => {
     const m = /--python (\S+) -- (\S+)$/.exec(command);
     if (!m) throw new Error(`${name}: not "… --python <script> -- <output>"`);

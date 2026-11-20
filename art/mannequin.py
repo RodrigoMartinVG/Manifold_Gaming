@@ -692,6 +692,84 @@ animate(
     },
 )
 
+# ---------------------------------------------------------------- swimming and riding (the forest's F10b)
+#
+# Until now the forest's swimmer played gliding's arms and its rider crouching's knees (F6). Their own:
+#
+# - TREADING WATER (`swim_idle`), still at the surface: upright (a fifth of the body out, the engine's buoyancy:
+#   the head and the shoulders over the water), the hands sculling out to the sides, the legs pedalling slowly.
+# - SWIMMING (`swim`), a crawl: the body along the water, turned forward 80° about the hips and raised 0.4 m (the
+#   capsule's middle is 0.48 m under the surface: so the back is at it, not under it); each arm turns a whole
+#   circle a cycle, half a cycle after the other, its elbow bent as it comes back over the water; the legs kick,
+#   two kicks a stroke.
+# - RIDING (`ride`), astride the young stag: the hips down onto its back (0.15 m: its back is 1.46 m up, 0.64 m
+#   wide, and the rider's middle is on its seat, 0.8 m over the stag's), the thighs forward and 45° apart round its
+#   body, the shins hanging along its flanks, the back straight, the hands forward on the reins; a small bob.
+
+animate(
+    "swim_idle",
+    2.0,
+    lambda t: {
+        "spine": lean(8 + wave(t, 2)),
+        "head": lean(-6),
+        "upper_arm_L": swing_limb(20 + wave(t, 12), 55 + wave(t, 10, 0.25), "L"),
+        "forearm_L": bend_elbow(55 + wave(t, 15)),
+        "upper_arm_R": swing_limb(20 + wave(t, 12), 55 + wave(t, 10, 0.25), "R"),
+        "forearm_R": bend_elbow(55 + wave(t, 15)),
+        "thigh_L": swing_limb(30 + wave(t, 18), 8, "L"),
+        "shin_L": bend_knee(65 + wave(t, 20, 0.25)),
+        "thigh_R": swing_limb(30 + wave(t, -18), 8, "R"),
+        "shin_R": bend_knee(65 + wave(t, -20, 0.25)),
+    },
+)
+
+
+def stroke(t, phase, side):
+    """A crawl's arm: a whole circle forward a cycle (from hanging down, under the body, to ahead, over the
+    water, and back down); its elbow bent while it comes back over the water (the circle's second half)."""
+    u = (t + phase) % 1.0
+    return swing_limb(360 * u, 12 - 6 * math.sin(2 * math.pi * u), side), bend_elbow(15 + once(u, 75, 0.5))
+
+
+def swimming(t):
+    left, left_elbow = stroke(t, 0.0, "L")
+    right, right_elbow = stroke(t, 0.5, "R")
+    return {
+        HIPS_HEIGHT: 0.4,
+        "hips": lean(80, wave(t, 6)),
+        "spine": lean(-5, 0, wave(t, 8)),
+        "head": lean(-25, 0, wave(t, -10)),
+        "upper_arm_L": left,
+        "forearm_L": left_elbow,
+        "upper_arm_R": right,
+        "forearm_R": right_elbow,
+        "thigh_L": swing_limb(-6 + wave(2 * t % 1.0, 14), 4, "L"),
+        "shin_L": bend_knee(12 + once(2 * t % 1.0, 18, 0.25)),
+        "thigh_R": swing_limb(-6 + wave(2 * t % 1.0, -14), 4, "R"),
+        "shin_R": bend_knee(12 + once(2 * t % 1.0, 18, 0.75)),
+    }
+
+
+animate("swim", 1.0, swimming)
+
+animate(
+    "ride",
+    1.0,
+    lambda t: {
+        HIPS_HEIGHT: -0.15 + wave(t, 0.015),
+        "spine": lean(6 + wave(t, 1.5)),
+        "head": lean(-4),
+        "thigh_L": swing_limb(50, 45, "L"),
+        "shin_L": bend_knee(75),
+        "thigh_R": swing_limb(50, 45, "R"),
+        "shin_R": bend_knee(75),
+        "upper_arm_L": swing_limb(35 + wave(t, 2), 6, "L"),
+        "forearm_L": bend_elbow(65),
+        "upper_arm_R": swing_limb(35 + wave(t, 2), 6, "R"),
+        "forearm_R": bend_elbow(65),
+    },
+)
+
 # ---------------------------------------------------------------- a look at it (optional)
 #
 # With `--preview <folder>`: contact sheets of the animations, to check them by running something, as

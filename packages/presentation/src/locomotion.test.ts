@@ -136,6 +136,19 @@ describe('how the model moves (stage 2e2)', () => {
       expect(sum(targets(r, g))).toBeCloseTo(1, 12);
   });
 
+  test('(the forest’s F10b) swimming, its own clips: treading water still, a crawl moving; riding, astride; flying, gliding’s arms', () => {
+    const g = { angle: 0, climbAngle: 0 };
+    const swim = (speed: number) => targets(reading({ mode: 'swim', grounded: false, velocity: at(speed, 0) }), g);
+    expect(swim(0)).toEqual({ swim_idle: 1, swim: 0 });
+    expect(swim(2.4)).toEqual({ swim_idle: 0, swim: 1 });
+    const slow = swim(0.9);
+    expect(slow.swim).toBeGreaterThan(0);
+    expect(slow.swim_idle).toBeGreaterThan(0);
+    expect(sum(slow)).toBeCloseTo(1, 12);
+    expect(targets(reading({ mode: 'ride' }), g)).toEqual({ ride: 1 });
+    expect(targets(reading({ mode: 'fly', grounded: false }), g)).toEqual({ glide: 1 });
+  });
+
   test('climbing, up or to a side along the wall, by the angle of its motion on it', () => {
     const g = { angle: 0, climbAngle: 0 };
     const climbing = (velocity: Vec3) => targets(reading({ mode: 'climb', grounded: false, velocity }), g);

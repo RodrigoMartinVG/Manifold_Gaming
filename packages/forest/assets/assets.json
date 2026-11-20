@@ -7,7 +7,7 @@
   "knight.glb": {
     "what": "The small knight (the forest's F3d): the mannequin's skeleton, pieces and clips, dressed: a horned helm, pauldrons, leather, and the old shield on its left forearm, its rim and emblem glowing.",
     "madeBy": "art/knight.py",
-    "sha256": "53a1e8c7b9a0681628777bb4cd6b416687d6394cd8ccf33a29ab474a53ca8702"
+    "sha256": "9e16d9ffcce1a5c146a7c9975a7fb2f8d46aac4766863c21d7fe0885b360a1cc"
   },
   "stag.glb": {
     "what": "The guardian stag (the forest's F3d), 4.5 m at the withers, standing still: moss, antlers of pale wood, spots of light. Beside it, stag.json: its legs' boxes.",
