@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { quat, type Vec3 } from '@manifold/common';
-import { buildNav } from '@manifold/bots';
-import { initPhysics, World, type Shape } from '@manifold/core';
+import { buildNav, buildTerrainNav } from '@manifold/bots';
+import { initPhysics, terrainRecipe, World, type Shape } from '@manifold/core';
+import { FOREST_ZONES, PLACES, VALLEY } from '@manifold/forest';
 import { fieldFrom, hills } from '@manifold/dojo/terrain';
 import { record, time } from './measure';
 
@@ -208,5 +209,34 @@ describe('the valley at scale (the forest’s F0c): its navigation and its snaps
     record('valley.snapshot', numbers);
     // The field is a megabyte of floats in Rapier's bytes, whatever the entities keep (0032: a reference to it in ours).
     expect(numbers.physics0!).toBeGreaterThan(1_000_000);
+  }, 300_000);
+
+  test('(F2c) the navigation over terrain: the valley from its entrance to its spring, its regions built as the path needs them', () => {
+    const world = new World({ seed: 1, edge: 800 });
+    world.createEntity({
+      transform: { position: [0, 0, 0], rotation: quat.identity() },
+      body: {
+        type: 'fixed',
+        shape: {
+          kind: 'heightfield',
+          cols: 500,
+          rows: 500,
+          heights: world.resource(terrainRecipe(VALLEY)),
+          size: [500, 1, 500],
+          fixEdges: true,
+        },
+      },
+    });
+    world.step();
+    const nav = buildTerrainNav(world, { avoid: Object.keys(FOREST_ZONES) })!;
+    const [ex, ez] = PLACES.entrance;
+    let corners = 0;
+    const firstMs = time(() => void (corners = nav.path([ex, 0, ez], [12, 0, -168])!.length));
+    const againMs = time(() => void nav.path([ex, 0, ez], [12, 0, -168]));
+    const message = `the valley's path: ${firstMs.toFixed(0)} ms the first time (${nav.built} regions of 256 built), ${againMs.toFixed(1)} ms again; ${corners} corners`;
+    console.log(message);
+    record('valley.path', { firstMs, againMs, regions: nav.built, corners });
+    expect(againMs, message).toBeLessThan(firstMs);
+    world.dispose();
   }, 300_000);
 });

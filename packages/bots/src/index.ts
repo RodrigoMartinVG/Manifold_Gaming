@@ -21,3 +21,4 @@ export {
 } from './navigation';
 export { findPath, type Path, type PlanOptions, type Step } from './path';
 export { wayTo, type Way } from './signals';
+export { buildTerrainNav, REGION, STEEPEST, terrainNavOf, type TerrainNav, type TerrainNavOptions } from './terrain';

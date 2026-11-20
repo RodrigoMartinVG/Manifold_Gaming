@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@manifold/bots": "0.0.0",
     "@manifold/common": "0.0.0",
     "@manifold/core": "0.0.0"
   },
