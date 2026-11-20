@@ -1,0 +1,32 @@
+# Manifold replay 50
+rules arms 1 character 1 dojo 1 forest 1 kit 1 shell 1
+# The forest's valley, run from its entrance to its spring along the path over its ground, a second player beside.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/valley.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth seed 5
+birth dojo.level valley
+input 31 1 move @357 run
+change 91 players.join 2
+input 92 2 move @348 run
+input 103 2 move @349 run
+input 112 2 move @350 run
+input 122 2 move @351 run
+input 133 2 move @352 run
+input 148 2 move @353 run
+input 167 2 move @354 run
+input 192 2 move @355 run
+input 227 2 move @356 run
+input 295 2 move @357 run
+input 1985 1 move @358 run
+input 2055 2 move @358 run
+input 2939 2 move @359 run
+input 3037 1 move @357 run
+input 3051 2 move @358 run
+input 3077 2 move @357 run
+input 3144 2 move @356 run
+input 3155 1 move @356 run
+input 3171 1
+end 3200 d980ad69

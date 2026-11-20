@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { quat, type Vec3 } from '@manifold/common';
 import { buildNav, buildTerrainNav } from '@manifold/bots';
-import { initPhysics, terrainRecipe, World, type Shape } from '@manifold/core';
+import { initPhysics, replayFromText, resimulateOwn, terrainRecipe, World, type Shape } from '@manifold/core';
+import { DojoCartridge } from '@manifold/dojo/cartridge';
+import { REFERENCE_REPLAYS } from '@manifold/dojo/replays';
 import { FOREST_ZONES, PLACES, VALLEY } from '@manifold/forest';
 import { fieldFrom, hills } from '@manifold/dojo/terrain';
 import { record, time } from './measure';
@@ -238,5 +240,18 @@ describe('the valley at scale (the forest’s F0c): its navigation and its snaps
     record('valley.path', { firstMs, againMs, regions: nav.built, corners });
     expect(againMs, message).toBeLessThan(firstMs);
     world.dispose();
+  }, 300_000);
+
+  test('(F2e) re-simulating one’s own character on the valley: what a window of 30 steps costs, the whole world stepped', () => {
+    const replay = replayFromText(REFERENCE_REPLAYS['forest-valley']!);
+    let windows = 0;
+    // Once to play the replay and keep what each window needs; again with the windows themselves: their difference.
+    const playOnly = time(() => void resimulateOwn(DojoCartridge, replay, 1, { window: 30, every: 100_000 }));
+    const withWindows = time(() => void (windows = resimulateOwn(DojoCartridge, replay, 1, { window: 30, every: 240 }).length));
+    const perWindow = (withWindows - playOnly) / windows;
+    const message = `a window of 30 steps re-simulated on the valley: ${perWindow.toFixed(1)} ms (${(perWindow / 30).toFixed(2)} ms a step, the whole world stepped)`;
+    console.log(message);
+    record('valley.resimulation', { perWindowMs: perWindow, perStepMs: perWindow / 30, windows });
+    expect(windows).toBeGreaterThan(10);
   }, 300_000);
 });

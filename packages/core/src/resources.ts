@@ -36,12 +36,26 @@ function hashOf(numbers: Float32Array): string {
   return h.toString(16).padStart(8, '0');
 }
 
-/** A resource made from its recipe, named. */
+/**
+ * The resources made lately, by their recipe (as text), shared by every world: a resource never changes, so a
+ * world restored (a save loaded, a window re-simulated, a match joined) takes the one made before instead of
+ * making the valley again (about 100 ms). The last few only.
+ */
+const made = new Map<string, Resource>();
+const KEPT = 8;
+
+/** A resource made from its recipe, named (or the same one, made lately). */
 export function makeResource(recipe: ResourceRecipe): Resource {
+  const key = JSON.stringify(recipe);
+  const known = made.get(key);
+  if (known) return known;
   const make = Object.hasOwn(RESOURCE_MAKERS, recipe.kind) ? RESOURCE_MAKERS[recipe.kind] : undefined;
   if (!make) throw new Error(`no resource of the kind "${recipe.kind}" (${Object.keys(RESOURCE_MAKERS).join(', ')})`);
   const numbers = make(recipe.params);
-  return { name: `${recipe.kind}.${hashOf(numbers)}`, recipe, numbers };
+  const resource: Resource = { name: `${recipe.kind}.${hashOf(numbers)}`, recipe, numbers };
+  made.set(key, resource);
+  if (made.size > KEPT) made.delete(made.keys().next().value!);
+  return resource;
 }
 
 /**

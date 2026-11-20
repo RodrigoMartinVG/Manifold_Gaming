@@ -23,4 +23,13 @@ describe('one’s own character, re-simulated with the others where the recordin
     expect(windows.length).toBeGreaterThan(20);
     expect(windows.filter((w) => w.differs)).toEqual([]);
   });
+
+  test('(the forest’s F2e) on the valley’s ground, a height field naming its resource, running with a second player beside', () => {
+    const windows = resimulateOwn(DojoCartridge, replayFromText(REFERENCE_REPLAYS['forest-valley']!), 1, {
+      window: 30,
+      every: 240,
+    });
+    expect(windows.length).toBeGreaterThan(10);
+    expect(windows.filter((w) => w.differs)).toEqual([]);
+  });
 });
