@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { quat, type Vec3 } from '@manifold/common';
+import { quat, sinCosDegrees, type Vec3 } from '@manifold/common';
 import { initPhysics, World, type Shape } from '@manifold/core';
-import { fieldFrom, hills, noise, terrainProbe } from './terrain';
+import { fieldFrom, hills, hillsWalk, noise, slopeWalk, SLOPES, terrainProbe } from './terrain';
 
 beforeAll(initPhysics);
 
@@ -57,6 +57,46 @@ describe('the terrain’s measures (the forest’s F0a)', () => {
         const field = (fixEdges: boolean) => fieldFrom(64, 64, (x) => slope * x, fixEdges);
         expect(highest(field(false), slope, thing), `${thing} on ${slope}, as they come`).toBeGreaterThan(0.1);
         expect(highest(field(true), slope, thing), `${thing} on ${slope}, fixed`).toBeLessThan(0.01);
+      }
+  });
+
+  /**
+   * THE CHARACTER ON SLOPES (the forest's F0b, 5a's three measures). Measured (2026-11-20), the same on the field
+   * as on a box turned as much, to the hundredth of a m/s, and with its edges fixed or not: the controller sweeps
+   * the character's capsule and keeps it on the ground, so a cell's edge, which made a ball hop (above), does
+   * nothing to it. It is never off the ground, its feet within 2.5 cm of the surface (its gap is 2). And its speed
+   * follows one law: across a slope and down it, the plan's speed asked for, exactly (down 28° running, 7.5 m/s
+   * over the plan and 8.49 along the surface: 1 / cos θ more); up it, the velocity asked for slid along the
+   * surface, so cos θ of it along the surface and cos² θ over the plan (up 28° walking, 3.51 m/s, 78 %). F1
+   * chooses whether the forest keeps that law or a game's speed by slope.
+   */
+  test('on a slope the character never leaves the ground, as on a box; down and across at the speed asked, up slid (cos² θ)', () => {
+    for (const degrees of SLOPES) {
+      const c = sinCosDegrees(degrees)[1];
+      for (const way of ['up', 'down', 'across'] as const)
+        for (const run of [false, true]) {
+          const name = `${degrees}° ${way} ${run ? 'running' : 'walking'}`;
+          const field = slopeWalk(degrees, way, run, 'field');
+          const ramp = slopeWalk(degrees, way, run, 'ramp');
+          const unfixed = slopeWalk(degrees, way, run, 'unfixed');
+          expect(field.airborne, name).toBe(0);
+          expect(unfixed.airborne, name).toBe(0);
+          expect(field.gap, name).toBeLessThan(0.03);
+          expect(Math.abs(field.got - ramp.got), name).toBeLessThan(0.02);
+          expect(Math.abs(field.got - unfixed.got), name).toBeLessThan(0.002);
+          const law = way === 'up' ? field.asked * c * c : field.asked;
+          expect(Math.abs(field.got - law), name).toBeLessThan(0.01 * field.asked);
+          if (way === 'down') expect(field.along, name).toBeCloseTo(field.asked / c, 1);
+        }
+    }
+  });
+
+  test('over the probe’s hills, walking and running, it leaves the ground at most a step at a time, edges fixed or not', () => {
+    for (const run of [false, true])
+      for (const fixEdges of [false, true]) {
+        const walked = hillsWalk(run, fixEdges);
+        expect(walked.longest, `${run ? 'running' : 'walking'}, fixed ${fixEdges}`).toBeLessThanOrEqual(1);
+        expect(walked.airborne).toBeLessThanOrEqual(2);
       }
   });
 });

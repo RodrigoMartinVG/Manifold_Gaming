@@ -1,5 +1,5 @@
-import { quat, type Vec3 } from '@manifold/common';
-import { characterParts } from '@manifold/character';
+import { quat, sinCosDegrees, type Vec3 } from '@manifold/common';
+import { CHARACTER_SHAPE, characterParts } from '@manifold/character';
 import { stateHash, World, type PlayerInput, type Shape } from '@manifold/core';
 
 /**
@@ -99,4 +99,124 @@ export function terrainProbe(fixEdges: boolean): string {
   const hash = stateHash(world).toString(16).padStart(8, '0');
   world.dispose();
   return hash;
+}
+
+/** Which way the character goes on a slope (F0b): up it, down it, or across it, level. */
+export type Way = 'up' | 'down' | 'across';
+
+/** What a walk on a slope measured (F0b). */
+export interface SlopeWalk {
+  /** The speed asked for (m/s: walking's or running's). */
+  asked: number;
+  /** The speed got, over the ground's plan (m/s), and along its surface. */
+  got: number;
+  along: number;
+  /** The steps it was not on the ground, of those measured; and how high its feet rose off the surface at most (m). */
+  airborne: number;
+  gap: number;
+}
+
+/** The slopes F0b measures (degrees): gentle, a hill's, steep, and nearly the steepest it stands on (30°). */
+export const SLOPES = [5, 10, 20, 28] as const;
+
+/**
+ * A WALK ON A SLOPE (the forest's F0b, decision 0032's piece 4, with 5a's measures): the games' character on a
+ * plane rising `degrees` along +X, made a height field of 64 × 64 cells of 1 m with its edges fixed (F0a's
+ * finding) or as they come (`unfixed`), or, to compare, one box turned as much (`ramp`). Set down and still for half a second, then asked to
+ * go `way` for two and a half seconds, walking or running; measured over the last second and a half: its
+ * speed over the plan and along the surface, the steps it was off the ground, and how high its feet rose off
+ * the surface (a sphere of radius r resting on a plane of slope θ has its center r / cos θ above it).
+ */
+export function slopeWalk(degrees: number, way: Way, run: boolean, ground: 'field' | 'unfixed' | 'ramp'): SlopeWalk {
+  const [s, c] = sinCosDegrees(degrees);
+  const rise = s / c;
+  const surface = (x: number) => rise * x;
+  const world = new World({ seed: 1 });
+  if (ground !== 'ramp')
+    world.createEntity({
+      transform: { position: [0, 0, 0], rotation: quat.identity() },
+      body: { type: 'fixed', shape: fieldFrom(64, 64, surface, ground === 'field') },
+    });
+  else {
+    // Turned about +Z by θ (+X rises), its top through the origin: its center half its thickness below, along its normal.
+    const [hs, hc] = sinCosDegrees(degrees / 2);
+    world.createEntity({
+      transform: { position: [0.5 * s, -0.5 * c, 0], rotation: [0, 0, hs, hc] },
+      body: { type: 'fixed', shape: { kind: 'box', halfExtents: [40, 0.5, 40] } },
+    });
+  }
+  const direction: Vec3 = way === 'up' ? [1, 0, 0] : way === 'down' ? [-1, 0, 0] : [0, 0, 1];
+  const start: Vec3 = way === 'up' ? [-16, 0, 0] : way === 'down' ? [16, 0, 0] : [0, 0, -14];
+  const { halfHeight, radius } = CHARACTER_SHAPE;
+  const lift = halfHeight + radius / c;
+  const parts = characterParts({ player: 1, facing: direction, color: 0x93d9c9 });
+  const e = world.createEntity({
+    transform: { position: [start[0], surface(start[0]) + lift + 0.05, start[2]], rotation: quat.identity() },
+    body: parts.body,
+    character: parts.character,
+  });
+  const input: PlayerInput = { move: direction, ...(run ? { run: true } : {}) };
+  let airborne = 0;
+  let gap = 0;
+  let from: Vec3 = [0, 0, 0];
+  for (let n = 0; n < 180; n++) {
+    world.inputs.set(1, n < 30 ? {} : input);
+    world.lastInputs.set(1, n < 31 ? {} : input);
+    world.step();
+    const p = e.transform!.position;
+    if (n === 89) from = [...p];
+    if (n >= 90) {
+      if (!e.character!.grounded) airborne++;
+      gap = Math.max(gap, p[1] - lift - surface(p[0]));
+    }
+  }
+  const to = e.transform!.position;
+  const seconds = 90 / 60;
+  const d: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const movement = e.character!.movement.walk;
+  const result = {
+    asked: run ? movement.run : movement.speed,
+    got: (d[0] * direction[0] + d[2] * direction[2]) / seconds,
+    along: Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) / seconds,
+    airborne,
+    gap,
+  };
+  world.dispose();
+  return result;
+}
+
+/**
+ * A WALK OVER HILLS (F0b): the probe's hills (up to 5 m high, 16 m and 5 m across), crossed in a straight line for
+ * four seconds from its west edge, walking or running, with the field's edges fixed or not: the steps the
+ * character was off the ground (over a crest it may leave it, as a body thrown would; at a cell's edge it should
+ * not), and the most in a row.
+ */
+export function hillsWalk(run: boolean, fixEdges: boolean): { airborne: number; longest: number } {
+  const h = hills(TERRAIN_PROBE.seed);
+  const world = new World({ seed: 1 });
+  world.createEntity({
+    transform: { position: [0, 0, 0], rotation: quat.identity() },
+    body: { type: 'fixed', shape: fieldFrom(64, 64, h, fixEdges) },
+  });
+  const parts = characterParts({ player: 1, facing: [1, 0, 0], color: 0x93d9c9 });
+  const e = world.createEntity({
+    transform: { position: [-30, h(-30, 3) + 1.2, 3], rotation: quat.identity() },
+    body: parts.body,
+    character: parts.character,
+  });
+  const input: PlayerInput = { move: [1, 0, 0], ...(run ? { run: true } : {}) };
+  let airborne = 0;
+  let longest = 0;
+  let row = 0;
+  for (let n = 0; n < 270; n++) {
+    world.inputs.set(1, n < 30 ? {} : input);
+    world.lastInputs.set(1, n < 31 ? {} : input);
+    world.step();
+    if (n < 30) continue;
+    row = e.character!.grounded ? 0 : row + 1;
+    if (row) airborne++;
+    longest = Math.max(longest, row);
+  }
+  world.dispose();
+  return { airborne, longest };
 }
