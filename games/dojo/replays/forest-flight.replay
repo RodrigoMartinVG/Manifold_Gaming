@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+rules architect 1 arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
 # Flight: off the tower, on along the posts beating, then the wings folded down to the floor.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/dojo/src/references/rooms.test.ts;

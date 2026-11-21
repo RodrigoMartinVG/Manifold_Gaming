@@ -53,7 +53,7 @@ const below = (s: Shape): number =>
         ? typeof s.parts === 'string'
           ? 0
           : Math.max(...s.parts.map((p) => p.halfExtents[1] - p.offset[1]))
-        : s.kind === 'heightfield'
+        : s.kind === 'heightfield' || s.kind === 'mesh'
           ? 0
           : s.halfExtents[1];
 /**

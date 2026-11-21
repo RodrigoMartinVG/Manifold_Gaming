@@ -21,7 +21,7 @@ const TEXT = `# Manifold level 11\ntitle Hills\nterrain hills  0 0 0  name groun
 /** THE `terrain` LINE (format 11, the forest's F2b, decision 0034): read, written back, built as a height field naming its heights. */
 describe('the terrain line (format 11)', () => {
   test('read and written back as it was: the layout’s name and its middle, never the heights', () => {
-    expect(LEVEL_FORMAT).toBe(11);
+    expect(LEVEL_FORMAT).toBeGreaterThanOrEqual(11);
     const level = levelFromText(TEXT, { terrains: TERRAINS });
     expect(level.terrains).toEqual([{ name: 'ground', layout: 'hills', center: [0, 0, 0] }]);
     expect(levelToText(level)).toContain('terrain hills  0 0 0  name ground');

@@ -1,0 +1,10 @@
+# The architect: rooms of air and solids, one mesh
+# group: world
+# The forge's S1 (decision 0038): a level drawn as the classics drew theirs. Each room is a polygon of air with its own
+# floor and ceiling; where two rooms meet, what one's air has and the other's has not is wall (a step's riser, a lintel,
+# a window's sill); solids stand inside them (the bridge, the ramp, the dais). All one mesh, what collides and what is
+# drawn. Go up the open stairs on the hall's east side to the balcony; press E at the button in the cellar under it to
+# open the vault's door; in the vault, stand on the plate in front of the lift, then step onto it, and it takes you up
+# to the loft. West, through the doorway, the court: cross the bridge over the pit, climb the ramp onto the dais.
+seed 1
+dojo.level architect

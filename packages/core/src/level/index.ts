@@ -52,6 +52,7 @@ export function levelFromText(text: string, o: LevelOptions = {}): Level {
     watchersRead: [],
     ledTo: [],
     drawing: null,
+    building: null,
   };
   rows.forEach((row, n) => {
     // Inside a map, every row is a row of it (a `#` is a wall, not a comment), as written: a space at
@@ -71,6 +72,17 @@ export function levelFromText(text: string, o: LevelOptions = {}): Level {
       drawing.map.rows.push(cells);
       return;
     }
+    // Inside a structure, every line is the library's, kept as it is written, less its comment and its blank space.
+    const building = reading.building;
+    if (building) {
+      const kept = row.replace(/#.*/, '').trim();
+      if (kept === 'end') {
+        if (building.structure.lines.length === 0) fail(n, 'a structure with no lines');
+        level.structures.push(building.structure);
+        reading.building = null;
+      } else if (kept) building.structure.lines.push(kept.split(/\s+/).join(' '));
+      return;
+    }
     // A comment is a whole line that starts with # (a color, like #6f6a62, is not one).
     const line = row.trim();
     if (!line || line.startsWith('#')) return;
@@ -88,6 +100,7 @@ export function levelFromText(text: string, o: LevelOptions = {}): Level {
     if (r.at < r.words.length) r.fail(`"${r.words[r.at]}" is extra`);
   });
   if (reading.drawing) fail(reading.drawing.line, 'a map that does not end (its last row, then a line with `end`)');
+  if (reading.building) fail(reading.building.line, 'a structure that does not end (its last line, then a line with `end`)');
   for (const { material, line } of reading.madeOf)
     if (!MATERIALS[material] && !level.materials[material])
       fail(line, `no material "${material}" (the engine's: ${Object.keys(MATERIALS).join(', ')}; or one the level declares)`);

@@ -3,7 +3,7 @@ import { MATERIAL_NAME, MATERIALS, materialProblem, type Material } from '../mat
 import { FLOOR_THICKNESS, mapParts, type LevelMap } from '../map';
 import type { Affordance, Components, Entity, SignalOp } from '../types';
 import { copyData, ENTITY_NAME, type World } from '../world';
-import { KEY, SIGNAL_READS, signalReadsProblem, WORD } from '../words';
+import { KEY, OWNED, SIGNAL_READS, signalReadsProblem, WORD } from '../words';
 import {
   ALL_GROUPS,
   AXES,
@@ -18,6 +18,7 @@ import {
   type LevelRoute,
   type LevelScene,
   type LevelSensor,
+  type LevelStructure,
   type LevelTerrain,
   type LevelWatcher,
   type Turn,
@@ -87,6 +88,7 @@ const KIT_EXTRAS: Extras<LevelKit> = {
 };
 const SENSOR_EXTRAS: Extras<LevelSensor> = { rotate: ROTATE, name: NAME, affords: AFFORDS };
 const TERRAIN_EXTRAS: Extras<LevelTerrain> = { name: NAME };
+const STRUCTURE_EXTRAS: Extras<LevelStructure> = { name: NAME };
 const LAMP_EXTRAS: Extras<LevelLamp> = {
   signal: { since: 3, read: (r, l) => void (l.signal = r.followed()) },
   name: NAME,
@@ -109,6 +111,8 @@ const MATERIAL_EXTRAS: Extras<Partial<Material>> = Object.fromEntries(
 export interface PieceItems {
   /** A terrain (format 11): one body, the height field of its layout's heights, named by their resource. */
   terrain: LevelTerrain;
+  /** A structure (format 12): one body, the mesh a library makes from its lines, named by their resource. */
+  structure: LevelStructure;
   box: LevelBox;
   /** A piece of the game's kit (format 9): one body of its boxes, drawn with its model. */
   kit: LevelKit;
@@ -308,6 +312,42 @@ export const LINES: Lines = {
           },
         },
         appearance: { shape: 'field', size: [layout.size, 1, layout.size], color: 0x6f8f4e },
+        source,
+      });
+    },
+    ...centered,
+    follow: followPlace,
+  },
+  structure: {
+    since: 12,
+    read(r) {
+      const kind = r.word();
+      if (!OWNED.test(kind))
+        r.fail(`"${kind}" is not a library's kind of structure (<library>.<kind>, like architect.structure)`);
+      const s: LevelStructure = { name: null, kind, center: r.vector(), lines: [] };
+      r.extras(s, STRUCTURE_EXTRAS);
+      r.reading.building = { structure: s, line: r.n };
+    },
+    write: (level) =>
+      level.structures.flatMap((s) => [
+        `structure ${s.kind}  ${numbersText(s.center)}` + (s.name ? `  name ${s.name}` : ''),
+        ...s.lines,
+        'end',
+      ]),
+    build(world, level) {
+      for (const structure of level.structures) buildPiece(world, { structure });
+    },
+    list: (level) => level.structures,
+    // One body that never moves: the mesh its library makes from its lines, made once as the world's resource and named
+    // by them; drawn by its library's view (the engine knows nothing of what its faces are made of).
+    make(world, s, source) {
+      return world.createEntity({
+        ...(s.name ? { name: s.name } : {}),
+        transform: { position: [...s.center], rotation: quat.identity() },
+        body: {
+          type: 'fixed',
+          shape: { kind: 'mesh', triangles: world.resource({ kind: s.kind, params: { lines: [...s.lines] } }) },
+        },
         source,
       });
     },

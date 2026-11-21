@@ -120,6 +120,30 @@ function fieldNumbers(s: Field): readonly number[] {
 }
 const fieldFlags = (s: Field) => (s.fixEdges ? RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES : undefined);
 
+type Mesh = Extract<Shape, { kind: 'mesh' }>;
+/** A mesh's numbers: the physics is given them (a resource's name is resolved by the core, at its boundary, as a field's). */
+function meshNumbers(s: Mesh): readonly number[] {
+  if (typeof s.triangles === 'string')
+    throw new Error(`a mesh naming the resource "${s.triangles}" reached the physics: the core gives it the numbers`);
+  return s.triangles;
+}
+/**
+ * A mesh as Rapier wants it: its corners, its triangles' corners; oriented (each triangle's front its counterclockwise
+ * side: a body pushed into it is pushed out to the front) and its seams mended (a body sliding from one triangle onto
+ * its neighbor does not catch on the edge they share). Its corners are shared as given (none merged here: the mesh
+ * says which meet).
+ */
+function meshOf(s: Mesh): [Float32Array, Uint32Array, number] {
+  const n = meshNumbers(s);
+  const corners = n[0]!;
+  const triangles = n[1]!;
+  if (n.length !== 2 + 3 * corners + 3 * triangles)
+    throw new Error(`a mesh of ${corners} corners and ${triangles} triangles has ${n.length} numbers`);
+  const vertices = Float32Array.from(n.slice(2, 2 + 3 * corners));
+  const indices = Uint32Array.from(n.slice(2 + 3 * corners));
+  return [vertices, indices, RAPIER.TriMeshFlags.ORIENTED | RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES];
+}
+
 /** A compound's parts as Rapier wants them: boxes cut to meet whole faces, where they are, unturned, with their seams mended. */
 const compoundOf = (shape: Extract<Shape, { kind: 'compound' }>) => {
   // (Parts turned within it, a kit's ramp, stage 4.5e, are not cut to meet face to face: as they are.)
@@ -161,6 +185,10 @@ const SHAPES: {
     shape: (s) => new RAPIER.Heightfield(s.rows, s.cols, heightsOf(s), vecOf(s.size), fieldFlags(s)),
     collider: (s) => RAPIER.ColliderDesc.heightfield(s.rows, s.cols, heightsOf(s), vecOf(s.size), fieldFlags(s)),
   },
+  mesh: {
+    shape: (s) => new RAPIER.TriMesh(...meshOf(s)),
+    collider: (s) => RAPIER.ColliderDesc.trimesh(...meshOf(s)),
+  },
 };
 /** A shape of ours, as one a query casts. */
 const shapeOf = (shape: Shape): RAPIER.Shape => (SHAPES[shape.kind].shape as (s: Shape) => RAPIER.Shape)(shape);
@@ -198,6 +226,13 @@ export function reachOf(shape: Shape): number {
       // To its farthest corner: half its extent across, and its highest or lowest height.
       const most = fieldNumbers(shape).reduce((m, h) => Math.max(m, Math.abs(h)), 0) * shape.size[1];
       return length([shape.size[0] / 2, most, shape.size[2] / 2]);
+    }
+    case 'mesh': {
+      // To its farthest corner.
+      const n = meshNumbers(shape);
+      let most = 0;
+      for (let i = 0; i < n[0]!; i++) most = Math.max(most, length([n[2 + 3 * i]!, n[3 + 3 * i]!, n[4 + 3 * i]!]));
+      return most;
     }
   }
 }

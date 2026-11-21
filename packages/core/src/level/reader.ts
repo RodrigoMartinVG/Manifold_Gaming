@@ -5,7 +5,7 @@ import type { LevelMap } from '../map';
 import { AFFORDANCES, type Affordance } from '../types';
 import { ENTITY_NAME } from '../world';
 import { KEY, WORD } from '../words';
-import type { Level, LevelOptions, Turn } from './format';
+import type { Level, LevelOptions, LevelStructure, Turn } from './format';
 
 /** A number in decimal (an exponent too: a level written by a program may have one). Not hexadecimal, not Infinity. */
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -34,6 +34,8 @@ export interface Reading {
   readonly ledTo: { name: string; line: number }[];
   /** A map being read (format 7): its rows come as they are written, until `end`. */
   drawing: { map: LevelMap; line: number } | null;
+  /** A structure being read (format 12): its lines come as they are written (less their comments), until `end`. */
+  building: { structure: LevelStructure; line: number } | null;
 }
 
 /** What may come at the end of a line of one kind: each word, the format since which it is read, and how. */

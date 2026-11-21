@@ -13,6 +13,7 @@ import { ARMS_FEEL, ARMS_MODELS } from '@manifold/arms/models';
 import door from '../assets/door.glb?url';
 // The lamp (stage 3e), whole and broken, made by art/lamp.py.
 import { SHINE } from '@manifold/forest';
+import { mountStructures } from '@manifold/architect/view';
 import { mountBeam } from '@manifold/forest/beam-view';
 import { mountCover } from '@manifold/forest/cover';
 import { mountCreatures } from '@manifold/forest/creatures-view';
@@ -73,7 +74,7 @@ export async function startDojo(container: HTMLElement, o: DojoOptions = {}): Pr
     hud: dojoHud,
     // (The forest's F3b, F3c) The valley room's trees, drawn in batches, and its ground's cover; (F10a) the young stag
     // and its legs, the shield's light.
-    pieces: [dojoGoal, mountTrees, mountCover, mountCreatures, mountBeam],
+    pieces: [dojoGoal, mountStructures, mountTrees, mountCover, mountCreatures, mountBeam],
     // What each character carries, drawn in its hands (stage 4c).
     tools: dojoTool,
     // How its weapons feel (stage 5.5g: the arms library's).

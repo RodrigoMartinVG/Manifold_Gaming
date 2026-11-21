@@ -1,0 +1,62 @@
+# Manifold level 12
+# The architect (the forge's S1, decision 0038: a room for each mechanism, opened by its measure): a level drawn as the
+# classics drew theirs, rooms of air each with its own floor and ceiling, and solids inside them; the walls come out
+# where two rooms' air differ. All of it one mesh that collides and is drawn.
+#
+# A hall 16 m square and 8 high. North, under a balcony 3 m up, a cellar 2.6 m high (the matter between them 0.4 m:
+# the hall's wall shows its edge); up the hall's east side, stairs open to it, eleven steps of 0.25 m, to a landing and
+# the balcony. Through the cellar's north wall, a door (its button beside it) into a vault; in the vault, a lift
+# (a plate in front of it calls it down: step off the plate onto it and it rises) up to a loft at 3 m that comes back to
+# the landing. West of the hall, a court under the sky, through a doorway and seen through a window (its sill 1.2 m);
+# in the court a pit 3 m deep, a bridge across it, a ramp up onto a dais of 1.5 m.
+title The architect
+spawn 0 0.9 -3
+facing 0 0 -1
+ambient 0.55
+sky 16
+
+structure architect.structure  0 0 0  name structure
+surfaces walls stone  floor flagstone  ceil plaster
+# The hall; under the balcony, the cellar; the balcony over it, open to the hall.
+rect hall  0 8  -8 -16 8 0
+rect cellar  0 2.6  -8 -20 8 -16  ceil timber
+rect balcony  3 8  -8 -20 8 -16  floor timber
+# Up the hall's east side, open to it: eleven steps from 0 to 3, each with 3.5 m over it; the landing at their top.
+stairs stairs  0 3 +3.5  8 -16 11 -4  11 -z
+rect landing  3 7  8 -20 11 -16
+# Through the cellar's north wall, the vault's door; the vault; the lift in its east wall; the loft at its top.
+door vault_door  0 2.4  -1.5 -20.4 1.5 -20  signal vault_open  seconds 1
+rect vault  0 3.5  -4 -28 4 -20.4  walls brick
+lift cage  0 3 7  4 -28 7 -24  signal lift_called  seconds 2  walls metal
+rect loft  3 6  7 -28 11 -20  floor grate  walls metal
+# West of the hall, the court under the sky: a doorway into it, a window onto it.
+rect doorway  0 3  -8.4 -4 -8 -1
+rect window  1.2 2.6  -8.4 -12 -8 -8
+rect court_east  0 10  -12 -16 -8.4 0  sky
+rect court_west  0 10  -24 -16 -20 0  sky
+rect court_north  0 10  -20 -16 -12 -14  sky
+rect court_south  0 10  -20 -10 -12 0  sky
+# In the court, a pit 3 m deep, and a bridge across it; a ramp up onto a dais.
+rect pit  -3 10  -20 -14 -12 -10  sky  walls rock  floor rock
+block bridge  -0.3 0  -20 -12.5 -12 -11.5  surface timber  top timber
+ramp ramp  -23.5 -7 -21.5 -2  0 1.5 +z  surface concrete
+block dais  0 1.5  -24 -2 -20.5 0  surface concrete  top tiles
+end
+
+# The vault's door, with its button in the cellar beside it: each press opens or shuts it.
+sensor button  2.6 1 -19.4  0.5 1 0.5  name vault_button
+signal vault_pressed  used vault_button
+signal vault_open  toggle vault_pressed
+# The lift's plate, in the vault in front of it: on it, the lift comes down; off it, back up.
+sensor plate  2.8 0.5 -26  0.7 0.5 1.4  name lift_plate
+signal lift_called  zone lift_plate
+
+# Light: a lamp in the hall, one under the balcony, one in the vault, one on the loft.
+lamp 0 6 -8  14 1
+lamp 0 2.2 -18  8 0.8
+lamp 0 3 -24  8 0.8
+lamp 9 5 -24  8 0.8
+
+# Under it all, the void's zone: off the level, one is back where it started.
+sensor checkpoint  0 1 -3  1 1 1
+sensor fall  0 -12 -12  40 2 40

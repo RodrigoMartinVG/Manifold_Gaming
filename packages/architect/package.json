@@ -1,0 +1,20 @@
+{
+  "name": "@manifold/architect",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Levels drawn as the classics drew them (the shooter's S1, decision 0038): rooms of air with their floors and ceilings at any height, and solids inside them, made into one mesh that collides and is drawn. Its rules part runs without a screen; its view draws the faces.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./view": "./src/view.ts"
+  },
+  "dependencies": {
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "three": "^0.187.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.rules.json"
+  }
+}

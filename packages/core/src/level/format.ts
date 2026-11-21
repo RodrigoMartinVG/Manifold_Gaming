@@ -102,11 +102,20 @@ import type { Affordance, CollisionGroups, SignalOp } from '../types';
  *                                             or the moon is, the stars. Only how it is drawn: how lit
  *                                             the world is (what a watcher sees by) is `ambient`'s
  *
+ * Format 12 (the shooter's S1, decision 0038) adds a structure: a level's architecture in a language a library reads,
+ * its lines kept as they are written (without their comments) until `end`:
+ *
+ *   structure architect.structure  0 0 0  name hold
+ *   rect hall  0 8  -12 8 12 32                the library's lines (the architect's: rooms of air, solids)
+ *   end
+ *                                             one body that never moves: a mesh of triangles, made from those lines
+ *                                             by the library that makes that kind of resource, named by them
+ *
  * The turns are written in degrees, as a person thinks them, and become quaternions with our own sine
  * and cosine (`quat.fromDegrees`): the browser's would give other bits in another browser, and the
  * world must be born the same everywhere.
  */
-export const LEVEL_FORMAT = 11;
+export const LEVEL_FORMAT = 12;
 export const HEADER = '# Manifold level';
 
 /** A turn around one of the axes, as it is written. */
@@ -225,6 +234,18 @@ export interface LevelTerrain {
   center: Vec3;
 }
 
+/**
+ * A STRUCTURE (format 12): a library's kind of resource (`architect.structure`), where it stands, and the lines it is
+ * made from (the resource's recipe: `{ lines }`). The engine reads none of them: it keeps them, and the library's maker
+ * makes the mesh.
+ */
+export interface LevelStructure {
+  name: string | null;
+  kind: string;
+  center: Vec3;
+  lines: string[];
+}
+
 /** A game's terrains by name (format 11): each a layout of the engine's generator. The game gives them, as its kit. */
 export type TerrainLayouts = Readonly<Record<string, TerrainLayout>>;
 
@@ -266,6 +287,8 @@ export interface Level {
   kits: LevelKit[];
   /** Its terrains (format 11), in the order written: usually one, the ground of a whole valley. */
   terrains: LevelTerrain[];
+  /** Its structures (format 12), in the order written: usually one, the whole level's architecture. */
+  structures: LevelStructure[];
   /** Its maps (format 7): parts drawn as text, made into boxes and zones when it is built. */
   maps: LevelMap[];
   sensors: LevelSensor[];
@@ -320,6 +343,7 @@ export function emptyLevel(): Level {
     boxes: [],
     kits: [],
     terrains: [],
+    structures: [],
     maps: [],
     sensors: [],
     signals: [],

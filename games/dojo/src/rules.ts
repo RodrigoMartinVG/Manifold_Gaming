@@ -14,6 +14,7 @@ import {
   SHINE_INPUT,
   type Shield,
 } from '@manifold/forest';
+import { ARCHITECT_VERSION, buildMovers } from '@manifold/architect';
 import { KIT, KIT_VERSION } from '@manifold/kit';
 import { followPlayers, notice as tell, SHELL_VERSION } from '@manifold/shell/run';
 import {
@@ -213,6 +214,8 @@ const stars = (world: World) => [...world.with('sensor')].filter((e) => e.sensor
  */
 function buildDojoLevel(world: World, level: Level) {
   buildLevel(world, level);
+  // (The forge's S1) Its structures' doors and lifts: boxes the engine's mechanism moves, made from their lines.
+  buildMovers(world);
   // Its stars are seen (stage 2c): a small gold cube that spins, in each `star` zone. (A zone with a
   // spin and no body: the world turns it, without trigonometry.)
   for (const star of stars(world)) {
@@ -461,6 +464,7 @@ export function createDojo(levels: Readonly<Record<string, Level>>, brains: Read
       ...KIT_VERSION,
       ...FOREST_VERSION,
       ...FOREST_LIGHT_VERSION,
+      ...ARCHITECT_VERSION,
     },
     // The games' kit of level pieces (stage 4.5e): its levels' `kit` lines build with it.
     kit: KIT,

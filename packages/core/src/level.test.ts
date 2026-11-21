@@ -3,6 +3,7 @@ import { approx, quat } from '@manifold/common';
 import { levelOfWorld } from './building';
 import { buildLevel, LEVEL_FORMAT, levelFromText, levelToText, LINES, pieceKind, pieceOf, type KitPieces } from './level';
 import { initPhysics } from './physics';
+import { addResourceMaker } from './resources';
 import { World } from './world';
 
 beforeAll(initPhysics);
@@ -755,6 +756,8 @@ describe('the kinds of lines, each in one place (stage 5.5e)', () => {
   };
   /** (Format 11) A small terrain of the generator's. */
   const TERRAINS = { hills: { cells: 8, size: 16, seed: 1, octaves: [{ across: 8, height: 1 }] } };
+  /** (Format 12) A toy library's structure: whatever its lines, one triangle, its front up. */
+  addResourceMaker('toy.triangle', () => Float32Array.from([3, 1, -1, -30, -1, 1, -30, -1, 0, -30, 1, 0, 1, 2]));
   const EVERY = `# Manifold level ${LEVEL_FORMAT}
 title Every  kind
 spawn 0 1 0
@@ -763,6 +766,9 @@ ambient 0.5
 sky 12
 material oil  friction 0.02  bounce 0  density 900  drag 0.4
 terrain hills  0 -20 0  name ground
+structure toy.triangle  0 0 0  name hold
+room one
+end
 box 0 -0.5 0  10 0.5 10  material oil  name floor
 kit post  2 0 2  name post_a
 map -5 0 -5  1 2  g goal

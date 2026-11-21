@@ -1,0 +1,70 @@
+# Manifold replay 50
+rules architect 1 arms 1 character 1 dojo 1 forest 3 forest.light 1 kit 1 shell 1
+# The architect: up the stairs, off the balcony, the vault by its door, up its lift, round to the court, over the bridge, onto the dais.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/dojo/src/references/architect.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game dojo
+profile rapier-deterministic server 60
+birth dojo.level architect
+input 31 1 move @77
+input 112 1 move @78
+input 126 1 move @89
+input 162 1 move @1
+input 190 1 move @0
+input 369 1 move @275
+input 371 1 move @274
+input 387 1 move @273
+input 496 1 move @182
+input 499 1 move @181
+input 501 1 move @180
+input 557 1 move @179
+input 576 1
+input 606 1 move @20
+input 699 1 move @21
+input 706 1 use
+input 707 1
+input 777 1 move @318
+input 791 1 move @320
+input 794 1 move @322
+input 796 1 move @323
+input 798 1 move @325
+input 800 1 move @326
+input 802 1 move @328
+input 804 1 move @329
+input 806 1 move @330
+input 815 1 move @331
+input 837 1 move @32
+input 839 1 move @33
+input 845 1 move @34
+input 902 1
+input 1032 1 move @89
+input 1068 1
+input 1208 1 move @120
+input 1256 1 move @119
+input 1262 1 move @173
+input 1264 1 move @174
+input 1300 1 move @175
+input 1341 1 move @180
+input 1500 1 move @179
+input 1515 1 move @260
+input 1517 1 move @261
+input 1518 1 move @262
+input 1520 1 move @263
+input 1548 1 move @264
+input 1562 1 move @260
+input 1704 1 move @261
+input 1724 1 move @269
+input 1755 1 move @270
+input 1777 1 move @352
+input 1780 1 move @353
+input 1825 1 move @354
+input 1904 1 move @272
+input 1906 1 move @271
+input 1936 1 move @270
+input 2037 1 move @204
+input 2039 1 move @202
+input 2065 1 move @201
+input 2093 1 move @181
+input 2165 1 move @180
+end 2191 ee9ba4ee

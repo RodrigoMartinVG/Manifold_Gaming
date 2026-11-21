@@ -337,7 +337,16 @@ export type Shape =
    * (`world.resource`): the entity, its hash and its snapshots keep the name, and the core gives the physics
    * the numbers.
    */
-  | { kind: 'heightfield'; cols: number; rows: number; heights: readonly number[] | string; size: Vec3; fixEdges?: boolean };
+  | { kind: 'heightfield'; cols: number; rows: number; heights: readonly number[] | string; size: Vec3; fixEdges?: boolean }
+  /**
+   * A MESH OF TRIANGLES (the shooter's S1, decision 0038): a level's architecture as the classics drew it, rooms and
+   * the matter round them, one surface. Its numbers: how many corners, how many triangles, each corner's x y z (from
+   * its body's center), each triangle's three corners, counterclockwise seen from the side bodies are kept on (the
+   * physics knows its neighbors by the corners they share, so nothing catches on a seam). The numbers themselves (a
+   * small mesh, a test) or the NAME of a world's resource that holds them (`world.resource`), as a height field's.
+   * For fixed bodies.
+   */
+  | { kind: 'mesh'; triangles: readonly number[] | string };
 
 /** One part of a compound shape: a box, centered `offset` from the body's center, turned `rotation` there (stage 4.5e: a kit's ramp). */
 export interface CompoundPart {

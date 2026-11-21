@@ -93,6 +93,8 @@ export function resolvedShape(shape: Shape, numbersOf: (name: string) => Float32
   if (shape.kind === 'heightfield' && typeof shape.heights === 'string')
     return { ...shape, heights: Array.from(numbersOf(shape.heights)) };
   if (shape.kind === 'compound' && typeof shape.parts === 'string') return { ...shape, parts: partsOf(numbersOf(shape.parts)) };
+  if (shape.kind === 'mesh' && typeof shape.triangles === 'string')
+    return { ...shape, triangles: Array.from(numbersOf(shape.triangles)) };
   return shape;
 }
 
