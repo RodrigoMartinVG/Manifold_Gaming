@@ -5,6 +5,7 @@ export const SHELL_WORDS = {
   es: {
     'shell.play': 'Jugar',
     'shell.continue': 'Seguir: {0}',
+    'shell.practice': 'Práctica: {0}',
     'shell.again': 'Empezar de nuevo',
     'shell.credits': 'Créditos',
     'shell.next': 'Seguir',
@@ -32,6 +33,7 @@ export const SHELL_WORDS = {
   en: {
     'shell.play': 'Play',
     'shell.continue': 'Go on: {0}',
+    'shell.practice': 'Practice: {0}',
     'shell.again': 'Start again',
     'shell.credits': 'Credits',
     'shell.next': 'Go on',

@@ -15,9 +15,8 @@ test('the forge: its range in first person, its light worked out, the frame with
   await page.addInitScript(() => localStorage.setItem('mg-forge-hint-seen', '1'));
   await page.goto('jugar/forja/');
   await expect(game).toHaveAttribute('data-dialog', 'La forja', { timeout: 30_000 });
-  await page.getByRole('button', { name: 'Jugar', exact: true }).click();
-  await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('button', { name: 'Seguir' }).click();
+  // (The range is practice: its own button on the title.)
+  await page.getByRole('button', { name: 'Práctica: El polígono' }).click();
   await expect(game).toHaveAttribute('data-level', 'range');
   await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
   await expect.poll(async () => Number(await game.getAttribute('data-draws')), { timeout: 30_000 }).toBeGreaterThan(10);
@@ -42,9 +41,7 @@ test('the forge: rivets fired at the hall’s far wall leave their marks and thr
   await page.addInitScript(fakeLock);
   // In the hall, beside the lanes (nothing between it and the far wall, 26 m ahead).
   await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+4.5+1+-20');
-  await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Práctica: El polígono' }).click({ timeout: 30_000 });
   await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
   const box = (await page.locator('#game canvas').first().boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -90,9 +87,7 @@ test('the forge: the hammer’s blow on a target holds the picture a moment', as
   await page.addInitScript(fakeLock);
   // In the hall, a step and a half from the first lane's target (3, -22), looking at it.
   await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+3+1+-20.7');
-  await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'Seguir' }).click();
-  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Práctica: El polígono' }).click({ timeout: 30_000 });
   await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
   const box = (await page.locator('#game canvas').first().boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -105,7 +100,7 @@ test('the forge: the hammer’s blow on a target holds the picture a moment', as
 });
 
 /**
- * (The forge's S4b) LA BOCA, ITS PAGE: reached from the title once the range is behind, its light worked out apart (the
+ * (The forge's S4b) LA BOCA, ITS PAGE: reached from the title (Play begins there: the range is practice), its light worked out apart (the
  * world waiting for it: before, its clock ran through the seconds the light took), its
  * monsters drawn (the bestiary's piece at work), what its first frame draws within the floor's budget (the sentries far
  * off in their far look: before it, 349 draws and 72 thousand triangles).
@@ -114,12 +109,12 @@ test('the forge: La boca from the title, its light worked out, its first frame w
   test.setTimeout(120_000);
   const list = errors(page);
   const game = page.locator('#game');
-  await page.addInitScript(() => {
-    localStorage.setItem('mg-forge-hint-seen', '1');
-    localStorage.setItem('manifold.forge.progress', JSON.stringify({ version: 1, started: true, reached: 1, best: {} }));
-  });
+  await page.addInitScript(() => localStorage.setItem('mg-forge-hint-seen', '1'));
   await page.goto('jugar/forja/');
-  await page.getByRole('button', { name: /^Seguir: La boca/ }).click({ timeout: 30_000 });
+  // (Play begins at La boca: the range is practice.)
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
   await expect(game).toHaveAttribute('data-level', 'pithead');
   // Its steps held while its light is worked out (its clock and its monsters wait for it), given back once it is.
   await expect(game).toHaveAttribute('data-preparing', 'yes');
@@ -169,5 +164,31 @@ test('the forge: Los talleres from the title, its light worked out, its first fr
   );
   expect(draws).toBeLessThanOrEqual(most!);
   expect(triangles).toBeLessThanOrEqual(mostTriangles!);
+  expect(list).toEqual([]);
+});
+
+/**
+ * (After the author's first try: "cuando entro a la forja no hay mucho que pueda hacer… el botón que abre la puerta no se
+ * ve") WHAT A NEWCOMER GETS: Play goes, after the forewoman's lines, to La boca (its monsters); the range is practice, on
+ * its own button; and at the range's way out its button is seen, and the key to press is said.
+ */
+test('the forge: Play begins at La boca; the range is practice, and its button says its key', async ({ page }) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.addInitScript(() => localStorage.setItem('mg-forge-hint-seen', '1'));
+  await page.goto('jugar/forja/');
+  await expect(page.getByRole('button', { name: 'Práctica: El polígono' })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await expect(game).toHaveAttribute('data-level', 'pithead');
+  // The range, its delver put by its way out's button: the word with the key.
+  await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+2.6+1+-44.9');
+  await page.getByRole('button', { name: 'Práctica: El polígono' }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-level', 'range');
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-use', 'near', { timeout: 20_000 });
+  await expect(page.locator('.mg-use')).toHaveText('E: usar');
   expect(list).toEqual([]);
 });

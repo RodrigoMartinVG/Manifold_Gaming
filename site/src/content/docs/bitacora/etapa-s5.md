@@ -143,6 +143,20 @@ El primer cuadro de los talleres son 180 llamadas y 33 mil triángulos. Mirando 
 
 Las reglas de la forja siguen en la versión 3, igual que en la S5a. El polígono no cambió.
 
+## Después de la primera prueba del autor
+
+La primera vez que el autor entró a la forja encontró poco para hacer: «los bots no hacen nada y hay solo dos salas… el botón que abre la puerta no se ve». Lo verifiqué entrando como un jugador nuevo, y tenía razón:
+
+- **«Jugar» empezaba en el polígono,** que es de práctica: sus figuras son blancos que caen y se vuelven a parar, no monstruos. Los monstruos estaban en los niveles siguientes, y nada decía que existían.
+- **El botón que abre la salida no se veía:** era solo una zona en la pared, y nada avisaba qué tecla apretar.
+
+Lo que cambió:
+
+- **La carcasa de los juegos** puede marcar niveles de práctica. «Jugar» empieza en el primero que no lo es, y cada nivel de práctica tiene su propio botón en el título («Práctica: El polígono»). Terminar uno vuelve al título y no abre nada. En la forja, «Jugar» empieza ahora en la boca de la mina, y la capataz lo dice.
+- **Lo que se usa con E se ve:** cada zona que lee una señal de uso (el botón de la salida del polígono, el del escondite de la boca, las palancas de los talleres) tiene un tablero en la pared más cercana, con una perilla encendida. Mientras el jugador está en la zona, abajo aparece «E: usar», y al apretarlo la perilla destella.
+
+Una prueba en el navegador lo mide: «Jugar» lleva a la boca, el polígono está en su botón de práctica y, parado junto al botón de salida, se ve la tecla.
+
 ## Lo que queda
 
 - **Los otros dos secretos** del recorrido de referencia: el conducto de las prensas y el escondite de las calderas se suben saltando, y el conductor todavía no salta.

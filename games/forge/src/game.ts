@@ -9,6 +9,7 @@ import type { Game } from '@manifold/shell';
 import { FORGE_ARMORY } from './armory';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
 import { mountBestiary } from './bestiary-view';
+import { mountButtons } from './buttons-view';
 import { mountForgeFeel } from './feel';
 import { mountMachinery } from './machinery-view';
 import { delveOf } from './rules';
@@ -28,7 +29,8 @@ export const FORGE_WORDS = {
     'forge.who.foreman': 'La capataz',
     'forge.open.1':
       'Los Fundidores se fueron hace mucho. Sus máquinas siguen cuidando la forja, y algo despertó en su primer horno.',
-    'forge.open.2': 'Antes de bajar, el polígono: probá el martillo, la remachadora, y la escopeta de la armería.',
+    'forge.open.2':
+      'Empezá por la boca de la mina: la jaula del pozo es el camino hacia abajo. Las armas se prueban en el polígono, desde el título.',
     'forge.end.1': 'Sabés usar tus armas. Abajo te espera la boca de la mina.',
     'forge.end.2': 'Lo demás todavía se está forjando.',
     'forge.hud.time': 'Tiempo',
@@ -43,6 +45,7 @@ export const FORGE_WORDS = {
     'forge.weapon.double': 'la doble',
     'forge.weapon.rotary': 'rotativa',
     'forge.hot': 'caliente',
+    'forge.use': 'E: usar',
     'forge.reloading': 'recargando…',
     'forge.down': 'Caíste: de vuelta en tres segundos',
     'forge.out': '¡Salida!',
@@ -65,7 +68,8 @@ export const FORGE_WORDS = {
     'forge.level.workshops': 'The workshops',
     'forge.who.foreman': 'The forewoman',
     'forge.open.1': 'The founders left long ago. Their machines still keep the forge, and something woke in its first furnace.',
-    'forge.open.2': 'Before going down, the range: try the hammer, the riveter, and the armory’s scattergun.',
+    'forge.open.2':
+      'Begin at the pithead: the shaft’s cage is the way down. The weapons can be tried in the range, from the title.',
     'forge.end.1': 'You know your arms. Below, the mouth of the mine waits.',
     'forge.end.2': 'The rest is still being forged.',
     'forge.hud.time': 'Time',
@@ -80,6 +84,7 @@ export const FORGE_WORDS = {
     'forge.weapon.double': 'the double',
     'forge.weapon.rotary': 'the rotary',
     'forge.hot': 'hot',
+    'forge.use': 'E: use',
     'forge.reloading': 'reloading…',
     'forge.down': 'down: back in three seconds',
     'forge.out': 'way out!',
@@ -250,6 +255,8 @@ export const FORGE: Game = {
   title: 'forge.title',
   tagline: 'forge.tagline',
   levels: FORGE_LEVEL_LIST,
+  // (The range is practice: Play begins at La boca, and the range has its own button on the title.)
+  practice: ['range'],
   view: 'view.camera first',
   done: forgeDone,
   thread: {
@@ -276,5 +283,5 @@ export const FORGE: Game = {
     { action: LAST, keys: ['KeyQ'], pad: 3 },
     ...Object.keys(FORGE_ARMORY).map((_, k) => ({ action: `arms.slot${k + 1}`, keys: [`Digit${k + 1}`] })),
   ],
-  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary, mountMachinery],
+  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary, mountMachinery, mountButtons],
 };

@@ -63,6 +63,13 @@ export interface Game {
   tagline: string;
   levels: readonly GameLevel[];
   /**
+   * (The forge's S5, after the author's first try: the range first, nothing to fight, and nothing saying the way on) Its
+   * practice levels, by id: each played from the title on a button of its own (`shell.practice`), outside the way through
+   * the game: Play begins at the first level that is not one, and a practice level's end goes back to the title and opens
+   * nothing.
+   */
+  practice?: readonly string[];
+  /**
    * (Stage 5.5h, the audit's G9) What is seen the same in every level, as recipe lines of the view (`view.camera
    * steady`): given once by the game, not repeated in each level's recipe. Run after each level's.
    */
@@ -83,6 +90,21 @@ export interface Game {
   pieces?: readonly ((page: GamePage) => Piece)[];
   /** Its world's look (the forest's F3d: its fog and glow), if not the games' (`ATMOSPHERE`). */
   look?: Look;
+}
+
+/** Whether a level (by its place) is one of the game's practice levels. */
+const isPractice = (game: Game, index: number) => game.practice?.includes(game.levels[index]!.id) ?? false;
+
+/** The first level of the way through the game at `from` or after it (a practice level is not on it). */
+function wayFrom(game: Game, from: number): number {
+  for (let k = Math.max(0, from); k < game.levels.length; k++) if (!isPractice(game, k)) return k;
+  return game.levels.length - 1;
+}
+
+/** The last level of the way through the game. */
+function lastOfWay(game: Game): number {
+  for (let k = game.levels.length - 1; k > 0; k--) if (!isPractice(game, k)) return k;
+  return 0;
 }
 
 /** A level's recipe, and the view lines its game gives every level (`Game.view`), after it. */
@@ -183,18 +205,23 @@ function campaign(
       playing = null;
       delete page.container.dataset.level;
       paused(true);
-      const next = Math.min(progress.reached, game.levels.length - 1);
+      const next = wayFrom(game, Math.min(progress.reached, game.levels.length - 1));
       const raceButton = o.race
         ? [{ label: say('shell.race', [say(game.levels[o.race.level]!.name)]), then: () => play(o.race!.level, o.race!.text) }]
         : [];
+      // (Its practice levels, each on its own button.)
+      const practice = game.levels.flatMap((level, k) =>
+        isPractice(game, k) ? [{ label: say('shell.practice', [say(level.name)]), then: () => play(k) }] : [],
+      );
       const buttons = [
         ...raceButton,
-        ...(progress.started && progress.reached > 0 && progress.reached < game.levels.length
+        ...(progress.started && next > wayFrom(game, 0) && progress.reached < game.levels.length
           ? [
               { label: say('shell.continue', [say(game.levels[next]!.name)]), then: () => play(next) },
               { label: say('shell.again'), then: begin },
             ]
           : [{ label: say('shell.play'), then: begin }]),
+        ...practice,
       ];
       openDialog(page, {
         title: say(game.title),
@@ -207,17 +234,24 @@ function campaign(
     const begin = () => {
       progress = { ...progress, started: true };
       keep();
-      lines(game.thread.opening, () => play(0));
+      lines(game.thread.opening, () => play(wayFrom(game, 0)));
     };
     const done = (result: LevelResult) => {
       const level = game.levels[playing!]!;
-      progress = finished(progress, ids, level.id, result, { open: !racing });
+      const practising = isPractice(game, playing!);
+      progress = finished(progress, ids, level.id, result, { open: !racing && !practising });
       keep();
-      const last = playing === game.levels.length - 1;
+      const last = playing === lastOfWay(game);
       const time = (steps: number) => timeIn(page.language, steps / 60);
       const best = progress.best[level.id]!;
       // On: the next level (after the last, the end); raced from a link, the title.
-      const on = () => (racing ? title() : last ? lines(game.thread.ending, () => credits(title)) : play(playing! + 1));
+      // (A practice level's end: the title.)
+      const on = () =>
+        racing || practising
+          ? title()
+          : last
+            ? lines(game.thread.ending, () => credits(title))
+            : play(wayFrom(game, playing! + 1));
       const panel = () =>
         openDialog(page, {
           title: say('shell.done', [say(level.name)]),
@@ -277,7 +311,7 @@ function campaign(
 export async function startGame(container: HTMLElement, game: Game): Promise<Mount> {
   await initPhysics();
   const progress = progressFrom(storage(`manifold.${game.id}`).read('progress'));
-  const next = game.levels[Math.min(progress.reached, game.levels.length - 1)]!;
+  const next = game.levels[wayFrom(game, Math.min(progress.reached, game.levels.length - 1))]!;
   const recipes: InitialRecipe[] = [{ from: 'the level', text: withView(game, next.recipe) }];
   const fromLink = recipeFromLink(location.hash);
   if (fromLink) recipes.push({ from: "the link's recipe", text: fromLink });
