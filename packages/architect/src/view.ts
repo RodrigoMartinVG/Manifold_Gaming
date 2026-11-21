@@ -388,3 +388,5 @@ export function surfacesOf(lines: readonly string[]): Map<string, THREE.BufferGe
   for (const f of facesOf(readStructure(lines))) bySurface.set(f.surface, [...(bySurface.get(f.surface) ?? []), f]);
   return new Map([...bySurface].map(([s, faces]) => [s, geometryOf(faces)]));
 }
+
+export { familyOf, MARKS, mountMarks } from './marks';

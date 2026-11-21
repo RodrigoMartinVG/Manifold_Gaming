@@ -1,4 +1,4 @@
-import { mountStructures } from '@manifold/architect/view';
+import { mountMarks, mountStructures } from '@manifold/architect/view';
 import surfaces from '@manifold/architect/assets';
 import characters from '@manifold/character/assets';
 import firearmsList from '../assets/assets.json' with { type: 'json' };
@@ -8,6 +8,7 @@ import { timeIn, type Feel, type Hud, type Theme, type Tool, type ToolPart, type
 import type { Game } from '@manifold/shell';
 import { FORGE_ARMORY } from './armory';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
+import { mountForgeFeel } from './feel';
 import { delveOf } from './rules';
 
 /**
@@ -240,5 +241,5 @@ export const FORGE: Game = {
     { action: LAST, keys: ['KeyQ'], pad: 3 },
     ...Object.keys(FORGE_ARMORY).map((_, k) => ({ action: `arms.slot${k + 1}`, keys: [`Digit${k + 1}`] })),
   ],
-  pieces: [mountStructures],
+  pieces: [mountStructures, mountMarks, mountForgeFeel],
 };

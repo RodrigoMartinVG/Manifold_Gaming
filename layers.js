@@ -43,7 +43,7 @@ export const WORKSPACES = {
   'packages/architect': {
     name: '@manifold/architect',
     layer: 'library',
-    files: { 'view.ts': 'view', 'light.ts': 'view', 'bake-worker.ts': 'view' },
+    files: { 'view.ts': 'view', 'light.ts': 'view', 'bake-worker.ts': 'view', 'marks.ts': 'view' },
   },
   'packages/forest': {
     name: '@manifold/forest',
@@ -117,7 +117,7 @@ export const WORKSPACES = {
   'games/forge': {
     name: '@manifold/forge',
     layer: 'cartridge',
-    files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
+    files: { 'index.ts': 'view', 'game.ts': 'view', 'feel.ts': 'view', 'play.ts': 'tool' },
   },
   site: { name: 'site', layer: 'site', role: 'site' },
 };

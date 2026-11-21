@@ -28,11 +28,17 @@ export function createCosmeticPhysics(): CosmeticPhysics {
     of = world;
     pending = 0;
     physics = new RapierPhysics(gravityAt(world.gravity, [0, 0, 0]), STEP);
-    // The level's still pieces: boxes, compounds of boxes and (the forest's F3b) height fields, their resources'
-    // names resolved to the numbers, as the core does for its own physics (R3).
+    // The level's still pieces: boxes, compounds of boxes, (the forest's F3b) height fields and (the forge's S3b) meshes,
+    // a structure's (until then a fragment fell through a level of the architect's), their resources' names resolved to
+    // the numbers, as the core does for its own physics (R3).
     for (const e of world.with('body')) {
       const kind = e.body.shape.kind;
-      if (e.body.type !== 'fixed' || !e.transform || (kind !== 'box' && kind !== 'compound' && kind !== 'heightfield')) continue;
+      if (
+        e.body.type !== 'fixed' ||
+        !e.transform ||
+        (kind !== 'box' && kind !== 'compound' && kind !== 'heightfield' && kind !== 'mesh')
+      )
+        continue;
       physics.addBody(
         { type: 'fixed', shape: resolvedShape(e.body.shape, (name) => world.resourceOf(name).numbers) },
         { position: [...e.transform.position], rotation: [...e.transform.rotation] },

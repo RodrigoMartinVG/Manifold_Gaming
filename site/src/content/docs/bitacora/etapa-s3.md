@@ -1,6 +1,6 @@
 ---
-title: 'Etapa S3a de la forja: el juego nace, y sus armas desde tablas'
-description: 'La forja ya se juega en el sitio: su polígono de tiro, hecho con el arquitecto y su luz que se queda, en primera persona. Sus armas salen de un módulo nuevo de la biblioteca de armas, guiado por tablas: el mecanismo en la biblioteca, los números en el juego; cada arma con su disparo alternativo. El martillo, la remachadora y la escopeta.'
+title: 'Etapa S3 de la forja: el juego nace, y sus armas con detalle'
+description: 'La forja ya se juega en el sitio: su polígono de tiro, hecho con el arquitecto y su luz que se queda, en primera persona. Sus armas salen de tablas (el mecanismo en la biblioteca, los números en el juego), cada una con su disparo alternativo; y tienen sus modelos con guantes y piezas que se mueven según su estado, casquillos que quedan, marcas en las paredes, la marca de dónde vino un golpe, y guardar y cargar rápido.'
 sidebar:
   order: 92
 ---
@@ -71,9 +71,48 @@ La forja trae un módulo nuevo de la biblioteca, `firearms.ts`, al lado del viej
 - La salida se probaba caminando en diagonal contra el marco de la puerta.
 - Un personaje puesto de golpe dentro de la zona de un botón (teletransportado) no queda adentro: las zonas se enteran de quién entra al moverse, y en el juego nadie entra de otra forma. Las pruebas ahora caminan hasta el botón.
 
-## Para la S3b
+## S3b: las armas con detalle
 
-- **Los modelos propios de las armas, con manos** (`art/firearms.py`): hoy el martillo usa el palo de la fase 5, la remachadora la saeta y la escopeta la escopeta vieja.
-- **Las animaciones de cada arma:** alzarla, el reposo, el disparo, la recarga de la escopeta cartucho por cartucho, la carga del martillo.
-- **El detalle del disparo:** los casquillos que caen, el humo, el fogonazo con su luz, los impactos por superficie (chispas en el metal, polvo en la piedra) y las marcas que quedan.
-- **El golpe y la respuesta:** de dónde vino cada golpe, la pausa de impacto (en la vista, nunca en el paso), y guardar y cargar rápido.
+**Sus modelos** (`art/firearms.py`), hechos por guion como todo el arte:
+
+- **El martillo neumático:** su cabeza con la cara de golpe y un pincho atrás, la carcasa del pistón con bandas de bronce, un manómetro que brilla, una manguera, el mango forrado en cuero.
+- **La remachadora:** su cuerpo, el cañón con su protector, un peine de remaches de bronce arriba, la empuñadura de goma y un tanque atrás.
+- **La escopeta:** el cañón y el tubo del cargador, la corredera de madera estriada, el cajón, la culata con su tope, y cinco cartuchos rojos en un portacartuchos al costado.
+
+Cada arma va dos veces: como está en su soporte, y como se sostiene en primera persona, con los guantes del que baja. Los bordes van biselados, que es lo que agarra la luz en una pieza mecanizada.
+
+![Las tres armas, cada una sola y sostenida con sus guantes: el martillo con su cabeza y su manómetro, la remachadora con su peine de remaches, la escopeta con su corredera y sus cartuchos](../../../assets/bitacora/s3-las-armas.jpg)
+
+**Sus piezas se mueven según el estado del mundo.** Una herramienta puede ahora decir cómo va cada pieza con nombre de su modelo (la presentación gana `ToolPart`), y la forja lo calcula del estado del arma, no de eventos:
+
+- la corredera de la escopeta va atrás y adelante en el medio de su ritmo después de cada disparo;
+- un cartucho entra por la ventana de carga durante cada vuelta de una recarga;
+- el pistón del martillo se recoge mientras carga, y la cabeza baja en un golpe;
+- el cerrojo de la remachadora retrocede con cada remache.
+
+Como sale del paso del mundo, una repetición o un fantasma muestran el arma igual.
+
+![El martillo en las manos, en primera persona: la cabeza, la carcasa del pistón con sus bandas de bronce, el mango forrado, los guantes](../../../assets/bitacora/s3-el-martillo.jpg)
+
+![La remachadora en la mano, con su peine de remaches de bronce arriba, y el HUD: remachadora 12/36](../../../assets/bitacora/s3-la-remachadora.jpg)
+
+**Lo que deja un disparo** (la "permanencia" de la investigación: lo que queda hace visibles las peleas pasadas):
+
+- **Las marcas** (en la vista del arquitecto, que sabe de qué está hecha cada cara): donde un disparo pega en una estructura queda un agujero con su borde claro y su hollín, más chico para los perdigones. Donde explota algo, una mancha de hollín en el piso. Hay hasta 240, y se va primero la más vieja; se dibujan todas en una sola llamada.
+- **Según la superficie:** la piedra (y el ladrillo, el hormigón, el revoque, la roca, los azulejos) suelta polvo y esquirlas; la madera, astillas; el metal, chispas.
+- **Los casquillos:** cada remache tira el suyo a la derecha de los ojos, y la escopeta saca el cartucho cuando la corredera va atrás. Son de bronce: dan vueltas, rebotan dos veces en lo que tienen abajo y se quedan ahí.
+- **De dónde vino un golpe:** una marca roja en el borde de la pantalla, girada hacia quien lastimó al que baja (adelante, arriba; atrás, abajo), más fuerte cuanto más duro el golpe, y se apaga en un segundo.
+- **Guardar y cargar rápido:** F5 guarda este momento (el `snapshot` de la consola: el mundo entero, su física incluida) y F9 vuelve a él.
+
+**Encontrado midiendo, uno:** la física de lo que solo se ve (los escombros, los cuerpos que caen) copiaba del nivel sus cajas y sus terrenos, no sus mallas: en un nivel del arquitecto, un pedazo habría caído a través del piso. Ahora también copia las mallas.
+
+**Encontrado midiendo, dos:** el GLB de las armas no salía igual byte por byte en dos corridas. El biselado deja coordenadas de textura que cambian, y las armas no usan texturas: ahora se exportan sin ellas. Además, el orden de los triángulos de las piezas unidas variaba; ahora vértices y caras se ordenan por su lugar.
+
+**Encontrado midiendo, tres:** las marcas se contaban pero no se veían. Pintadas de rojo y opacas tampoco, porque sin escribir profundidad la pared se dibujaba después, encima. Transparentes sí se ven (se dibujan después de lo opaco), así que el agujero de verdad funcionaba, pero tenía poco contraste. Ahora tiene un fondo negro y un borde claro, como el material roto bajo la cara.
+
+**Medido:** una prueba de navegador dispara tres remaches contra la pared del fondo del salón. El HUD baja a 9 de 36, quedan tres marcas o más, y tres casquillos o más.
+
+## Lo que queda
+
+- **La pausa de impacto** (unas centésimas congeladas en un golpe fuerte, en la vista): queda para cuando haya monstruos que la merezcan, en la S4.
+- **Los sonidos propios de cada arma, en capas:** hoy usan los del sintetizador por su tipo (crack, boom, whoosh).

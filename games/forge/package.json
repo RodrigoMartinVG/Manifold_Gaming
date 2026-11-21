@@ -17,7 +17,8 @@
     "@manifold/common": "0.0.0",
     "@manifold/core": "0.0.0",
     "@manifold/presentation": "0.0.0",
-    "@manifold/shell": "0.0.0"
+    "@manifold/shell": "0.0.0",
+    "three": "^0.187.0"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json"
