@@ -10,6 +10,7 @@ import { FORGE_ARMORY } from './armory';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
 import { mountBestiary } from './bestiary-view';
 import { mountForgeFeel } from './feel';
+import { mountMachinery } from './machinery-view';
 import { delveOf } from './rules';
 
 /**
@@ -23,6 +24,7 @@ export const FORGE_WORDS = {
     'forge.tagline': 'Bajá por la ciudad-fragua bajo la montaña y apagá el Corazón.',
     'forge.level.range': 'El polígono',
     'forge.level.pithead': 'La boca',
+    'forge.level.workshops': 'Los talleres',
     'forge.who.foreman': 'La capataz',
     'forge.open.1':
       'Los Fundidores se fueron hace mucho. Sus máquinas siguen cuidando la forja, y algo despertó en su primer horno.',
@@ -60,6 +62,7 @@ export const FORGE_WORDS = {
     'forge.tagline': 'Go down through the forge-city under the mountain and put out the Heart.',
     'forge.level.range': 'The range',
     'forge.level.pithead': 'The pithead',
+    'forge.level.workshops': 'The workshops',
     'forge.who.foreman': 'The forewoman',
     'forge.open.1': 'The founders left long ago. Their machines still keep the forge, and something woke in its first furnace.',
     'forge.open.2': 'Before going down, the range: try the hammer, the riveter, and the armory’s scattergun.',
@@ -273,5 +276,5 @@ export const FORGE: Game = {
     { action: LAST, keys: ['KeyQ'], pad: 3 },
     ...Object.keys(FORGE_ARMORY).map((_, k) => ({ action: `arms.slot${k + 1}`, keys: [`Digit${k + 1}`] })),
   ],
-  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary],
+  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary, mountMachinery],
 };

@@ -57,6 +57,14 @@
     "drone": {
       "triangles": 752
     },
+    "press": {
+      "half": [
+        1.2,
+        0.3,
+        1.2
+      ],
+      "triangles": 520
+    },
     "turret": {
       "triangles": 900
     }

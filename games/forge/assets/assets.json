@@ -10,8 +10,8 @@
     "sha256": "019c77279af908efd7a8b137bf1b3d8576166ddbcabd3326fbd77edc6d7d9208"
   },
   "foundry.glb": {
-    "what": "The foundry's pieces (the forge's S4b, S5): the crawler of the slag (one mesh on seven bones: its body's, each leg's at its hip), the barrel of fuel and the crate; the turret (its bracket, its head, its gun and its two shells that swing open) and the drone (its hull, its lens and charge, its four rotors). Beside it, foundry.json: the crawler's hips and reach, each piece's size and triangles.",
+    "what": "The foundry's pieces (the forge's S4b, S5): the crawler of the slag (one mesh on seven bones: its body's, each leg's at its hip), the barrel of fuel and the crate; the turret (its bracket, its head, its gun and its two shells that swing open) and the drone (its hull, its lens and charge, its four rotors); (S5b) a press's head (its warning band, its pistons). Beside it, foundry.json: the crawler's hips and reach, each piece's size and triangles.",
     "madeBy": "art/foundry.py",
-    "sha256": "5d4a04a7b5bf032c8308bad172d6cea0bc93b6a0474ea9f92ac2fe6a88646db2"
+    "sha256": "0d92cc434e2802be965eb2e771fcfb8136889622ce920b8aebb7eb48c6f1e7dc"
   }
 }

@@ -1,0 +1,240 @@
+# Manifold level 12
+# Los talleres, the workshops (the forge's S5b, decision 0038): the forge's second level, under the mountain.
+#
+# Down the cage from La boca, a corridor into the crane bay: the hub, 18 m high, catwalks at 5 m on its west and north
+# sides (a ramp up the west), the east one cut off; the foreman's office over the north catwalk, lit behind its glass,
+# seen from the first minute and reached last (the red key). West, the press line: a belt through three gantries, each
+# passed only under its press; at its end the double, and a lever that lowers the bay's two drawbridges (the catwalks
+# joined: the east one reached) and opens the back corridor. East, at catwalk height over the bridge, the boilers: steam
+# between them, the rotary on their catwalk, down a ramp to their floor and a lever that opens the foundry's gate and
+# the boilers' door back to the bay (a loop that grows). North, the foundry: a pit of molten metal crossed by two spans,
+# the red key at its far end. Back to the office, its cage: the way down. Three secrets: a niche off the east catwalk,
+# a duct over the presses' crates, a cache up by the boilers' pipes.
+title Los talleres
+spawn 0 0.9 41.5
+facing 0 0 -1
+ambient 0.36
+sky 18
+
+structure architect.structure  0 0 0  name workshops
+surfaces walls concrete  floor concrete  ceil metal
+# The cage down from La boca, and the corridor north to the bay.
+rect cage_in  0 3  -1.5 40 1.5 43  walls grate  floor platform  ceil grate
+rect arrival  0 4  -3 26 3 40  walls brick
+# The crane bay: the hub. Its catwalks at 5 m, west and north (the north one stops short of the east); the ramp up.
+rect bay  0 18  -18 -20 18 26  walls concrete  ceil metal
+block cat_w  4.7 5  -18 -20 -12 26  surface metal  top grate
+block cat_n  4.7 5  -12 -20 3 -16  surface metal  top grate
+block cat_e  4.7 5  12 -20 18 26  surface metal  top grate
+ramp ramp_w  -12 12 -8 26  0 5 +z
+# Its crates and machines on the floor, cover.
+block bay_press  0 2.2  -6 8 -2 12  surface rust  top metal
+block bay_lathe  0 1.4  5 14 9 16  surface metal  top metal
+block bay_bin  0 1.6  6 -8 9 -5  surface rust  top rust
+# A niche off the east catwalk (a secret).
+rect niche_e  5 7.4  18 18 20.5 21  walls brick  floor grate
+# The foreman's office over the north catwalk: its door (the red key), its window of glass onto the bay, its cage. (Its
+# door and window stand clear of the foundry's gate under it: that gate's leaf rises into the wall over it.)
+rect office  5 8.5  -6 -25.6 6 -20.4  walls plaster  floor timber  ceil timber
+door office_door  5 7.4  -5.4 -20.4 -3 -20  signal key_red  seconds 1.2  surface door
+rect office_win  6 7.6  2.4 -20.4 5.6 -20
+rect office_cage  5 8  -9 -24 -6 -21  walls grate  floor platform  ceil grate
+# West: the press line. Its way in, its hall, the belt's bed, three gantries each open only under its press.
+rect press_way  0 4  -21 -2 -18 2
+rect presses  0 7  -50 -6 -21 6  walls concrete  floor concrete  ceil metal
+block belt_bed  0 0.3  -48 -1.2 -21 1.2  surface rust  top platform
+block gantry_a_n  0 7  -28.5 -6 -27.5 -1.2  surface metal
+block gantry_a_s  0 7  -28.5 1.2 -27.5 6  surface metal
+block gantry_b_n  0 7  -35.5 -6 -34.5 -1.2  surface metal
+block gantry_b_s  0 7  -35.5 1.2 -34.5 6  surface metal
+block gantry_c_n  0 7  -42.5 -6 -41.5 -1.2  surface metal
+block gantry_c_s  0 7  -42.5 1.2 -41.5 6  surface metal
+block pedestal_w  0 0.9  -47.5 2.5 -46.5 3.5  surface metal  top grate
+block lever_w_box  0 1.4  -50 -3.4 -49.6 -2.6  surface metal  top rust
+# Over the crates by its south wall, a duct (a secret).
+block crate_p1  0 1.2  -49.6 3.6 -48.4 4.8  surface timber  top timber
+block crate_p2  0 2.4  -49.6 4.8 -48.4 6  surface timber  top timber
+rect press_duct  3 5  -50 6 -47.5 9  walls metal  floor grate  ceil metal
+# Its back corridor, to the bay's north part: its door into the press hall opens with the lever.
+door press_back_door  0 3  -49 -7 -46 -6  signal wing_w  seconds 1.2  surface grate
+rect press_back  0 3.2  -50 -10 -18 -7  walls rust  floor grate  ceil metal
+# East: the boilers, entered at catwalk height. Their landing and catwalk, their ramp down, the boilers, their pipes.
+rect boiler_way  5 9  18 -3 21 3  walls rust  floor grate  ceil metal
+rect boilers  0 10  21 -10 50 10  walls brick  floor concrete  ceil metal
+block b_landing  4.7 5  21 -6 25 3  surface metal  top grate
+block b_cat  4.7 5  21 -10 50 -6  surface metal  top grate
+ramp b_ramp  46 -6 50 6  0 5 -z
+solid boiler_a  0 7  31.8 1  31.3 2.8  29.5 3.3  27.7 2.8  27.2 1  27.7 -0.8  29.5 -1.3  31.3 -0.8
+solid boiler_b  0 7  39.8 1  39.3 2.8  37.5 3.3  35.7 2.8  35.2 1  35.7 -0.8  37.5 -1.3  39.3 -0.8
+solid boiler_c  0 7  45.3 1  44.8 2.8  43 3.3  41.2 2.8  40.7 1  41.2 -0.8  43 -1.3  44.8 -0.8
+block b_pipe  4.7 6.4  48 -10 50 -8.5  surface metal  top metal
+rect boiler_cache  6.5 8.5  50 -9.6 53 -6.6  walls rust  floor grate  ceil metal
+block lever_e_box  0 1.4  49.6 6.6 50 7.4  surface metal  top rust
+# Their door back to the bay (it opens with their lever).
+door boiler_door  0 3.2  18 6 21 8.4  signal wing_e  seconds 1.5  surface grate
+# North: the foundry. Its gate (the boilers' lever), its way under the office, its rims round the pit, the pit, its spans.
+door foundry_gate  0 4  -2 -20.4 2 -20  signal wing_e  seconds 2  surface door
+rect foundry_way  0 4  -2 -26 2 -20.4  walls rust  floor grate  ceil metal
+rect foundry_s  0 12  -16 -30 16 -26  walls rust  floor metal  ceil metal
+rect foundry_n  0 12  -16 -54 16 -50  walls rust  floor metal  ceil metal
+rect foundry_w  0 12  -16 -50 -12 -30  walls rust  floor metal  ceil metal
+rect foundry_e  0 12  12 -50 16 -30  walls rust  floor metal  ceil metal
+rect pit  -3 12  -12 -50 12 -30  walls slag  floor slag  ceil metal
+block span_ns  -0.4 0  -1.2 -50 1.2 -30  surface metal  top grate
+block span_ew  -0.4 0  -12 -41 12 -39  surface metal  top grate
+end
+
+# The bay's drawbridges: stowed up on their catwalks' edges, lowered by the presses' lever.
+sensor bridge  -6 4.925 0  6 0.075 2  name bridge_w  side 1  seconds 3
+sensor bridge  6 4.925 0  6 0.075 2  name bridge_e  side 2  seconds 3
+sensor area  -49 1 -3  0.9 1 0.9  name lever_w
+signal never
+signal lever_w_used  used lever_w
+signal wing_w  latch lever_w_used never
+signal bridge_w  latch lever_w_used never
+signal bridge_e  latch lever_w_used never
+
+# The boilers' lever: the foundry's gate and the boilers' door back.
+sensor area  49 1 7  0.9 1 0.9  name lever_e
+signal lever_e_used  used lever_e
+signal wing_e  latch lever_e_used never
+
+# The red key at the foundry's far end (taken, the office's door opens).
+signal key_red
+sensor key  0 1 -52  0.6 0.8 0.6  color 1
+
+# The office's window: glass.
+sensor glass  4 6.8 -20.2  1.6 0.8 0.05
+
+# The press line's belt (west, toward the presses) and its three presses, their slams a third of their period apart.
+sensor belt  -34.5 0.9 0  1.2 0.6 13.5  rotate y 90  speed 1.5
+sensor press  -28 3.65 0  1.2 3.35 1.2  period 150 phase 0
+sensor press  -35 3.65 0  1.2 3.35 1.2  period 150 phase 50
+sensor press  -42 3.65 0  1.2 3.35 1.2  period 150 phase 100
+
+# Steam between the boilers.
+sensor steam  33.5 1.5 1  1.6 1.5 2  period 150 on 50 phase 0
+sensor steam  40 1.5 1  0.6 1.5 2  period 150 on 50 phase 75
+
+# The foundry's pit: molten metal under the spans.
+sensor molten  0 -2.2 -40  12 0.8 10
+
+# The weapons: the scattergun in the arrival (each level begins with the hammer and the riveter), the double at the
+# press line's end, the rotary on the boilers' catwalk.
+sensor weapon  0 1.4 31  1.2 0.7 1.2  kind 3
+sensor ammo  1.8 0.8 29  0.5 0.8 0.5  kind 2 amount 8
+sensor weapon  -47 1.4 3  1.2 0.7 1.2  kind 4
+sensor weapon  40 5.9 -8  1.2 0.7 1.2  kind 5
+
+# Secrets: the east catwalk's niche, the presses' duct, the boilers' cache.
+sensor secret  19.3 6 19.5  1.2 1 1.5
+sensor armor  19.8 5.8 20.3  0.6 0.8 0.6  amount 50
+sensor secret  -48.7 4 7.5  1.2 1 1.5
+sensor health  -48.7 3.8 8.2  0.5 0.8 0.5  amount 25
+sensor ammo  -49.3 3.8 7  0.5 0.8 0.5  kind 2 amount 10
+sensor secret  51.5 7.5 -8.1  1.5 1 1.5
+sensor ammo  52 7.3 -8.6  0.5 0.8 0.5  kind 1 amount 60
+sensor health  51 7.3 -7.4  0.5 0.8 0.5  amount 25
+
+# What is about: shells and rivets in the bay and the wings, health here and there.
+sensor ammo  -2 0.8 22  0.5 0.8 0.5  kind 1 amount 24
+sensor ammo  -15 5.8 6  0.5 0.8 0.5  kind 2 amount 8
+sensor ammo  -45 0.8 -4  0.5 0.8 0.5  kind 2 amount 8
+sensor health  -24 0.8 -8.5  0.5 0.8 0.5  amount 25
+sensor ammo  15 5.8 -12  0.5 0.8 0.5  kind 1 amount 30
+sensor health  24 5.8 -8  0.5 0.8 0.5  amount 25
+sensor health  23 5.8 2  0.5 0.8 0.5  amount 25
+sensor ammo  47 0.8 8.5  0.5 0.8 0.5  kind 2 amount 8
+sensor health  -14 0.8 -28  0.5 0.8 0.5  amount 25
+sensor ammo  -14 0.8 -52  0.5 0.8 0.5  kind 1 amount 30
+sensor health  12 0.8 10  0.5 0.8 0.5  amount 25
+sensor health  -8 5.8 -18  0.5 0.8 0.5  amount 25
+sensor ammo  -15 0.8 -12  0.5 0.8 0.5  kind 1 amount 30
+sensor ammo  30 0.8 -8  0.5 0.8 0.5  kind 1 amount 30
+sensor ammo  14 0.8 -28  0.5 0.8 0.5  kind 2 amount 8
+sensor armor  0 5.8 -24.5  0.6 0.8 0.6  amount 50
+
+# Barrels by the bay's machines and among the boilers; crates in the bay.
+sensor barrel  -1.2 0.45 9  0.3 0.3 0.3
+sensor barrel  -1.2 0.45 10.2  0.3 0.3 0.3
+sensor barrel  10 0.45 -6  0.3 0.3 0.3
+sensor barrel  33 0.45 -4  0.3 0.3 0.3
+sensor barrel  33.8 0.45 -4.8  0.3 0.3 0.3
+sensor barrel  41 0.45 7  0.3 0.3 0.3
+sensor crate  10 0.4 20  0.3 0.3 0.3  loot 2 amount 8
+sensor crate  10.9 0.4 20.6  0.3 0.3 0.3  loot 0 amount 0
+sensor crate  -10 0.4 -12  0.3 0.3 0.3  loot 3 amount 25
+
+# Its monsters. The bay: two sentries on its floor, one on the west catwalk, the turret under the office, two drones.
+sensor sentry  -8 0.9 4  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor sentry  8 0.9 -2  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor sentry  -15 5.9 -10  0.3 0.3 0.3  rotate y -90  deaf 0  skill 2
+sensor turret  7 3.5 -19.4  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor drone  -4 6 -8  0.3 0.3 0.3  rotate y 180  count 1  deaf 0  skill 1
+sensor drone  4 7 -12  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1
+# The press line: two sentries between its gantries, the turret on its end wall; its back corridor's pack and sentry.
+sensor sentry  -32 0.9 -4  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor sentry  -39 0.9 4  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor turret  -49.4 3.5 0  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor crawler  -40 0.6 -8.5  0.3 0.3 0.3  rotate y -90  count 3  deaf 1  skill 1
+sensor sentry  -26 0.9 -8.5  0.3 0.3 0.3  rotate y 90  deaf 1  skill 2
+# The boilers: three drones, two turrets, a sentry on the catwalk and one on the floor.
+sensor drone  30 7 6  0.3 0.3 0.3  rotate y 90  count 1  deaf 0  skill 1
+sensor drone  38 7.5 -2  0.3 0.3 0.3  rotate y 90  count 1  deaf 0  skill 1
+sensor drone  44 7 6  0.3 0.3 0.3  rotate y 90  count 1  deaf 0  skill 3
+sensor turret  49.4 3 0  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+sensor turret  35 3 9.4  0.3 0.3 0.3  deaf 0  skill 3
+sensor sentry  30 5.9 -8  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+sensor sentry  44 0.9 8  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+# The foundry: packs on its rims, drones over the pit, the turret on its north wall, two sentries.
+sensor crawler  -14 0.6 -46  0.3 0.3 0.3  rotate y -90  count 3  deaf 1  skill 1
+sensor crawler  14 0.6 -46  0.3 0.3 0.3  rotate y 90  count 2  deaf 1  skill 1
+sensor drone  -6 4 -40  0.3 0.3 0.3  count 1  deaf 0  skill 1
+sensor drone  6 4.5 -36  0.3 0.3 0.3  count 1  deaf 0  skill 2
+sensor turret  0 4 -53.4  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor sentry  -14 0.9 -32  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor sentry  14 0.9 -52  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+# The office: two sentries waiting behind its door.
+sensor sentry  -3 5.9 -24  0.3 0.3 0.3  rotate y 180  deaf 1  skill 1
+sensor sentry  3 5.9 -24  0.3 0.3 0.3  rotate y 180  deaf 1  skill 2
+
+# The way down: the office's cage.
+sensor goal  -7.5 6 -22.5  1.2 1 1.2
+
+# Where the delver comes back to.
+sensor checkpoint  0 1 34  2 1 2
+sensor checkpoint  0 1 18  2 1 2
+sensor checkpoint  -46 1 -2  2 1 2
+sensor checkpoint  15 6 2  2 1 2
+sensor checkpoint  23 6 0  2 1 2
+sensor checkpoint  47 1 4  2 1 2
+sensor checkpoint  0 1 -28  2 1 2
+
+# Light under the mountain: the arrival's, the bay's high lamps, the office's behind its glass, the press line's, the
+# back corridor's, the boilers', the foundry's (and the pit's glow, low over the metal), the niche's, the duct's.
+lamp 0 3.6 34  10 0.9
+lamp 0 16 4  34 1.4
+lamp -9 8 14  16 1.6
+lamp 9 8 14  16 1.6
+lamp -9 8 -10  16 1.6
+lamp 9 8 -10  16 1.6
+lamp -15 7.5 0  10 1.2
+lamp 15 7.5 0  10 1.2
+lamp 1 7.8 -23  8 1.5
+lamp -24 6.4 0  10 1.4
+lamp -31 6.4 0  10 1.4
+lamp -38 6.4 0  10 1.4
+lamp -46 6.4 0  10 1.5
+lamp -26 2.8 -8.5  9 1
+lamp -40 2.8 -8.5  9 1
+lamp 25 8.5 -2  12 1.4
+lamp 33 8.5 6  12 1.4
+lamp 41 8.5 -2  12 1.4
+lamp 47 8.5 6  12 1.4
+lamp 35 8.5 -8  10 1.2
+lamp 0 11 -40  22 0.8
+lamp -6 -0.5 -40  12 1.2
+lamp 6 -0.5 -36  12 1.2
+lamp 19.3 7 19.5  4 1.4
+lamp -48.7 4.6 7.5  4 1.2
+lamp 51.5 8.2 -8.1  4 1.2

@@ -104,23 +104,42 @@ function wayTo(world: World, self: Entity, memory: Memory, goal: Vec3): Vec3 {
 }
 
 /**
- * A way to face, in whole degrees (a brain's input is recorded each time it changes: a face that follows its target by a
- * tenth of a degree every step made a level's run three times as long to write, for nothing a shot's spread does not
- * swallow).
+ * A way to face or to go, in steps of `degrees` (a brain's input is recorded each time it changes: a face that follows
+ * its target by a tenth of a degree every step made a level's run three times as long to write, for nothing a shot's
+ * spread does not swallow). (S5) Faces in 2°, ways to go in 6°: Los talleres's thirty monsters wrote 178 KB at 1°.
  */
-function steady(way: Vec3): Vec3 {
+const FACE = 2;
+const WAY = 6;
+function steady(way: Vec3, degrees = FACE): Vec3 {
   if (way[0] === 0 && way[2] === 0) return way;
-  const a = (Math.round((Math.atan2(way[0], -way[2]) * 180) / Math.PI) * Math.PI) / 180;
+  const a = (Math.round((Math.atan2(way[0], -way[2]) * 180) / Math.PI / degrees) * degrees * Math.PI) / 180;
   return [Math.sin(a), 0, -Math.cos(a)];
 }
 
+/**
+ * (S5) The same, held: the step it said last (`memory[key]`) while the way asked is within a step of it, and a new one
+ * only once it has moved further (a way on the border of two steps flickered between them, a line each).
+ */
+function held(memory: Memory, key: string, way: Vec3, degrees: number): Vec3 {
+  if (way[0] === 0 && way[2] === 0) return way;
+  const last = memory[key] as Vec3 | undefined;
+  if (last) {
+    const cos = (last[0] * way[0] + last[2] * way[2]) / Math.max(1e-9, Math.hypot(way[0], way[2]));
+    if (cos >= Math.cos((degrees * Math.PI) / 180)) return last;
+  }
+  const next = steady(way, degrees);
+  memory[key] = next;
+  return next;
+}
+
 /** The aim at a point from the eyes: where to face (flat, in whole degrees), and the pitch (a quarter turn a unit, in fiftieths). */
-function aimAt(self: Entity, to: Vec3, height = EYES): PlayerInput {
+function aimAt(self: Entity, to: Vec3, height = EYES, memory?: Memory): PlayerInput {
   const eye = vec3.add(self.transform!.position, [0, height, 0]);
   const v = vec3.sub(to, eye);
   const d = Math.hypot(v[0], v[2]);
   const pitch = (Math.atan2(v[1], d) * 180) / Math.PI / 90;
-  return { face: steady([v[0] / Math.max(d, 1e-6), 0, v[2] / Math.max(d, 1e-6)]), pitch: Math.round(pitch * 50) / 50 };
+  const way: Vec3 = [v[0] / Math.max(d, 1e-6), 0, v[2] / Math.max(d, 1e-6)];
+  return { face: memory ? held(memory, 'heldFace', way, FACE) : steady(way), pitch: Math.round(pitch * 50) / 50 };
 }
 
 /** How many monsters aim now (their wind-up under way): the tokens a sentry waits for. */
@@ -159,10 +178,10 @@ export const sentryBrain: Brain = (world, self, memory): PlayerInput => {
     const t = toward(at, goal);
     move = vec3.scale([-t[2], 0, t[0]], memory.side as number);
   }
-  const input: PlayerInput = { move, ...aimAt(self, lagged) };
+  const input: PlayerInput = { move: held(memory, 'heldWay', move, WAY), ...aimAt(self, lagged, EYES, memory) };
   if (staggered) {
     memory.windup = undefined;
-    return { move: [0, 0, 0], ...aimAt(self, lagged) };
+    return { move: [0, 0, 0], ...aimAt(self, lagged, EYES, memory) };
   }
   const l = loadoutOf(self)!;
   const ready = world.tick >= l.ready && world.tick >= ((memory.reactAt as number) ?? 0) && visible;
@@ -214,7 +233,7 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
     world.tick >= ((memory.reactAt as number) ?? 0)
   ) {
     memory.leapAt = world.tick + 120;
-    return { move: steady(t), run: true, jump: true, face: steady(t) };
+    return { move: held(memory, 'heldWay', t, WAY), run: true, jump: true, face: held(memory, 'heldFace', t, FACE) };
   }
   // Round to its side while far, straight in when near.
   const side = self.id % 2 === 0 ? 1 : -1;
@@ -222,7 +241,11 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
   const way = d > 6 ? wayTo(world, self, memory, goal) : t;
   const move: Vec3 = [way[0] - way[2] * side * bend, 0, way[2] + way[0] * side * bend];
   const len = Math.hypot(move[0], move[2]) || 1;
-  return { move: steady([move[0] / len, 0, move[2] / len]), run: true, face: steady(t) };
+  return {
+    move: held(memory, 'heldWay', [move[0] / len, 0, move[2] / len], WAY),
+    run: true,
+    face: held(memory, 'heldFace', t, FACE),
+  };
 };
 
 /** Where its target was a fifth of a second back (it aims there: it does not read minds), kept in its memory. */
@@ -248,7 +271,7 @@ export const turretBrain: Brain = (world, self, memory): PlayerInput => {
     return {};
   }
   const visible = memory.seenAt === world.tick || foeOf(target) !== undefined;
-  const aim = aimAt(self, was ?? target.transform!.position, eyeOf(self, 'turret'));
+  const aim = aimAt(self, was ?? target.transform!.position, eyeOf(self, 'turret'), memory);
   if (memory.openAt === undefined) {
     const may =
       visible &&
@@ -299,8 +322,8 @@ export const droneBrain: Brain = (world, self, memory): PlayerInput => {
     const t = toward(at, to);
     along = vec3.scale([-t[2], 0, t[0]], memory.side as number);
   }
-  const flatWay = steady(along);
-  const input: PlayerInput = { move: [flatWay[0], rise, flatWay[2]], ...aimAt(self, was ?? goal, eyeOf(self, 'drone')) };
+  const flatWay = held(memory, 'heldWay', along, WAY);
+  const input: PlayerInput = { move: [flatWay[0], rise, flatWay[2]], ...aimAt(self, was ?? goal, eyeOf(self, 'drone'), memory) };
   if (world.tick < ((memory.stagger as number) ?? 0)) {
     memory.windup = undefined;
     return input;

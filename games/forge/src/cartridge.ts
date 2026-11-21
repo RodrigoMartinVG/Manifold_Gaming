@@ -5,7 +5,8 @@ import { createForge, delveOf } from './rules';
 /** Its levels, in order: each one's recipe, its name's key and its gold time (s: `goldOf` its reference run). */
 export const FORGE_LEVEL_LIST = [
   { id: 'range', recipe: 'forge.level range', name: 'forge.level.range', gold: 35 },
-  { id: 'pithead', recipe: 'forge.level pithead', name: 'forge.level.pithead', gold: 130 },
+  { id: 'pithead', recipe: 'forge.level pithead', name: 'forge.level.pithead', gold: 125 },
+  { id: 'workshops', recipe: 'forge.level workshops', name: 'forge.level.workshops', gold: 250 },
 ];
 
 /**

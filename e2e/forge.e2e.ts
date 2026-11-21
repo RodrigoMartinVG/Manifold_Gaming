@@ -139,3 +139,35 @@ test('the forge: La boca from the title, its light worked out, its first frame w
   expect(triangles).toBeLessThanOrEqual(mostTriangles!);
   expect(list).toEqual([]);
 });
+
+/**
+ * (The forge's S5b) LOS TALLERES, ITS PAGE: reached from the title once La boca is behind, the world waiting while its
+ * light is worked out, its first frame (the bay, the office lit behind its glass) within the floor's budget, its machinery
+ * and its machines drawn (the bestiary's piece and the machinery's at work, nothing failing).
+ */
+test('the forge: Los talleres from the title, its light worked out, its first frame within the floor’s budget', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.addInitScript(() => {
+    localStorage.setItem('mg-forge-hint-seen', '1');
+    localStorage.setItem('manifold.forge.progress', JSON.stringify({ version: 1, started: true, reached: 2, best: {} }));
+  });
+  await page.goto('jugar/forja/');
+  await page.getByRole('button', { name: /^Seguir: Los talleres/ }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-level', 'workshops');
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-preparing', 'no');
+  await expect(game).toHaveAttribute('data-aiming', /\d/, { timeout: 30_000 });
+  await expect.poll(async () => Number(await game.getAttribute('data-draws')), { timeout: 30_000 }).toBeGreaterThan(10);
+  const [draws, triangles, most, mostTriangles] = await Promise.all(
+    ['data-draws', 'data-triangles', 'data-budget-draws', 'data-budget-triangles'].map(async (a) =>
+      Number(await game.getAttribute(a)),
+    ),
+  );
+  expect(draws).toBeLessThanOrEqual(most!);
+  expect(triangles).toBeLessThanOrEqual(mostTriangles!);
+  expect(list).toEqual([]);
+});

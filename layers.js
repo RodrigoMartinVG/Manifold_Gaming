@@ -122,6 +122,7 @@ export const WORKSPACES = {
       'game.ts': 'view',
       'feel.ts': 'view',
       'bestiary-view.ts': 'view',
+      'machinery-view.ts': 'view',
       'brains.ts': 'brain',
       'play.ts': 'tool',
     },

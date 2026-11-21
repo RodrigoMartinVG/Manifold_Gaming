@@ -429,8 +429,34 @@ def drone():
     return root
 
 
+def press():
+    """
+    (S5b) A press's head, 2.4 m square and 0.6 thick (its zone's half 1.2: `PRESS` in machinery.ts), centred on its
+    origin: a block of iron, its underside a striking plate, a band of warning round it, and its two pistons up into the
+    dark over it (3 m: where the ceiling hides them).
+    """
+    obj = new_object("press")
+    bm = bmesh.new()
+    add_box(bm, (0, 0.05, 0), (1.2, 0.25, 1.2), IRON, bevel=0.04)
+    add_box(bm, (0, -0.26, 0), (1.18, 0.04, 1.18), SOOT)
+    # The warning band: gold panels round its four sides, a dark slanted stripe across each.
+    for x in (-0.8, 0, 0.8):
+        for s in (-1, 1):
+            # On the faces across z (thin in z) and across x (thin in x), each stripe slanted in its face's plane.
+            add_box(bm, (x, 0.05, s * 1.205), (0.32, 0.2, 0.012), WARN)
+            add_box(bm, (x, 0.05, s * 1.212), (0.06, 0.2, 0.012), WARN_DARK, turn=(0, 0, 30))
+            add_box(bm, (s * 1.205, 0.05, x), (0.012, 0.2, 0.32), WARN)
+            add_box(bm, (s * 1.212, 0.05, x), (0.012, 0.2, 0.06), WARN_DARK, turn=(30, 0, 0))
+    for x in (-0.6, 0.6):
+        add_cylinder(bm, (x, 1.8, 0), 0.12, 3.2, IRON, sides=12)
+        add_cylinder(bm, (x, 0.35, 0), 0.2, 0.18, BRASS, sides=12)
+    finish(obj, bm)
+    return obj
+
+
 objects = {}
 crawler_rig, objects["crawler"], CRAWLER = crawler()
+objects["press"] = press()
 objects["turret"] = turret()
 objects["drone"] = drone()
 objects["barrel"] = barrel()
@@ -454,6 +480,7 @@ data = {
         "crate": {"half": list(CRATE_HALF), "triangles": triangles(objects["crate"])},
         "turret": {"triangles": triangles(objects["turret"])},
         "drone": {"triangles": triangles(objects["drone"])},
+        "press": {"half": [1.2, 0.3, 1.2], "triangles": triangles(objects["press"])},
     },
 }
 with open(os.path.join(os.path.dirname(OUT), "foundry.json"), "w") as f:

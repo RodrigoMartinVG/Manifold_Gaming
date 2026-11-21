@@ -5,7 +5,8 @@ import { drive } from '@manifold/shell/drive';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
 import { FORGE_ARMORY } from './armory';
 import { foeOf, foesIn } from './bestiary';
-import { delveOf } from './rules';
+import { pressHeight, pressOf } from './machinery';
+import { AIMING, delveOf } from './rules';
 
 /** How high the eyes are over a character's middle (the mannequin's, where a first-person camera is). */
 const EYES = 0.62;
@@ -58,9 +59,13 @@ export function levelOf(index: number) {
       step(aim);
     }
   };
-  /** The monsters standing that its eyes see (nothing that does not move between), nearest first, within `reach`. */
+  /**
+   * The monsters standing that its eyes see (nothing that does not move between), nearest first, within `reach`; (S5) a
+   * turret only while it is open (shut, its armour takes it all: a person waits for it to open).
+   */
   const visibleFoes = (reach = 34) =>
     foesIn(world())
+      .filter((e) => foeOf(e)!.kind !== 'turret' || e.game?.[AIMING] !== undefined)
       .map((e) => ({ e, chest: vec3.add(e.transform!.position, [0, foeOf(e)!.kind === 'crawler' ? 0.1 : 0.25, 0]) as Vec3 }))
       .filter(({ chest }) => {
         const from = eye();
@@ -71,27 +76,54 @@ export function levelOf(index: number) {
         return !hit || hit.distance > dist - 0.3;
       })
       .sort((a, b) => vec3.length(vec3.sub(a.chest, eye())) - vec3.length(vec3.sub(b.chest, eye())));
+  /** (S5) Whether it stands on a belt (in a belt's zone). */
+  const onBelt = () => [...world().with('sensor')].some((z) => z.sensor.kind === 'belt' && z.sensor.inside.includes(me().id));
   /**
    * FIGHTS while it sees a monster (or `most` steps): aims at the nearest one's chest every step and fires when its
    * weapon is ready: the scattergun up close (if it has shells), else the riveter (if it has rivets), else the hammer.
    */
   const fight = (most = 900) => {
+    const spot = at();
     for (let i = 0; i < most; i++) {
       const seen = visibleFoes();
       if (!seen.length) return i;
+      // (S5) On a belt, it holds its place while it fights (still, the belt would carry it under a press).
+      const here = at();
+      const off = Math.hypot(spot[0] - here[0], spot[2] - here[2]);
+      const hold: PlayerInput = onBelt() && off > 0.15 ? { move: [(spot[0] - here[0]) / off, 0, (spot[2] - here[2]) / off] } : {};
       const { chest } = seen[0]!;
       const d = vec3.length(vec3.sub(chest, eye()));
-      const shells = (l().ammo.shells ?? 0) + (l().loaded.scattergun ?? 0);
+      const shells = (l().ammo.shells ?? 0) + (l().loaded.scattergun ?? 0) + (l().loaded.double ?? 0);
       const rivets = (l().ammo.rivets ?? 0) + (l().loaded.riveter ?? 0);
-      const want = d < 7 && l().owned.includes('scattergun') && shells > 0 ? 'scattergun' : rivets > 0 ? 'riveter' : 'hammer';
+      const owns = (w: string) => l().owned.includes(w);
+      // (S5) The double up close, the rotary between (not hot), the scattergun close, the riveter far, else the hammer.
+      const want =
+        d < 6 && owns('double') && shells > 1
+          ? 'double'
+          : d < 7 && owns('scattergun') && shells > 0
+            ? 'scattergun'
+            : d < 22 && owns('rotary') && rivets > 20 && !l().hot?.includes('rotary')
+              ? 'rotary'
+              : rivets > 0
+                ? 'riveter'
+                : owns('scattergun') && shells > 0
+                  ? 'scattergun'
+                  : 'hammer';
+      // (S5) Far, with no rivets: the scattergun's slug (its alternate: one heavy shot, true).
+      const slug = want === 'scattergun' && d >= 9;
       const slot = Object.keys(FORGE_ARMORY).indexOf(want) + 1;
       if (l().held !== want) {
-        step({ ...aimAt(chest), [`arms.slot${slot}`]: true });
+        step({ ...hold, ...aimAt(chest), [`arms.slot${slot}`]: true });
+        continue;
+      }
+      // (S5) The rotary held down (it spins while held, and pours once spun).
+      if (want === 'rotary') {
+        step({ ...hold, ...aimAt(chest), [FIREARMS_ATTACK]: true });
         continue;
       }
       const ready = world().tick >= l().ready && (l().reload < 0 || want === 'scattergun');
-      step({ ...aimAt(chest), ...(ready ? { [FIREARMS_ATTACK]: true } : {}) });
-      step(aimAt(chest));
+      step({ ...hold, ...aimAt(chest), ...(ready ? { [slug ? ALT : FIREARMS_ATTACK]: true } : {}) });
+      step({ ...hold, ...aimAt(chest) });
     }
     return most;
   };
@@ -106,5 +138,29 @@ export function levelOf(index: number) {
     }
     return false;
   };
-  return { ...d, h, l, aimAt, toward, wait, targets, fireAt, eye, visibleFoes, fight, go };
+  /**
+   * (S5) Waits by a press until it is up and has a while before its slam (`clear` steps at least), so that what passes
+   * under it now gets through; the press nearest (x, z). Waiting, it holds its place (a belt would carry it under).
+   */
+  const pressUp = (x: number, z: number, clear = 40) => {
+    const press = [...world().with('body')]
+      .filter((e) => pressOf(e))
+      .sort(
+        (a, b) =>
+          Math.hypot(a.transform!.position[0] - x, a.transform!.position[2] - z) -
+          Math.hypot(b.transform!.position[0] - x, b.transform!.position[2] - z),
+      )[0];
+    const p = press && pressOf(press);
+    if (!p) return;
+    const spot = at();
+    for (let i = 0; i < 300; i++) {
+      const t = world().tick;
+      const up = (k: number) => pressHeight(p, t + k) >= p.top - 0.01;
+      if (up(0) && up(clear)) return;
+      const here = at();
+      const off = Math.hypot(spot[0] - here[0], spot[2] - here[2]);
+      step(off > 0.1 ? { move: [(spot[0] - here[0]) / off, 0, (spot[2] - here[2]) / off] } : {});
+    }
+  };
+  return { ...d, h, l, aimAt, toward, wait, targets, fireAt, eye, visibleFoes, fight, go, pressUp };
 }

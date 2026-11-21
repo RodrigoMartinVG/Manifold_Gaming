@@ -3,6 +3,7 @@ import { vec3, type Vec3 } from '@manifold/common';
 import { ALT } from '@manifold/arms';
 import { initPhysics } from '@manifold/core';
 import { referenceText } from '@manifold/shell/references';
+import { foesIn } from '../bestiary';
 import { levelOf } from '../play';
 
 beforeAll(initPhysics);
@@ -156,6 +157,144 @@ describe('the forge’s levels, played to their way out', () => {
           HERE,
         ),
       ).toMatchFileSnapshot('../../replays/pithead.replay');
+      f.world().dispose();
+    },
+  );
+
+  test(
+    'los talleres: the bay, the press line and its lever, the bridges, the niche, the boilers and the rotary, their lever, the foundry and the red key, the office, its cage',
+    { timeout: 600_000 },
+    async () => {
+      const f = levelOf(2);
+      f.wait(20);
+      // The arrival: the scattergun and its shells; into the bay, its sentries, drones and turret.
+      f.toward(0, 31, 0.5);
+      f.toward(1.8, 29, 0.5);
+      expect(f.l().owned).toContain('scattergun');
+      expect(f.go(0, 22)).toBe(true);
+      f.fight();
+      f.go(-6, 14);
+      f.fight();
+      f.go(-14, 2);
+      f.fight();
+      // West, the press line: under each press while it is up, its sentries; the end wall's turret, shot when it opens.
+      f.go(-19, 0);
+      f.go(-25, -3.5);
+      f.fight();
+      for (const [x, next] of [
+        [-28, -31.5],
+        [-35, -38.5],
+        [-42, -45],
+      ] as const) {
+        f.go(x + 2.2, 0, 0.4);
+        f.fight();
+        f.pressUp(x, 0);
+        expect(f.toward(next, 0, 0.4)).toBe(true);
+        f.fight();
+      }
+      expect(f.h().downs).toBe(0);
+      // Off the belt (it would carry it on), then the end wall's turret: waited for, shot when it opens.
+      f.go(-44.5, -3.5, 0.4);
+      const turretNear = () => foesIn(f.world()).some((e) => e.transform!.position[0] < -48);
+      for (let i = 0; i < 900 && turretNear(); i++) {
+        if (f.visibleFoes().length) f.fight();
+        else f.step({ ...f.aimAt([-49.4, 3.5, 0]) });
+      }
+      // The double on its pedestal; the lever (the bridges lowered, the back corridor's door open); back by the corridor.
+      f.go(-45.9, 3, 0.4);
+      expect(f.l().owned).toContain('double');
+      f.go(-48.6, -3, 0.4);
+      f.step({ use: true });
+      f.wait(80);
+      f.fight();
+      f.go(-47.5, -5.5, 0.4);
+      f.go(-47.5, -8.5, 0.4);
+      f.fight();
+      f.go(-30, -8.5, 0.4);
+      f.fight();
+      expect(f.go(-17, -8.5, 0.4)).toBe(true);
+      f.fight();
+      // Up the ramp, along the west catwalk, across the bridges to the east one; its niche (a secret), its rivets.
+      f.go(-10, 10, 0.4);
+      f.go(-10, 25.4, 0.4);
+      f.go(-14.5, 25.4, 0.4);
+      f.go(-14.5, 0, 0.4);
+      f.fight();
+      expect(f.go(14.5, 0, 0.4)).toBe(true);
+      expect(f.at()[1]).toBeGreaterThan(5);
+      f.fight();
+      f.go(15, 19.5, 0.4);
+      f.go(19.6, 19.8, 0.25);
+      expect(f.h().secrets).toBe(1);
+      f.go(15, 19.5, 0.4);
+      f.go(15, -12, 0.25);
+      f.fight();
+      // East at catwalk height, the boilers: their catwalk, the rotary, down the ramp, their lever, back by their door.
+      f.go(15, 0, 0.5);
+      f.go(19.5, 0, 0.4);
+      f.go(23, 1.5, 0.3);
+      f.fight();
+      f.go(23.5, -8, 0.5);
+      f.fight();
+      f.go(40, -8, 0.5);
+      f.fight();
+      expect(f.l().owned).toContain('rotary');
+      f.go(47.5, -7.5, 0.5);
+      f.fight();
+      f.go(48, 5, 0.5);
+      f.fight();
+      f.go(48.6, 7, 0.4);
+      f.step({ use: true });
+      f.wait(60);
+      f.fight();
+      f.go(40, 7.5, 0.5);
+      f.fight();
+      f.go(23, 7.2, 0.5);
+      f.fight();
+      expect(f.go(16, 7.2, 0.5)).toBe(true);
+      f.fight();
+      // North through the foundry's gate: its rims' health and shells, across the pit by its span to the red key, back.
+      f.go(0, -16, 0.5);
+      f.go(0, -24, 0.4);
+      f.fight();
+      f.go(0, -28, 0.4);
+      f.fight();
+      f.go(-14, -28, 0.3);
+      f.fight();
+      f.go(14, -28, 0.3);
+      f.fight();
+      f.go(0, -29.5, 0.3);
+      f.go(0, -40, 0.3);
+      f.fight();
+      f.go(0, -52, 0.15);
+      f.fight();
+      expect(f.h().keys).toBe(1);
+      f.go(0, -40, 0.3);
+      f.go(0, -28, 0.3);
+      f.fight();
+      f.go(0, -18, 0.4);
+      // Up again, along the catwalks to the office's door (the red key): its sentries, its cage.
+      f.go(-10, 10, 0.4);
+      f.go(-10, 25.4, 0.4);
+      f.go(-14.5, 25.4, 0.4);
+      f.go(-14.5, -18, 0.4);
+      f.go(-4.2, -18, 0.4);
+      f.fight();
+      expect(f.go(-4.2, -21.5, 0.4)).toBe(true);
+      f.fight();
+      f.go(-5, -22.5, 0.4);
+      f.go(-7.5, -22.5, 0.4);
+      f.wait(10);
+      expect(f.h().finish).toBeGreaterThan(0);
+      expect(f.h().felled).toBeGreaterThanOrEqual(24);
+      expect(f.h().downs).toBe(0);
+      await expect(
+        referenceText(
+          f.session,
+          'Los talleres: the bay, the press line and its lever, the bridges, the niche, the boilers and the rotary, their lever, the foundry and the red key, the office, its cage.',
+          HERE,
+        ),
+      ).toMatchFileSnapshot('../../replays/workshops.replay');
       f.world().dispose();
     },
   );

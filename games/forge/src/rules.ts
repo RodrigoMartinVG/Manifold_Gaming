@@ -21,6 +21,7 @@ import { AMMO_GIVEN, AMMO_KINDS, AMMO_MOST, FORGE_ARMORY } from './armory';
 import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeDrone, makeSentry, makeTurret } from './bestiary';
 import { FORGE_BRAINS } from './brains';
 import { breakables, makeBarrel, makeCrate, rememberBreakers } from './breakables';
+import { buildMachinery, machinery, MACHINERY_ZONES } from './machinery';
 
 /**
  * The zones a level of the forge understands (the forge's S3, decision 0038): where the delver comes back to, where one
@@ -52,6 +53,8 @@ export const FORGE_ZONES: ZoneKinds = {
   // (The forge's S5) Its machines: a turret (on a wall or a ceiling, where its zone is), drones (`count` abreast).
   turret: { deaf: 1, skill: 1 },
   drone: { count: 1, deaf: 1, skill: 1 },
+  // (The forge's S5b) Its machinery: presses, steam, belts, glass, molten metal (`machinery.ts`).
+  ...MACHINERY_ZONES,
 };
 
 /** The keys' colors, by a key zone's `color`: the signal each turns on is `key_<color>`. */
@@ -239,6 +242,7 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
       const level = levels[name]!;
       buildLevel(world, level);
       buildMovers(world);
+      buildMachinery(world);
       let secretsHere = 0;
       const weapons = Object.keys(FORGE_ARMORY);
       for (const zone of [...world.with('sensor')]) {
@@ -290,6 +294,7 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
       firearms(world, events, ALL_ARMS);
       rememberBreakers(world, events);
       breakables(world);
+      machinery(world);
       // (The forge's S4) A monster aiming: its wind-up, kept while it holds `forge.aim`, heard as it begins; at most two at
       // once (the research's attack tokens: those already aiming first, then by who asked first, by id), the world's word
       // on it, so that two brains thinking at the same step cannot both take the last one.
@@ -312,11 +317,12 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
           radius: 18,
         });
       }
-      // (S5) The machines broken: a turret bursts in pieces at once; a drone falls burning (it hovers no more) and bursts
-      // where it lands, or a second and a half on, hurting round it a little (the blast its breaker's, as a barrel's).
+      // (S5) The machines broken: a turret bursts in pieces the step after it fell (that step, it is still there to be
+      // counted felled: bursting at once, it was gone before the tally read its fall); a drone falls burning (it hovers no
+      // more) and bursts where it lands, or a second and a half on, hurting round it a little.
       for (const e of [...world.with('character')]) {
         const kind = foeOf(e)?.kind;
-        if ((kind !== 'turret' && kind !== 'drone') || !e.health || e.health.down < 0) continue;
+        if ((kind !== 'turret' && kind !== 'drone') || !e.health || e.health.down < 0 || e.health.down === world.tick) continue;
         if (kind === 'drone' && e.character.can.hover) {
           e.character.can.hover = false;
           continue;

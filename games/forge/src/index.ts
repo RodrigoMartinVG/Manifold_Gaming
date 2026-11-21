@@ -25,6 +25,7 @@ export function startForge(container: HTMLElement): Promise<Mount> {
     'forge.sentry': sentry,
     'forge.barrel': `${foundry}#barrel`,
     'forge.crate': `${foundry}#crate`,
+    'forge.press': `${foundry}#press`,
   };
   return startGame(container, { ...FORGE, models });
 }
