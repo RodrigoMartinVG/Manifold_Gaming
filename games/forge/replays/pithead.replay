@@ -1,0 +1,2179 @@
+# Manifold replay 50
+rules architect 1 arms 1 character 1 forge 2 shell 1
+# La boca: the yard, the gatehouse and its ambush, the yellow key, the stash, the wall-walk, the shed, the yellow door, the recess, the cage.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/forge/src/references/forge.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game forge
+profile rapier-deterministic server 60
+birth forge.level pithead
+input 21 1 move @0
+input 197 105 move @117 face @117
+input 200 1 face @296.1 pitch -0.008 arms.slot2
+input 201 105 move @116 face @117
+input 201 1 face @296 pitch -0.008
+input 203 1 face @295.9 pitch -0.008
+input 204 100 move @88 face @112 run
+input 205 1 face @291.8 pitch -0.023
+input 210 105 move @116 face @116
+input 211 1 face @292 pitch -0.023
+input 213 1 face @292.2 pitch -0.023 arms.attack
+input 214 1 face @292.2 pitch -0.023
+input 215 1 face @292.4 pitch -0.023
+input 217 100 move @88 face @113 run
+input 217 1 face @292.6 pitch -0.023
+input 218 100 move @89 face @113 run
+input 219 1 face @292.9 pitch -0.024
+input 221 105 face @116 forge.aim
+input 221 1 face @293.2 pitch -0.024
+input 223 1 face @293.4 pitch -0.024
+input 224 100 move @89 face @114 run
+input 225 100 move @90 face @114 run
+input 225 1 face @293.7 pitch -0.024
+input 227 1 face @294 pitch -0.025 arms.attack
+input 228 100 face @114
+input 228 1 face @294 pitch -0.025
+input 229 1 face @295.8 pitch -0.008
+input 231 100 face @115
+input 240 100 move @91 face @115 run
+input 241 1 face @295.8 pitch -0.008 arms.attack
+input 242 1 face @295.8 pitch -0.008
+input 247 105 face @116 arms.attack forge.aim
+input 248 101 move @133 face @109 run
+input 248 102 move @82 face @106 run
+input 248 105 move @116 face @116
+input 251 1 face @295.8 pitch -0.009
+input 255 1 face @295.8 pitch -0.009 arms.attack
+input 256 102 move @82 face @107 run
+input 256 1 face @295.8 pitch -0.009
+input 258 101 move @133 face @108 run
+input 259 101 move @133 face @109 run
+input 259 102 move @83 face @107 run
+input 264 102 move @83 face @108 run
+input 265 102 move @84 face @108 run
+input 266 101 move @133 face @108 run
+input 268 101 move @132 face @108 run
+input 269 1 face @295.8 pitch -0.009 arms.attack
+input 270 102 move @84 face @109 run
+input 270 105 face @116
+input 270 1 face @295.8 pitch -0.009
+input 272 102 move @85 face @109 run
+input 273 101 move @132 face @107 run
+input 275 101 move @131 face @107 run
+input 277 102 move @85 face @110 run
+input 278 102 move @86 face @110 run
+input 283 102 move @86 face @111 run
+input 283 1 face @295.8 pitch -0.009 arms.attack
+input 284 1 face @295.8 pitch -0.009
+input 285 1
+input 286 101 move @132 face @107 run
+input 288 101 move @132 face @108 run
+input 289 102 move @86 face @112 run
+input 290 102 move @88 face @112 run
+input 295 102 move @88 face @113 run
+input 296 102 move @89 face @113 run
+input 297 101 move @133 face @108 run
+input 300 102 move @89 face @114 run
+input 302 102 move @90 face @114 run
+input 302 105 move @116 face @116
+input 305 101 move @132 face @108 run
+input 306 102 move @90 face @115 run
+input 307 102 move @91 face @115 run
+input 310 101 move @132 face @107 run
+input 311 101 move @131 face @107 run
+input 311 102 move @91 face @116 run
+input 312 102 move @92 face @116 run
+input 315 101 move @131 face @106 run
+input 316 101 move @130 face @106 run
+input 316 102 move @92 face @117 run
+input 320 101 move @130 face @105 run
+input 321 102 move @92 face @118 run
+input 322 101 move @129 face @105 run
+input 322 102 move @94 face @118 run
+input 325 101 move @129 face @104 run
+input 325 102 move @94 face @119 run
+input 326 102 move @95 face @119 run
+input 327 101 move @128 face @104 run
+input 328 105 face @116 forge.aim
+input 330 101 move @128 face @103 run
+input 330 102 move @95 face @120 run
+input 330 105 move @116 face @116
+input 331 101 move @127 face @103 run
+input 331 102 move @96 face @120 run
+input 331 105 face @116 forge.aim
+input 333 105 move @116 face @116
+input 334 102 move @96 face @121 run
+input 334 105 face @116 forge.aim
+input 335 101 move @127 face @102 run
+input 335 102 move @97 face @121 run
+input 336 105 move @116 face @116
+input 337 105 face @116 forge.aim
+input 338 102 move @97 face @122 run
+input 339 101 move @127 face @101 run
+input 339 102 move @98 face @122 run
+input 339 105 move @116 face @116
+input 340 101 move @125 face @101 run
+input 340 105 face @116 forge.aim
+input 342 102 move @98 face @123 run
+input 342 105 move @116 face @116
+input 343 102 move @99 face @123 run
+input 343 105 face @116 forge.aim
+input 344 101 move @125 face @100 run
+input 345 105 move @116 face @116
+input 345 1 face @303.4 pitch -0.045 arms.attack
+input 346 102 face @124
+input 346 105 face @116 forge.aim
+input 346 1 face @303.4 pitch -0.045
+input 347 1 face @304 pitch -0.046
+input 348 101 move @125 face @99 run
+input 348 105 move @116 face @116
+input 349 101 move @123 face @99 run
+input 349 105 face @116 forge.aim
+input 349 1 face @304.4 pitch -0.047
+input 350 102 face @125
+input 351 105 move @116 face @116
+input 351 1 face @304.8 pitch -0.048
+input 352 105 face @116 forge.aim
+input 353 1 face @305.1 pitch -0.048
+input 354 105 move @116 face @116
+input 355 105 face @116 forge.aim
+input 355 1 face @305.4 pitch -0.049
+input 357 102 face @126
+input 357 105 move @116 face @116
+input 357 1 face @305.5 pitch -0.049
+input 358 101 move @123 face @100 run
+input 358 102 move @101 face @126 run
+input 358 105 face @116 forge.aim
+input 359 1 face @305.7 pitch -0.049 arms.attack
+input 360 102 move @102 face @126 run
+input 360 105 move @116 face @116
+input 360 1 face @305.7 pitch -0.049
+input 361 105 face @116 forge.aim
+input 361 1 move @0
+input 363 102 move @101 face @126 run
+input 363 105 move @116 face @116
+input 364 105 face @116 forge.aim
+input 365 102 move @101 face @125 run
+input 366 100 move @90 face @115 run
+input 366 101 move @123 face @99 run
+input 366 105 move @115 face @116
+input 367 100 move @90 face @114 run
+input 367 102 move @100 face @125 run
+input 367 105 face @116 forge.aim
+input 368 102 move @100 face @124 run
+input 369 101 move @123 face @98 run
+input 369 105 move @115 face @116
+input 370 101 move @122 face @98 run
+input 370 105 face @116 forge.aim
+input 371 100 move @89 face @114 run
+input 371 102 move @100 face @123 run
+input 372 100 move @89 face @113 run
+input 372 101 move @122 face @97 run
+input 372 105 move @115 face @116
+input 373 101 move @121 face @97 run
+input 373 102 move @98 face @123 run
+input 373 105 face @116 forge.aim
+input 374 102 move @98 face @122 run
+input 375 101 move @121 face @96 run
+input 375 105 move @114 face @116
+input 376 100 move @88 face @113 run
+input 376 102 move @97 face @122 run
+input 376 105 face @116 forge.aim
+input 377 102 move @97 face @121 run
+input 378 100 move @88 face @112 run
+input 378 101 move @119 face @95 run
+input 378 105 move @114 face @115
+input 379 102 move @96 face @120 run
+input 379 105 face @115 forge.aim
+input 380 101 move @119 face @94 run
+input 381 102 move @95 face @120 run
+input 381 105 move @113 face @115
+input 381 1 face @274 pitch -0.059 arms.attack
+input 382 101 face @94
+input 382 102 move @95 face @119 run
+input 382 105 face @115 forge.aim
+input 382 1 face @273.6 pitch -0.059
+input 383 100 move @88 face @111 run
+input 383 101 face @93
+input 383 1 face @273.3 pitch -0.061
+input 384 105 move @113 face @115
+input 384 1 face @273.1 pitch -0.061
+input 385 105 face @114 forge.aim
+input 385 1 face @273.1 pitch -0.062
+input 387 105 move @113 face @114
+input 387 1 face @273.1 pitch -0.063
+input 388 105 face @114 forge.aim
+input 389 1 face @273.1 pitch -0.064
+input 390 105 move @113 face @114
+input 391 105 face @113 forge.aim
+input 393 105 move @113 face @113
+input 394 101 move @117 face @93 run
+input 394 105 face @113 forge.aim
+input 395 1 face @273.1 pitch -0.065 arms.attack
+input 396 101 face @93
+input 396 105 move @113 face @113
+input 396 1 face @273.1 pitch -0.065
+input 397 105 face @113 forge.aim
+input 397 1 move @0
+input 399 102 move @94 face @119 run
+input 399 105 move @113 face @113
+input 400 102 move @94 face @118 run
+input 400 105 face @113 forge.aim
+input 401 101 face @92
+input 402 105 move @112 face @113
+input 403 100 move @86 face @111 run
+input 403 101 face @91
+input 403 102 move @94 face @117 run
+input 403 105 face @113 forge.aim
+input 404 100 move @86 face @110 run
+input 405 101 face @90
+input 405 102 move @92 face @117 run
+input 405 105 move @112 face @113
+input 406 102 move @92 face @116 run
+input 406 105 face @113 forge.aim
+input 407 101 face @89
+input 408 101 move @113 face @89 run
+input 408 102 move @91 face @115 run
+input 408 105 move @111 face @113
+input 409 101 move @113 face @88 run
+input 409 105 face @113 forge.aim
+input 410 102 move @90 face @115 run
+input 411 101 move @111 face @87 run
+input 411 102 move @90 face @114 run
+input 411 105 move @111 face @113
+input 412 105 face @113 forge.aim
+input 413 101 move @110 face @86 run
+input 413 102 move @89 face @113 run
+input 414 101 move @110 face @85 run
+input 414 105 move @111 face @112
+input 415 101 move @109 face @85 run
+input 415 102 move @88 face @113 run
+input 415 105 face @112 forge.aim
+input 416 101 move @109 face @84 run
+input 416 102 move @88 face @112 run
+input 417 101 move @108 face @84 run
+input 417 105 move @110 face @112
+input 418 101 move @108 face @83 run
+input 418 102 move @88 face @111 run
+input 420 101 move @108 face @82 run
+input 420 102 move @86 face @110 run
+input 420 105 move @110 face @111
+input 421 101 move @106 face @82 run
+input 422 101 move @106 face @81 run
+input 422 102 move @85 face @110 run
+input 423 101 move @105 face @81 run
+input 423 102 move @85 face @109 run
+input 424 101 move @105 face @80 run
+input 424 102 move @84 face @109 run
+input 425 101 move @104 face @80 run
+input 425 102 move @84 face @108 run
+input 426 101 move @104 face @79 run
+input 427 101 move @103 face @79 run
+input 427 102 move @83 face @107 run
+input 427 105 move @110 face @110
+input 428 101 move @103 face @78 run
+input 429 101 move @102 face @78 run
+input 429 102 move @82 face @106 run
+input 430 101 move @102 face @77 run
+input 431 101 move @101 face @77 run
+input 431 102 move @81 face @106 run
+input 432 101 move @101 face @76 run
+input 432 102 move @81 face @105 run
+input 433 101 move @100 face @76 run
+input 433 105 move @110 face @109
+input 434 101 move @100 face @75 run
+input 434 102 move @81 face @104 run
+input 435 102 move @79 face @104 run
+input 436 101 move @100 face @74 run
+input 436 102 move @79 face @103 run
+input 437 101 move @98 face @74 run
+input 438 101 move @98 face @73 run
+input 438 102 move @78 face @102 run
+input 439 101 move @97 face @73 run
+input 439 105 move @110 face @108
+input 440 101 move @97 face @72 run
+input 440 102 move @77 face @101 run
+input 441 101 move @96 face @72 run
+input 442 101 move @96 face @71 run
+input 442 102 move @76 face @100 run
+input 443 101 move @95 face @71 run
+input 444 102 move @75 face @99 run
+input 445 101 move @94 face @70 run
+input 446 102 move @74 face @99 run
+input 446 105 move @110 face @107
+input 447 101 move @94 face @69 run
+input 447 102 move @74 face @98 run
+input 448 102 move @73 face @98 run
+input 449 101 move @92 face @68 run
+input 449 102 move @73 face @97 run
+input 451 101 move @92 face @67 run
+input 451 102 move @73 face @96 run
+input 452 101 move @91 face @67 run
+input 452 102 move @71 face @96 run
+input 452 105 move @110 face @106
+input 452 111 move @238 face @238
+input 453 101 move @91 face @66 run
+input 453 102 move @71 face @95 run
+input 454 101 move @90 face @66 run
+input 454 102 move @70 face @95 run
+input 455 102 move @70 face @94 run
+input 456 101 move @89 face @65 run
+input 457 102 move @70 face @93 run
+input 458 101 move @89 face @64 run
+input 458 102 move @68 face @93 run
+input 458 105 move @110 face @105
+input 459 101 move @88 face @64 run
+input 459 102 move @68 face @92 run
+input 460 101 move @88 face @63 run
+input 460 102 move @67 face @92 run
+input 461 102 move @67 face @91 run
+input 462 102 move @66 face @91 run
+input 463 101 move @86 face @62 run
+input 463 102 move @66 face @90 run
+input 464 102 move @65 face @90 run
+input 464 111 move @239 face @238
+input 465 101 move @86 face @61 run
+input 465 102 move @65 face @89 run
+input 466 101 move @85 face @61 run
+input 466 102 move @64 face @89 run
+input 467 102 move @64 face @88 run
+input 468 101 move @84 face @60 run
+input 469 102 move @63 face @87 run
+input 470 101 move @84 face @59 run
+input 471 101 move @83 face @59 run
+input 471 102 move @62 face @86 run
+input 472 111 move @239 face @239
+input 473 101 move @83 face @58 run
+input 473 102 move @61 face @85 run
+input 474 101 move @82 face @58 run
+input 475 102 move @61 face @84 run
+input 476 101 move @81 face @57 run
+input 477 102 move @59 face @83 run
+input 478 101 move @81 face @56 run
+input 479 102 move @58 face @82 run
+input 480 111 move @239 face @240
+input 481 101 move @81 face @55 run
+input 481 102 move @57 face @81 run
+input 482 101 move @79 face @55 run
+input 483 102 move @56 face @80 run
+input 484 101 move @79 face @54 run
+input 485 101 move @78 face @54 run
+input 485 102 move @55 face @79 run
+input 487 101 move @78 face @53 run
+input 487 102 move @54 face @79 run
+input 488 101 move @77 face @53 run
+input 488 102 move @54 face @78 run
+input 488 111 move @239 face @241
+input 489 102 move @53 face @78 run
+input 490 101 move @77 face @52 run
+input 490 102 move @53 face @77 run
+input 491 101 move @76 face @52 run
+input 491 102 move @52 face @77 run
+input 492 102 move @52 face @76 run
+input 492 103 move @169 face @169 pitch -0.08
+input 493 101 move @76 face @51 run
+input 493 102 move @51 face @76 run
+input 494 101 move @75 face @51 run
+input 494 102 move @51 face @75 run
+input 496 101 move @75 face @50 run
+input 496 102 move @50 face @74 run
+input 497 101 move @74 face @50 run
+input 498 102 move @49 face @73 run
+input 498 104 move @195 face @195 pitch -0.08
+input 498 111 move @239 face @242
+input 499 101 move @74 face @49 run
+input 500 101 move @73 face @49 run
+input 500 102 move @48 face @73 run
+input 501 102 move @48 face @72 run
+input 502 102 move @47 face @72 run
+input 503 101 move @73 face @48 run
+input 503 102 move @47 face @71 run
+input 505 102 move @47 face @70 run
+input 506 101 move @73 face @47 run
+input 506 111 move @239 face @243
+input 507 101 move @71 face @47 run
+input 507 102 move @45 face @69 run
+input 509 102 move @44 face @69 run
+input 510 101 move @71 face @46 run
+input 510 102 move @44 face @68 run
+input 511 101 move @70 face @46 run
+input 511 103 move @169 face @169 pitch -0.1
+input 512 102 move @43 face @67 run
+input 513 111 move @239 face @244
+input 514 101 move @70 face @45 run
+input 514 102 move @42 face @66 run
+input 516 102 move @41 face @66 run
+input 516 103 face @169 pitch -0.1 forge.aim
+input 517 101 move @70 face @44 run
+input 517 102 move @41 face @65 run
+input 518 101 move @68 face @44 run
+input 518 104 move @195 face @195 pitch -0.1
+input 519 102 move @40 face @64 run
+input 520 111 move @239 face @245
+input 521 101 move @68 face @43 run
+input 521 102 move @39 face @64 run
+input 522 101 move @67 face @43 run
+input 522 102 move @39 face @63 run
+input 522 104 face @195 pitch -0.1 forge.aim
+input 524 102 move @38 face @62 run
+input 525 101 move @67 face @42 run
+input 526 101 move @66 face @42 run
+input 526 102 move @37 face @62 run
+input 526 103 face @168 pitch -0.1 forge.aim
+input 526 111 move @239 face @246
+input 527 102 move @37 face @61 run
+input 529 102 move @36 face @61 run
+input 530 101 move @66 face @41 run
+input 530 102 move @36 face @60 run
+input 530 1 face @348 pitch 0.083 arms.attack
+input 531 101 move @65 face @41 run
+input 531 1 face @348 pitch 0.083
+input 532 102 move @35 face @60 run
+input 533 111 move @239 face @247
+input 534 102 move @35 face @59 run
+input 534 104 face @196 pitch -0.1 forge.aim
+input 539 111 move @239 face @248
+input 542 103 face @168 pitch -0.1 arms.attack forge.aim
+input 543 103 move @168 face @168 pitch -0.1
+input 544 1 face @348 pitch 0.083 arms.attack
+input 545 103 face @168 pitch -0.1
+input 545 111 move @239 face @249
+input 545 1 face @348 pitch 0.083
+input 548 104 face @196 pitch -0.1 arms.attack forge.aim
+input 549 104 move @196 face @196 pitch -0.1
+input 549 113 move @227 face @227 pitch -0.08
+input 558 1 face @348 pitch 0.083 arms.attack
+input 559 1 face @348 pitch 0.083
+input 562 1 face @15.9 pitch 0.083
+input 563 103 move @168 face @168 pitch -0.1
+input 564 1 face @15.9 pitch 0.084
+input 570 1 face @15.9 pitch 0.085
+input 574 1 face @15.9 pitch 0.084
+input 576 1 face @15.9 pitch 0.083
+input 578 1 face @15.9 pitch 0.082
+input 579 111 move @239 face @250
+input 581 111 move @240 face @250
+input 584 1 face @15.9 pitch 0.081
+input 588 1 face @15.9 pitch 0.08
+input 590 1 face @15.9 pitch 0.078
+input 592 1 face @15.9 pitch 0.077
+input 594 1 face @15.9 pitch 0.075
+input 596 104 move @196 face @196 pitch -0.08
+input 596 1 face @15.9 pitch 0.073
+input 598 111 move @240 face @251
+input 598 1 face @15.9 pitch 0.071
+input 599 113 move @227 face @227 pitch -0.1
+input 600 1 face @15.9 pitch 0.068
+input 602 1 face @15.9 pitch 0.065
+input 603 111 move @241 face @251
+input 604 1 face @15.9 pitch 0.062
+input 606 1 face @15.9 pitch 0.059
+input 608 1 face @15.9 pitch 0.055
+input 609 104 move @196 face @196 pitch -0.06
+input 610 103 move @168 face @168 pitch -0.08
+input 610 1 face @15.9 pitch 0.051
+input 612 1 face @15.9 pitch 0.046
+input 614 1 face @15.9 pitch 0.042
+input 616 1 face @15.9 pitch 0.037
+input 617 111 move @241 face @252
+input 618 104 move @196 face @196 pitch -0.04
+input 618 1 face @15.9 pitch 0.031
+input 620 111 face @252 forge.aim
+input 620 1 face @71.7 pitch -0.01
+input 622 103 move @168 face @168 pitch -0.06
+input 623 103 face @168 pitch -0.06 forge.aim
+input 625 104 move @196 face @196 pitch -0.02
+input 630 103 face @168 pitch -0.04 forge.aim
+input 630 1 face @71.7 pitch -0.01 arms.attack
+input 631 104 move @196 face @196
+input 631 111 face @252
+input 631 1 face @71.7 pitch -0.01
+input 632 104 face @196 forge.aim
+input 637 103 face @168 pitch -0.02 forge.aim
+input 643 103 face @168 forge.aim
+input 644 1 face @71.7 pitch -0.01 arms.attack
+input 645 1 face @71.7 pitch -0.01
+input 649 103 face @168 arms.attack forge.aim
+input 650 103 move @168 face @168
+input 658 104 face @196 arms.attack forge.aim
+input 658 1 face @71.7 pitch -0.01 arms.attack
+input 659 104 move @196 face @196
+input 659 1 face @71.7 pitch -0.01
+input 663 111 face @252 forge.aim
+input 672 1 face @71.7 pitch -0.01 arms.attack
+input 673 111 face @252
+input 673 1 face @71.7 pitch -0.01
+input 674 1 face @347.9 pitch -0.01
+input 686 1 face @347.9 pitch -0.01 arms.attack
+input 687 103 face @168
+input 687 1 face @347.9 pitch -0.01
+input 691 111 face @252 forge.aim
+input 692 1 face @15.9 pitch -0.01
+input 700 1 face @15.9 pitch -0.011 arms.attack
+input 701 1 face @15.9 pitch -0.011
+input 705 103 move @168 face @168
+input 706 113 move @227 face @228 pitch -0.1
+input 714 1 face @15.9 pitch -0.011 arms.attack
+input 715 1 face @15.9 pitch -0.011
+input 716 113 move @228 face @228 pitch -0.1
+input 717 111 face @252 arms.attack forge.aim
+input 718 111 face @252 forge.aim
+input 725 113 move @228 face @229 pitch -0.1
+input 728 1 face @15.9 pitch -0.011 arms.attack
+input 729 1 face @15.9 pitch -0.011
+input 730 103 face @168 forge.aim
+input 730 1 face @347.9 pitch -0.011
+input 734 113 move @229 face @229 pitch -0.1
+input 737 113 move @229 face @229 pitch -0.12
+input 742 1 face @347.9 pitch -0.011 arms.attack
+input 743 103 face @168
+input 743 113 move @229 face @230 pitch -0.12
+input 743 1 face @347.9 pitch -0.011
+input 744 111 face @252 arms.attack forge.aim
+input 744 1 move @289
+input 745 111 move @252 face @252
+input 748 113 move @230 face @230 pitch -0.12
+input 752 104 move @197 face @196
+input 753 113 move @231 face @230 pitch -0.12
+input 757 104 move @198 face @196
+input 758 113 move @232 face @230 pitch -0.12
+input 759 113 move @232 face @231 pitch -0.12
+input 761 103 move @170 face @168
+input 762 103 move @170 face @169
+input 762 104 move @199 face @197
+input 763 113 move @233 face @231 pitch -0.12
+input 765 103 move @171 face @169
+input 765 113 move @233 face @232 pitch -0.12
+input 766 111 move @252 face @253
+input 767 104 move @200 face @198
+input 768 103 move @171 face @170
+input 768 113 move @234 face @232 pitch -0.12
+input 770 103 move @172 face @170
+input 770 113 move @234 face @233 pitch -0.12
+input 771 104 move @200 face @199
+input 772 104 move @201 face @199
+input 774 103 move @172 face @171
+input 774 113 move @235 face @233 pitch -0.12
+input 775 103 move @173 face @171
+input 775 111 move @252 face @254
+input 775 113 move @235 face @234 pitch -0.12
+input 776 104 move @202 face @200
+input 777 113 move @235 face @234 pitch -0.1
+input 779 103 move @173 face @172
+input 779 113 move @236 face @234 pitch -0.1
+input 780 113 move @236 face @235 pitch -0.1
+input 781 103 move @174 face @172
+input 781 104 move @203 face @201
+input 784 113 move @237 face @235 pitch -0.1
+input 785 103 move @174 face @173
+input 785 111 move @252 face @255
+input 785 113 move @237 face @236 pitch -0.1
+input 786 103 move @175 face @173
+input 786 104 move @204 face @202
+input 790 103 move @175 face @174
+input 790 113 move @238 face @236 pitch -0.1
+input 791 103 move @176 face @174
+input 791 104 move @205 face @203
+input 791 113 move @238 face @237 pitch -0.1
+input 795 103 move @176 face @175
+input 796 103 move @177 face @175 pitch -0.02
+input 796 104 move @206 face @204
+input 796 111 move @252 face @256
+input 796 113 move @239 face @238 pitch -0.1
+input 801 103 move @178 face @176 pitch -0.02
+input 801 104 move @207 face @205
+input 801 113 move @240 face @238 pitch -0.1
+input 802 113 move @240 face @239 pitch -0.08
+input 806 103 move @179 face @177 pitch -0.02
+input 806 104 move @208 face @206
+input 807 111 move @252 face @257
+input 807 113 move @241 face @240 pitch -0.08
+input 811 103 move @180 face @178 pitch -0.02
+input 811 104 move @209 face @207
+input 813 113 move @242 face @241 pitch -0.08
+input 815 113 move @242 face @241 pitch -0.06
+input 816 103 move @181 face @179 pitch -0.02
+input 816 104 move @210 face @208
+input 819 111 move @252 face @258
+input 819 113 move @242 face @242 pitch -0.06
+input 820 103 move @182 face @180 pitch -0.02
+input 820 113 move @243 face @242 pitch -0.06
+input 821 104 move @211 face @209
+input 823 113 move @243 face @242 pitch -0.04
+input 825 103 move @183 face @181 pitch -0.02
+input 825 113 move @243 face @243 pitch -0.04
+input 826 104 move @212 face @210
+input 826 113 move @244 face @243 pitch -0.04
+input 830 103 move @184 face @182 pitch -0.02
+input 831 104 move @213 face @211
+input 831 111 move @252 face @259
+input 831 113 move @244 face @243 pitch -0.02
+input 832 113 move @244 face @244 pitch -0.02
+input 833 113 move @245 face @244 pitch -0.02
+input 834 103 move @185 face @182 pitch -0.02
+input 835 103 move @185 face @183 pitch -0.02
+input 836 104 move @213 face @212
+input 837 104 move @214 face @212
+input 837 113 move @245 face @244
+input 838 113 move @245 face @245
+input 839 103 move @186 face @184 pitch -0.02
+input 839 113 move @246 face @245
+input 841 104 move @214 face @213
+input 842 104 move @215 face @213
+input 843 103 move @187 face @184 pitch -0.02
+input 844 103 move @187 face @185 pitch -0.02
+input 844 111 move @252 face @260
+input 845 113 move @246 face @246
+input 846 104 move @215 face @214
+input 847 104 move @216 face @214
+input 847 113 move @247 face @246
+input 848 103 move @188 face @185 pitch -0.02
+input 849 103 move @188 face @186 pitch -0.02
+input 851 104 move @216 face @215
+input 852 103 move @189 face @186 pitch -0.02
+input 852 113 move @247 face @247
+input 853 103 face @187 pitch -0.02 forge.aim
+input 853 104 face @215 forge.aim
+input 854 113 move @248 face @247
+input 855 104 move @218 face @215
+input 856 104 face @215 forge.aim
+input 857 104 face @216 forge.aim
+input 858 103 face @188 pitch -0.02 forge.aim
+input 858 104 move @218 face @216
+input 859 104 face @216 forge.aim
+input 859 113 move @248 face @248
+input 861 104 move @219 face @216
+input 862 103 face @189 pitch -0.02 forge.aim
+input 862 104 face @217 forge.aim
+input 862 113 move @249 face @248
+input 864 104 move @219 face @217
+input 865 104 face @217 forge.aim
+input 867 103 face @190 pitch -0.02 forge.aim
+input 867 104 move @220 face @218
+input 867 113 move @249 face @249
+input 868 104 face @218 forge.aim
+input 870 104 move @220 face @218
+input 870 113 move @250 face @249
+input 871 103 face @191 pitch -0.02 forge.aim
+input 871 104 face @218 forge.aim
+input 873 104 move @221 face @219
+input 874 104 face @219 forge.aim
+input 875 113 move @250 face @250
+input 876 103 face @192 pitch -0.02 forge.aim
+input 876 104 move @221 face @219
+input 877 104 face @219 forge.aim
+input 878 104 face @220 forge.aim
+input 878 113 move @251 face @250
+input 879 103 face @192 pitch -0.02 arms.attack forge.aim
+input 879 104 move @222 face @220
+input 880 103 face @193 pitch -0.02 forge.aim
+input 880 104 face @220 forge.aim
+input 882 104 move @222 face @220
+input 883 104 face @220 forge.aim
+input 883 113 move @251 face @251
+input 884 103 face @194 pitch -0.02 forge.aim
+input 884 104 face @221 forge.aim
+input 885 104 move @223 face @221
+input 886 104 face @221 forge.aim
+input 886 113 move @180 face @251
+input 888 104 move @223 face @221
+input 889 103 face @195 pitch -0.02 forge.aim
+input 889 104 face @222 forge.aim
+input 890 113 move @180 face @252
+input 891 104 move @224 face @222
+input 892 104 face @222 forge.aim
+input 893 103 face @196 pitch -0.02 forge.aim
+input 894 104 move @224 face @222
+input 895 104 face @223 forge.aim
+input 896 113 move @180 face @253
+input 897 103 face @197 pitch -0.02 forge.aim
+input 897 104 move @225 face @223
+input 898 104 face @223 forge.aim
+input 900 104 move @225 face @223
+input 901 104 face @224 forge.aim
+input 902 103 face @198 pitch -0.02 forge.aim
+input 902 113 move @180 face @254
+input 903 104 move @226 face @224
+input 904 104 face @224 forge.aim
+input 905 1 move @290
+input 906 103 face @199 pitch -0.02 arms.attack forge.aim
+input 906 104 move @226 face @224
+input 907 103 face @199 pitch -0.02 forge.aim
+input 907 104 face @225 forge.aim
+input 908 113 move @180 face @255
+input 910 103 face @200 pitch -0.02 forge.aim
+input 914 113 move @180 face @256
+input 915 103 face @201 pitch -0.02 forge.aim
+input 919 103 face @202 pitch -0.02 forge.aim
+input 920 113 move @180 face @257
+input 926 113 move @180 face @258
+input 933 113 move @180 face @259
+input 939 113 move @180 face @260
+input 946 113 move @180 face @261
+input 953 113 move @180 face @262
+input 960 113 move @180 face @263
+input 967 113 move @180 face @264
+input 969 1 move @271
+input 975 113 move @180 face @265
+input 983 113 move @180 face @266
+input 994 113 move @180 face @267
+input 997 113 move @179 face @267
+input 1006 113 move @179 face @268
+input 1019 113 move @179 face @269
+input 1021 113 move @204 face @269
+input 1023 113 move @205 face @269
+input 1024 113 move @206 face @269
+input 1025 113 move @207 face @269
+input 1026 113 move @208 face @269
+input 1026 1 move @270
+input 1027 113 move @210 face @269
+input 1029 113 move @269 face @269
+input 1038 113 move @269 face @270
+input 1049 1 move @274
+input 1079 113 move @270 face @270
+input 1141 1 move @273
+input 1142 1 move @270
+input 1205 1 move @271
+input 1212 1
+input 1272 1 face @182.7 pitch -0.093 arms.attack
+input 1273 106 face @3
+input 1273 110 move @176 face @197 pitch -0.12
+input 1273 1 face @182.7 pitch -0.093
+input 1274 1 face @357.3 pitch -0.093
+input 1276 110 move @176 face @197 pitch -0.14
+input 1285 106 move @338 face @3 run
+input 1285 110 move @176 face @198 pitch -0.14
+input 1305 110 move @176 face @199 pitch -0.14
+input 1314 113 move @270 face @271
+input 1323 110 move @176 face @200 pitch -0.14
+input 1328 1 face @357.3 pitch -0.093 arms.attack
+input 1329 109 face @177
+input 1329 1 face @357.3 pitch -0.093
+input 1330 1 face @194.5 pitch -0.09
+input 1340 110 move @176 face @201 pitch -0.14
+input 1341 109 move @202 face @177 run
+input 1343 110 move @176 face @201 pitch -0.16
+input 1356 110 move @176 face @202 pitch -0.16
+input 1371 110 move @176 face @203 pitch -0.16
+input 1384 110 move @176 face @204 pitch -0.16
+input 1384 1 face @194.5 pitch -0.09 arms.attack
+input 1385 107 face @14
+input 1385 1 face @194.5 pitch -0.09
+input 1386 1 face @345.6 pitch -0.09
+input 1396 110 move @176 face @204 pitch -0.18
+input 1397 107 move @39 face @14 run
+input 1397 110 move @176 face @205 pitch -0.18
+input 1409 110 move @176 face @206 pitch -0.18
+input 1420 110 move @176 face @207 pitch -0.18
+input 1431 110 move @176 face @208 pitch -0.18
+input 1439 110 move @176 face @208 pitch -0.2
+input 1440 1 face @345.6 pitch -0.09 arms.attack
+input 1441 108 face @166
+input 1441 110 move @176 face @209 pitch -0.2
+input 1441 1 face @345.6 pitch -0.09
+input 1442 1 move @304
+input 1444 106 move @338 face @2 run
+input 1444 107 move @38 face @14 run
+input 1444 109 move @202 face @178 run
+input 1450 108 face @165
+input 1450 109 move @178 face @178 jump run
+input 1450 110 move @176 face @210 pitch -0.2
+input 1450 1 move @303
+input 1451 107 move @38 face @13 run
+input 1451 109 move @202 face @178 run
+input 1451 110 move @175 face @210 pitch -0.2
+input 1451 113 move @271 face @271
+input 1453 107 move @37 face @13 run
+input 1453 108 move @141 face @165 run
+input 1453 110 move @176 face @210 pitch -0.2
+input 1453 1 move @302
+input 1455 108 move @165 face @165 jump run
+input 1456 108 move @141 face @165 run
+input 1456 1 move @301
+input 1457 110 move @176 face @211 pitch -0.2
+input 1458 108 move @140 face @165 run
+input 1458 1 move @300
+input 1461 107 move @37 face @12 run
+input 1461 1 move @299
+input 1462 107 move @36 face @12 run
+input 1462 108 move @141 face @165 run
+input 1462 110 move @176 face @212 pitch -0.2
+input 1463 107 move @44 face @12 run
+input 1463 109 move @203 face @179 run
+input 1464 107 move @44 face @11 run
+input 1465 108 move @142 face @166 run
+input 1465 109 move @204 face @180 run
+input 1466 107 move @44 face @10 run
+input 1466 108 move @142 face @167 run
+input 1466 109 move @205 face @181 run
+input 1466 113 move @272 face @271
+input 1467 107 move @44 face @9 run
+input 1467 108 move @143 face @167 run
+input 1467 109 move @206 face @181 run
+input 1467 110 move @176 face @213 pitch -0.2
+input 1467 1 move @298
+input 1468 108 move @144 face @168 run
+input 1468 109 move @206 face @182 run
+input 1468 110 move @176 face @213 pitch -0.22
+input 1469 107 move @44 face @8 run
+input 1469 108 move @144 face @169 run
+input 1469 109 move @207 face @183 run
+input 1470 108 move @145 face @169 run
+input 1470 109 move @208 face @184 run
+input 1471 107 move @44 face @7 run
+input 1471 108 move @146 face @170 run
+input 1471 109 move @209 face @185 run
+input 1471 110 move @176 face @214 pitch -0.22
+input 1471 113 move @272 face @272
+input 1472 107 move @44 face @6 run
+input 1472 108 move @147 face @171 run
+input 1472 109 move @210 face @186 run
+input 1473 108 move @147 face @172 run
+input 1473 109 move @211 face @186 run
+input 1474 107 move @44 face @5 run
+input 1474 108 move @148 face @172 run
+input 1474 109 move @211 face @187 run
+input 1474 110 move @176 face @215 pitch -0.22
+input 1475 108 move @149 face @173 run
+input 1475 109 move @212 face @188 run
+input 1476 107 move @44 face @4 run
+input 1476 108 move @150 face @174 run
+input 1476 109 move @213 face @189 run
+input 1477 107 move @44 face @3 run
+input 1477 108 move @150 face @175 run
+input 1477 109 move @214 face @190 run
+input 1477 110 move @176 face @216 pitch -0.22
+input 1478 108 move @151 face @175 run
+input 1478 109 move @215 face @191 run
+input 1479 107 move @44 face @2 run
+input 1479 108 move @152 face @176 run
+input 1479 109 move @215 face @192 run
+input 1479 110 move @176 face @217 pitch -0.22
+input 1480 108 move @153 face @177 run
+input 1480 109 move @217 face @193 run
+input 1481 107 move @44 face @1 run
+input 1481 108 move @154 face @178 run
+input 1481 109 move @218 face @194 run
+input 1481 110 move @176 face @218 pitch -0.22
+input 1482 107 move @25 face @1 run
+input 1482 108 move @155 face @179 run
+input 1482 109 move @219 face @195 run
+input 1483 107 move @24 face @0 run
+input 1483 108 move @155 face @180 run
+input 1483 109 move @220 face @195 run
+input 1483 110 move @176 face @219 pitch -0.22
+input 1484 108 move @156 face @181 run
+input 1484 109 move @221 face @196 run
+input 1485 107 move @24 face @359 run
+input 1485 109 move @222 face @197 run
+input 1485 110 move @176 face @220 pitch -0.22
+input 1486 108 move @158 face @182 run
+input 1486 109 move @223 face @198 run
+input 1486 113 move @272 face @273
+input 1487 107 move @22 face @358 run
+input 1487 108 move @159 face @183 run
+input 1487 109 move @223 face @199 run
+input 1487 110 move @176 face @221 pitch -0.22
+input 1488 108 move @159 face @184 run
+input 1488 109 move @225 face @200 run
+input 1489 107 move @21 face @357 run
+input 1489 108 move @161 face @185 run
+input 1489 109 move @226 face @201 run
+input 1489 110 move @176 face @222 pitch -0.22
+input 1490 108 move @162 face @186 run
+input 1490 109 move @226 face @202 run
+input 1491 107 move @20 face @356 run
+input 1491 108 move @162 face @187 run
+input 1491 109 move @227 face @203 run
+input 1491 110 move @176 face @223 pitch -0.22
+input 1492 108 move @188 face @188 run
+input 1492 109 move @228 face @204 run
+input 1493 107 move @19 face @355 run
+input 1493 108 move @189 face @189 run
+input 1493 109 move @229 face @205 run
+input 1493 110 move @180 face @224 pitch -0.22
+input 1494 108 move @190 face @190 run
+input 1494 109 move @230 face @206 run
+input 1494 110 move @180 face @225 pitch -0.22
+input 1495 107 move @18 face @354 run
+input 1495 108 move @190 face @191 run
+input 1495 109 move @231 face @207 run
+input 1496 108 move @192 face @192 run
+input 1496 109 move @232 face @208 run
+input 1496 110 move @180 face @226 pitch -0.22
+input 1497 107 move @17 face @353 run
+input 1497 108 move @194 face @194 run
+input 1497 109 move @233 face @209 run
+input 1498 108 move @195 face @195 run
+input 1498 109 move @233 face @210 run
+input 1498 110 move @180 face @227 pitch -0.22
+input 1499 107 move @17 face @352 run
+input 1499 108 move @196 face @196 run
+input 1499 109 move @235 face @211 run
+input 1500 107 move @16 face @352 run
+input 1500 108 move @196 face @197 run
+input 1500 109 move @235 face @212 run
+input 1500 110 move @180 face @228 pitch -0.22
+input 1501 107 move @16 face @351 run
+input 1501 108 move @198 face @198 run
+input 1501 109 move @237 face @213 run
+input 1502 107 move @15 face @351 run
+input 1502 108 move @198 face @199 run
+input 1502 109 move @238 face @214 run
+input 1502 110 move @180 face @229 pitch -0.22
+input 1503 108 move @200 face @200 run
+input 1503 109 move @239 face @215 run
+input 1503 110 move @180 face @229 pitch -0.2
+input 1504 107 move @14 face @350 run
+input 1504 108 move @201 face @201 run
+input 1504 109 move @239 face @216 run
+input 1504 110 move @180 face @230 pitch -0.2
+input 1504 113 move @272 face @274
+input 1505 108 move @202 face @202 run
+input 1505 109 move @241 face @217 run
+input 1506 107 move @14 face @349 run
+input 1506 108 move @204 face @204 run
+input 1506 109 move @241 face @218 run
+input 1506 110 move @180 face @231 pitch -0.2
+input 1506 113 move @271 face @274
+input 1507 107 move @13 face @349 run
+input 1507 108 move @205 face @205 run
+input 1507 109 move @243 face @219 run
+input 1508 108 move @206 face @206 run
+input 1508 109 move @243 face @220 run
+input 1508 110 move @180 face @232 pitch -0.2
+input 1509 107 move @12 face @348 run
+input 1509 108 move @207 face @207 run
+input 1510 108 move @208 face @208 run
+input 1510 110 move @180 face @233 pitch -0.2
+input 1511 107 move @12 face @347 run
+input 1511 108 move @209 face @209 run
+input 1512 107 move @11 face @347 run
+input 1512 108 move @210 face @210 run
+input 1512 110 move @180 face @234 pitch -0.2
+input 1513 107 move @44 face @347 run
+input 1513 108 move @212 face @212 run
+input 1514 107 move @44 face @346 run
+input 1514 108 move @213 face @213 run
+input 1514 110 move @180 face @235 pitch -0.18
+input 1515 108 move @214 face @214 run
+input 1516 107 move @44 face @345 run
+input 1516 108 move @215 face @215 run
+input 1516 110 move @180 face @236 pitch -0.18
+input 1517 108 move @215 face @216 run
+input 1518 108 move @217 face @217 run
+input 1518 110 move @180 face @237 pitch -0.18
+input 1519 107 move @44 face @344 run
+input 1519 108 move @218 face @218 run
+input 1520 108 move @219 face @219 run
+input 1520 110 move @180 face @238 pitch -0.18
+input 1521 108 move @221 face @221 run
+input 1522 107 move @44 face @343 run
+input 1522 108 move @222 face @222 run
+input 1522 110 move @180 face @239 pitch -0.18
+input 1522 113 move @271 face @275
+input 1523 108 move @223 face @223 run
+input 1524 108 move @223 face @224 run
+input 1524 110 move @180 face @240 pitch -0.18
+input 1524 1 move @119
+input 1525 107 move @44 face @342 run
+input 1525 108 move @225 face @225 run
+input 1526 110 move @180 face @241 pitch -0.18
+input 1527 108 move @226 face @226 run
+input 1528 110 move @180 face @242 pitch -0.16
+input 1530 110 move @180 face @243 pitch -0.16
+input 1532 108 move @225 face @225 run
+input 1532 110 move @180 face @244 pitch -0.16
+input 1533 108 move @224 face @224 run
+input 1534 107 move @44 face @343 run
+input 1534 110 move @180 face @245 pitch -0.16
+input 1535 108 move @222 face @222 run
+input 1536 108 move @221 face @221 run
+input 1536 110 move @180 face @246 pitch -0.16
+input 1537 107 move @44 face @344 run
+input 1537 108 move @220 face @220 run
+input 1538 108 move @219 face @219 run
+input 1538 110 move @180 face @247 pitch -0.16
+input 1539 108 move @218 face @218 run
+input 1540 107 move @44 face @345 run
+input 1540 108 move @217 face @217 run
+input 1540 110 move @180 face @247 pitch -0.14
+input 1541 108 move @216 face @216 run
+input 1541 110 move @180 face @248 pitch -0.14
+input 1542 108 move @215 face @215 run
+input 1543 107 move @44 face @346 run
+input 1543 108 move @214 face @214 run
+input 1544 108 move @212 face @212 run
+input 1545 107 move @44 face @347 run
+input 1545 108 move @211 face @211 run
+input 1546 107 move @11 face @347 run
+input 1546 108 move @210 face @210 run
+input 1547 107 move @12 face @347 run
+input 1547 108 move @209 face @209 run
+input 1548 107 move @12 face @348 run
+input 1548 108 move @208 face @208 run
+input 1549 108 move @207 face @207 run
+input 1550 107 move @13 face @348 run
+input 1550 108 move @206 face @206 run
+input 1551 107 move @13 face @349 run
+input 1551 108 move @204 face @204 run
+input 1552 108 move @204 face @203 run
+input 1552 110 move @180 face @247 pitch -0.14
+input 1553 107 move @14 face @350 run
+input 1553 108 move @202 face @202 run
+input 1554 108 move @201 face @201 run
+input 1555 107 move @15 face @351 run
+input 1555 108 move @201 face @200 run
+input 1556 108 move @199 face @199 run
+input 1557 107 move @16 face @351 run
+input 1557 108 move @198 face @198 run
+input 1558 107 move @16 face @352 run
+input 1558 108 move @198 face @197 run
+input 1559 108 move @196 face @196 run
+input 1560 107 move @17 face @353 run
+input 1560 108 move @195 face @195 run
+input 1560 110 move @180 face @247 pitch -0.12
+input 1561 108 move @193 face @193 run
+input 1562 107 move @18 face @354 run
+input 1562 108 move @192 face @192 run
+input 1563 108 move @192 face @191 run
+input 1564 107 move @19 face @355 run
+input 1564 108 move @190 face @190 run
+input 1564 110 move @180 face @246 pitch -0.12
+input 1564 113 move @271 face @274
+input 1565 108 move @165 face @189 run
+input 1566 108 move @164 face @188 run
+input 1567 108 move @164 face @187 run
+input 1568 108 move @162 face @186 run
+input 1569 108 move @162 face @185 run
+input 1570 108 move @160 face @184 run
+input 1571 108 move @159 face @184 run
+input 1572 108 move @158 face @183 run
+input 1573 108 move @157 face @182 run
+input 1574 108 move @157 face @181 run
+input 1574 110 move @180 face @245 pitch -0.12
+input 1575 108 move @180 face @180 jump run
+input 1575 110 move @179 face @245 pitch -0.12
+input 1576 108 move @155 face @179 run
+input 1577 108 move @154 face @178 run
+input 1578 108 move @153 face @177 run
+input 1579 108 move @152 face @177 run
+input 1579 110 move @179 face @245 pitch -0.1
+input 1579 113 move @273 face @274
+input 1580 108 move @152 face @176 run
+input 1581 108 move @151 face @175 run
+input 1581 1 move @118
+input 1582 108 move @150 face @174 run
+input 1582 113 move @273 face @273
+input 1583 108 move @149 face @173 run
+input 1584 108 move @148 face @173 run
+input 1584 110 move @179 face @244 pitch -0.1
+input 1585 108 move @148 face @172 run
+input 1586 108 move @147 face @171 run
+input 1587 108 move @146 face @170 run
+input 1589 108 move @145 face @169 run
+input 1590 108 move @145 face @168 run
+input 1591 108 move @143 face @168 run
+input 1592 108 move @143 face @167 run
+input 1592 110 move @179 face @243 pitch -0.1
+input 1592 1 move @119
+input 1593 108 move @142 face @166 run
+input 1594 108 move @141 face @166 run
+input 1594 1 move @120
+input 1595 108 move @141 face @165 run
+input 1595 113 move @272 face @273
+input 1596 108 move @140 face @164 run
+input 1596 110 move @179 face @243 pitch -0.08
+input 1597 113 move @272 face @272
+input 1598 108 move @139 face @163 run
+input 1599 108 move @138 face @163 run
+input 1600 108 move @138 face @162 run
+input 1600 110 move @179 face @242 pitch -0.08
+input 1601 108 move @137 face @162 run
+input 1602 108 move @137 face @161 run
+input 1603 113 face @272 forge.aim
+input 1604 108 move @137 face @160 run
+input 1604 1 move @121
+input 1605 108 move @135 face @160 run
+input 1606 108 move @135 face @159 run
+input 1606 110 move @179 face @242 pitch -0.06
+input 1606 1 face @91.1 pitch -0.009 arms.slot2
+input 1607 1 face @91.1 pitch -0.009
+input 1608 108 move @134 face @159 run
+input 1608 1 face @91 pitch -0.009
+input 1609 108 move @134 face @158 run
+input 1610 110 move @179 face @241 pitch -0.06
+input 1614 113 face @271 forge.aim
+input 1616 110 move @179 face @240 pitch -0.06
+input 1619 1 face @91 pitch -0.009 arms.attack
+input 1620 113 face @271
+input 1620 1 face @91 pitch -0.009
+input 1621 110 move @179 face @240 pitch -0.04
+input 1624 110 move @180 face @241 pitch -0.04
+input 1625 110 move @180 face @241 pitch -0.02
+input 1627 110 move @180 face @242 pitch -0.02
+input 1630 110 move @180 face @243 pitch -0.02
+input 1633 110 move @180 face @244 pitch -0.02
+input 1633 1 face @91 pitch -0.009 arms.attack
+input 1634 1 face @91 pitch -0.009
+input 1635 110 move @180 face @245 pitch -0.02
+input 1638 110 move @180 face @246 pitch -0.04
+input 1638 113 face @271 forge.aim
+input 1641 110 move @180 face @247 pitch -0.04
+input 1644 110 move @180 face @248 pitch -0.04
+input 1646 110 move @180 face @249 pitch -0.04
+input 1647 1 face @91 pitch -0.009 arms.attack
+input 1648 113 face @271
+input 1648 1 face @91 pitch -0.009
+input 1649 110 move @180 face @250 pitch -0.04
+input 1649 1 move @121
+input 1652 110 move @180 face @251 pitch -0.04
+input 1654 110 move @180 face @252 pitch -0.04
+input 1654 1 move @92
+input 1657 110 move @180 face @253 pitch -0.04
+input 1659 110 move @180 face @254 pitch -0.04
+input 1662 110 move @180 face @255 pitch -0.04
+input 1664 110 move @212 face @255 pitch -0.04
+input 1666 113 face @271 forge.aim
+input 1675 110 move @212 face @256 pitch -0.04
+input 1681 1 move @91
+input 1682 110 move @213 face @256 pitch -0.04
+input 1683 110 move @73 face @257 pitch -0.04
+input 1683 1 face @72.9 pitch -0.066 arms.slot3
+input 1684 1 face @73.1 pitch -0.067
+input 1685 1 face @72.9 pitch -0.068
+input 1686 1 face @73.3 pitch -0.068
+input 1688 110 move @73 face @256 pitch -0.04
+input 1688 1 face @73.3 pitch -0.067
+input 1690 1 face @73.3 pitch -0.065
+input 1691 110 move @73 face @255 pitch -0.04
+input 1692 113 face @271 arms.attack forge.aim
+input 1692 1 face @73.3 pitch -0.063
+input 1693 110 move @73 face @255 pitch -0.06
+input 1693 113 face @271 forge.aim
+input 1694 110 move @73 face @254 pitch -0.06
+input 1694 1 face @73.3 pitch -0.062
+input 1696 1 face @73.3 pitch -0.06
+input 1698 110 move @73 face @253 pitch -0.06
+input 1698 1 face @73.3 pitch -0.059
+input 1700 110 move @73 face @253 pitch -0.04
+input 1700 1 face @73.3 pitch -0.058
+input 1702 1 face @73.3 pitch -0.056 arms.attack
+input 1703 1 face @73.3 pitch -0.056
+input 1704 1 face @73.3 pitch -0.055
+input 1706 1 face @73.3 pitch -0.054
+input 1707 110 face @253 pitch -0.04 forge.aim
+input 1708 1 face @73.3 pitch -0.053
+input 1719 113 face @271 arms.attack forge.aim
+input 1720 113 move @271 face @271
+input 1733 110 face @253 pitch -0.04 arms.attack forge.aim
+input 1734 110 move @73 face @253 pitch -0.04
+input 1735 113 face @271 forge.aim
+input 1736 1 face @73.3 pitch -0.052
+input 1738 1 face @73.3 pitch -0.051
+input 1740 1 face @73.3 pitch -0.05
+input 1742 1 face @73.3 pitch -0.049
+input 1744 1 face @73.3 pitch -0.048
+input 1746 1 face @73.3 pitch -0.047
+input 1750 1 face @73.3 pitch -0.046
+input 1752 1 face @73.3 pitch -0.045
+input 1754 1 face @73.3 pitch -0.044
+input 1756 1 face @73.3 pitch -0.043
+input 1758 1 face @73.3 pitch -0.043 arms.attack
+input 1759 1 face @73.3 pitch -0.043
+input 1760 1 move @91
+input 1761 113 face @271 arms.attack forge.aim
+input 1762 113 face @271 forge.aim
+input 1768 110 move @72 face @253 pitch -0.04
+input 1771 110 move @71 face @253 pitch -0.04
+input 1774 110 move @70 face @253 pitch -0.04
+input 1774 113 face @270 forge.aim
+input 1777 110 move @69 face @253 pitch -0.04
+input 1778 110 move @69 face @252 pitch -0.04
+input 1780 110 move @68 face @252 pitch -0.04
+input 1781 110 move @68 face @251 pitch -0.04
+input 1783 110 move @67 face @251 pitch -0.04
+input 1785 110 move @66 face @250 pitch -0.04
+input 1787 110 move @65 face @250 pitch -0.04
+input 1788 110 move @65 face @249 pitch -0.04
+input 1788 113 face @270 arms.attack forge.aim
+input 1789 110 move @64 face @249 pitch -0.04
+input 1789 113 face @270 forge.aim
+input 1790 1 move @46
+input 1791 110 move @63 face @248 pitch -0.04
+input 1793 110 move @63 face @247 pitch -0.04
+input 1796 110 move @64 face @246 pitch -0.04
+input 1798 110 move @64 face @245 pitch -0.06
+input 1798 1 move @45
+input 1799 110 move @65 face @245 pitch -0.06
+input 1800 110 move @65 face @244 pitch -0.06
+input 1801 110 move @66 face @244 pitch -0.06
+input 1802 110 move @66 face @243 pitch -0.06
+input 1803 110 move @68 face @243 pitch -0.06
+input 1804 113 face @271 forge.aim
+input 1807 110 move @68 face @244 pitch -0.06
+input 1807 1 move @44
+input 1810 110 move @68 face @245 pitch -0.06
+input 1810 1 move @43
+input 1811 110 move @70 face @245 pitch -0.06
+input 1811 113 face @272 forge.aim
+input 1812 110 move @70 face @246 pitch -0.06
+input 1813 110 move @71 face @246 pitch -0.06
+input 1814 110 face @247 pitch -0.08 forge.aim
+input 1815 110 face @248 pitch -0.08 forge.aim
+input 1815 113 face @272 arms.attack forge.aim
+input 1816 110 move @75 face @248 pitch -0.08
+input 1816 113 face @272 forge.aim
+input 1817 110 face @248 pitch -0.08 forge.aim
+input 1819 110 move @78 face @248 pitch -0.08
+input 1820 110 face @248 pitch -0.08 forge.aim
+input 1820 113 face @273 pitch -0.02 forge.aim
+input 1822 110 move @83 face @249 pitch -0.08
+input 1823 110 face @250 pitch -0.08 forge.aim
+input 1824 110 face @251 pitch -0.1 forge.aim
+input 1825 110 move @89 face @251 pitch -0.1
+input 1826 110 face @252 pitch -0.1 forge.aim
+input 1827 110 face @253 pitch -0.1 forge.aim
+input 1827 113 face @274 pitch -0.02 forge.aim
+input 1828 110 move @96 face @255 pitch -0.1
+input 1829 110 face @256 pitch -0.1 forge.aim
+input 1830 110 face @257 pitch -0.1 forge.aim
+input 1831 110 move @105 face @258 pitch -0.12
+input 1832 110 face @260 pitch -0.12 forge.aim
+input 1833 110 face @261 pitch -0.12 forge.aim
+input 1834 110 move @116 face @263 pitch -0.12
+input 1835 110 face @265 pitch -0.14 forge.aim
+input 1836 110 face @267 pitch -0.14 forge.aim
+input 1837 110 move @128 face @269 pitch -0.14
+input 1838 110 face @271 pitch -0.14 forge.aim
+input 1839 110 face @274 pitch -0.16 forge.aim
+input 1840 110 move @140 face @276 pitch -0.16
+input 1841 110 face @279 pitch -0.16 forge.aim
+input 1842 110 face @282 pitch -0.16 forge.aim
+input 1843 110 move @152 face @285 pitch -0.18
+input 1844 110 face @288 pitch -0.18 forge.aim
+input 1845 110 face @292 pitch -0.18 forge.aim
+input 1846 110 move @162 face @296 pitch -0.18
+input 1847 110 face @300 pitch -0.18 forge.aim
+input 1848 110 face @304 pitch -0.18 forge.aim
+input 1849 110 move @171 face @308 pitch -0.2
+input 1850 110 face @312 pitch -0.2 forge.aim
+input 1850 1 move @1
+input 1851 110 face @316 pitch -0.2 forge.aim
+input 1852 110 move @177 face @320 pitch -0.2
+input 1853 110 face @324 pitch -0.18 forge.aim
+input 1854 110 face @328 pitch -0.18 forge.aim
+input 1855 110 move @178 face @332 pitch -0.18
+input 1856 110 face @336 pitch -0.18 forge.aim
+input 1857 110 face @339 pitch -0.18 forge.aim
+input 1858 110 move @178 face @342 pitch -0.16
+input 1859 110 face @346 pitch -0.16 forge.aim
+input 1860 110 face @348 pitch -0.16 forge.aim
+input 1861 110 move @178 face @351 pitch -0.16
+input 1862 110 face @354 pitch -0.14 forge.aim
+input 1863 110 face @355 pitch -0.14 forge.aim
+input 1864 110 move @178 face @357 pitch -0.14
+input 1865 110 face @357 pitch -0.14 forge.aim
+input 1866 110 face @357 pitch -0.12 forge.aim
+input 1867 110 move @179 face @358 pitch -0.12
+input 1868 110 face @358 pitch -0.12 forge.aim
+input 1869 110 face @358 pitch -0.1 forge.aim
+input 1870 110 move @179 face @358 pitch -0.1
+input 1871 110 face @358 pitch -0.1 forge.aim
+input 1873 110 move @179 face @358 pitch -0.08
+input 1874 110 face @358 pitch -0.06 forge.aim
+input 1875 110 face @358 pitch -0.04 forge.aim
+input 1876 110 move @179 face @358 pitch -0.04
+input 1877 110 face @358 pitch -0.02 forge.aim
+input 1878 110 face @359 pitch -0.02 forge.aim
+input 1879 110 move @179 face @359 pitch -0.02
+input 1880 110 face @359 pitch -0.02 forge.aim
+input 1882 110 move @179 face @359
+input 1883 110 face @359 pitch 0.02 forge.aim
+input 1885 110 move @179 face @359 pitch 0.04
+input 1886 110 face @359 pitch 0.04 forge.aim
+input 1888 110 move @179 face @359 pitch 0.06
+input 1889 110 face @359 pitch 0.04 forge.aim
+input 1891 110 move @180 face @359 pitch 0.06
+input 1892 110 face @359 pitch 0.06 forge.aim
+input 1893 110 face @359 pitch 0.08 forge.aim
+input 1894 110 move @180 face @359 pitch 0.08
+input 1895 110 face @359 pitch 0.08 forge.aim
+input 1896 110 face @359 pitch 0.1 forge.aim
+input 1897 110 move @180 face @359 pitch 0.1
+input 1898 110 face @359 pitch 0.1 forge.aim
+input 1900 110 move @180 face @359 pitch 0.1
+input 1901 110 face @0 pitch 0.1 forge.aim
+input 1902 110 face @0 pitch 0.12 forge.aim
+input 1903 110 move @180 face @0 pitch 0.12
+input 1904 110 face @0 pitch 0.12 forge.aim
+input 1906 110 move @180 face @0 pitch 0.14
+input 1907 110 face @0 pitch 0.14 forge.aim
+input 1908 110 face @0 pitch 0.12 forge.aim
+input 1909 110 move @180 face @0 pitch 0.12
+input 1910 110 face @0 pitch 0.14 forge.aim
+input 1912 110 move @180 face @0 pitch 0.14
+input 1913 110 face @0 pitch 0.16 forge.aim
+input 1915 110 move @180 face @0 pitch 0.16
+input 1916 110 face @0 pitch 0.16 forge.aim
+input 1918 110 move @180 face @0 pitch 0.16
+input 1919 110 face @0 pitch 0.16 forge.aim
+input 1921 110 move @180 face @0 pitch 0.16
+input 1922 110 face @0 pitch 0.18 forge.aim
+input 1924 110 move @180 face @0 pitch 0.18
+input 1925 110 face @0 pitch 0.18 forge.aim
+input 1927 110 move @180 face @0 pitch 0.18
+input 1928 110 face @0 pitch 0.18 forge.aim
+input 1930 110 move @180 face @0 pitch 0.18
+input 1931 110 face @0 pitch 0.18 forge.aim
+input 1932 110 face @0 pitch 0.2 forge.aim
+input 1932 1 move @0
+input 1933 110 move @180 face @0 pitch 0.2
+input 1934 110 face @0 pitch 0.2 forge.aim
+input 1936 110 move @180 face @0 pitch 0.2
+input 1937 110 face @0 pitch 0.2 forge.aim
+input 2009 1 move @55
+input 2011 1 move @56
+input 2042 1 move @57
+input 2083 1 move @257
+input 2091 1 move @256
+input 2252 1 move @255
+input 2253 1 use
+input 2254 1
+input 2324 1 move @341
+input 2365 1 move @340
+input 2369 1 move @339
+input 2372 1 move @338
+input 2375 1 move @337
+input 2378 1 move @336
+input 2381 1 move @335
+input 2384 1 move @334
+input 2386 1 move @333
+input 2389 1 move @332
+input 2391 1 move @331
+input 2393 1 move @330
+input 2395 1 move @329
+input 2397 1 move @328
+input 2399 1 move @327
+input 2400 1 move @326
+input 2402 1 move @325
+input 2404 1 move @323
+input 2407 1 move @321
+input 2409 1 move @320
+input 2411 1 move @318
+input 2413 1 move @317
+input 2415 1 move @315
+input 2417 1 move @314
+input 2418 1 move @313
+input 2419 1 move @312
+input 2421 1 move @310
+input 2423 1 move @308
+input 2425 1 move @307
+input 2426 1 move @306
+input 2427 1 move @305
+input 2428 1 move @304
+input 2429 1 move @303
+input 2430 1 move @302
+input 2431 1 move @301
+input 2432 1 move @300
+input 2434 1 move @298
+input 2436 1 move @296
+input 2438 1 move @295
+input 2439 1 move @294
+input 2441 1 move @293
+input 2447 1 move @292
+input 2464 1 move @72
+input 2472 1 move @73
+input 2594 1 move @74
+input 2600 1 move @89
+input 2657 1 move @90
+input 2697 114 move @215 face @215 pitch -0.24
+input 2704 114 move @214 face @215 pitch -0.24
+input 2712 114 move @213 face @214 pitch -0.24
+input 2719 114 move @212 face @214 pitch -0.24
+input 2720 114 move @212 face @213 pitch -0.24
+input 2721 114 face @213 pitch -0.24 forge.aim
+input 2727 114 face @212 pitch -0.24 forge.aim
+input 2728 114 face @212 pitch -0.26 forge.aim
+input 2734 114 face @211 pitch -0.26 forge.aim
+input 2741 114 face @210 pitch -0.26 forge.aim
+input 2747 114 face @210 pitch -0.26 arms.attack forge.aim
+input 2748 114 move @208 face @209 pitch -0.26
+input 2753 114 move @207 face @209 pitch -0.26
+input 2755 114 move @207 face @208 pitch -0.26
+input 2759 114 move @206 face @208 pitch -0.26
+input 2761 1 face @25.6 pitch 0.255 arms.slot2
+input 2762 114 move @206 face @207 pitch -0.26
+input 2762 1 face @25.5 pitch 0.256
+input 2763 1 face @25.4 pitch 0.256
+input 2764 1 face @25.3 pitch 0.257
+input 2766 114 move @206 face @207 pitch -0.28
+input 2766 1 face @25.3 pitch 0.258
+input 2768 114 move @206 face @206 pitch -0.28
+input 2768 1 face @25.3 pitch 0.259
+input 2770 1 face @25.3 pitch 0.26
+input 2772 1 face @25.3 pitch 0.261
+input 2774 114 move @206 face @205 pitch -0.28
+input 2774 1 face @25.3 pitch 0.262 arms.attack
+input 2775 1 face @25.3 pitch 0.262
+input 2776 1 face @25.3 pitch 0.263
+input 2778 1 face @25.3 pitch 0.264
+input 2780 1 face @25.2 pitch 0.264
+input 2782 1 face @25.2 pitch 0.265
+input 2784 1 face @25.2 pitch 0.266
+input 2786 1 face @25.2 pitch 0.267
+input 2788 1 face @25.2 pitch 0.268
+input 2790 1 face @25.2 pitch 0.269
+input 2792 1 face @25.2 pitch 0.268
+input 2794 1 face @25.2 pitch 0.266
+input 2796 1 face @25.2 pitch 0.267
+input 2798 1 face @25.2 pitch 0.268
+input 2808 1 face @25.2 pitch 0.267
+input 2810 1 face @25.2 pitch 0.266
+input 2812 1 face @25.2 pitch 0.265
+input 2814 1 face @25.2 pitch 0.263
+input 2816 1 face @25.2 pitch 0.262
+input 2818 1 face @25.2 pitch 0.259
+input 2820 1 face @25.2 pitch 0.257
+input 2822 1 face @25.2 pitch 0.254
+input 2824 114 move @206 face @205 pitch -0.26
+input 2824 1 face @25.2 pitch 0.251
+input 2826 1 face @25.2 pitch 0.248
+input 2828 114 face @205 pitch -0.26 forge.aim
+input 2828 1 face @25.2 pitch 0.244
+input 2830 1 face @25.2 pitch 0.24
+input 2832 1 face @25.2 pitch 0.236
+input 2834 114 face @205 pitch -0.24 forge.aim
+input 2834 1 face @25.2 pitch 0.231
+input 2836 1 face @25.2 pitch 0.225
+input 2838 1 face @25.2 pitch 0.219
+input 2840 1 face @25.1 pitch 0.212
+input 2841 114 face @205 pitch -0.22 forge.aim
+input 2842 1 face @25.1 pitch 0.205
+input 2844 1 face @25.1 pitch 0.198
+input 2846 114 face @205 pitch -0.2 forge.aim
+input 2846 1 face @25.1 pitch 0.19 arms.attack
+input 2847 114 face @205 pitch -0.2
+input 2847 1 face @25.1 pitch 0.19
+input 2848 1 face @25.1 pitch 0.182
+input 2850 1 face @25.1 pitch 0.173
+input 2851 114 face @205 pitch -0.18
+input 2852 1 face @25.1 pitch 0.164
+input 2854 1 face @25.1 pitch 0.155
+input 2856 114 face @205 pitch -0.16
+input 2856 1 face @25.1 pitch 0.145
+input 2858 1 face @25.1 pitch 0.135
+input 2860 114 face @205 pitch -0.14
+input 2860 1 face @25.1 pitch 0.125 arms.attack
+input 2861 1 face @25.1 pitch 0.125
+input 2862 1 face @25.1 pitch 0.114
+input 2863 114 face @205 pitch -0.12
+input 2864 1 face @25.1 pitch 0.102
+input 2866 1 face @25.1 pitch 0.091
+input 2867 114 face @205 pitch -0.1
+input 2868 1 face @25.1 pitch 0.079
+input 2870 114 face @205 pitch -0.08
+input 2870 1 face @25.1 pitch 0.066
+input 2872 1 face @25.1 pitch 0.053
+input 2873 114 face @205 pitch -0.06
+input 2874 1 move @90
+input 2876 114 face @205 pitch -0.04
+input 2879 114 move @167 face @205 pitch -0.02
+input 2882 114 move @167 face @205
+input 2885 114 move @167 face @205 pitch 0.02
+input 2887 114 move @167 face @205 pitch 0.04
+input 2890 114 move @167 face @205 pitch 0.06
+input 2892 114 move @167 face @205 pitch 0.08
+input 2894 114 move @167 face @205 pitch 0.1
+input 2897 114 move @167 face @204 pitch 0.12
+input 2905 114 move @167 face @203 pitch 0.12
+input 2913 114 move @167 face @202 pitch 0.12
+input 2921 114 move @167 face @201 pitch 0.12
+input 2927 114 move @167 face @201 pitch 0.14
+input 2928 114 move @167 face @200 pitch 0.14
+input 2935 114 move @167 face @199 pitch 0.14
+input 2941 114 move @167 face @198 pitch 0.14
+input 2947 114 move @167 face @197 pitch 0.14
+input 2953 114 move @167 face @196 pitch 0.14
+input 2959 114 move @167 face @195 pitch 0.14
+input 2964 114 move @167 face @194 pitch 0.14
+input 2966 114 move @167 face @194 pitch 0.16
+input 2969 114 move @167 face @193 pitch 0.16
+input 2975 114 move @167 face @192 pitch 0.16
+input 2979 114 move @167 face @191 pitch 0.16
+input 2984 114 move @167 face @190 pitch 0.16
+input 2988 114 move @167 face @189 pitch 0.16
+input 2993 114 move @167 face @188 pitch 0.16
+input 2997 114 move @167 face @187 pitch 0.16
+input 2999 114 move @167 face @187 pitch 0.18
+input 3001 114 move @167 face @186 pitch 0.18
+input 3005 114 move @167 face @185 pitch 0.18
+input 3009 114 move @167 face @184 pitch 0.18
+input 3012 114 move @167 face @183 pitch 0.18
+input 3016 114 move @167 face @182 pitch 0.18
+input 3019 114 move @167 face @181 pitch 0.18
+input 3023 114 move @167 face @180 pitch 0.18
+input 3026 114 move @167 face @179 pitch 0.18
+input 3029 114 move @167 face @178 pitch 0.2
+input 3032 114 move @167 face @177 pitch 0.2
+input 3035 114 move @167 face @176 pitch 0.2
+input 3038 114 move @167 face @175 pitch 0.2
+input 3041 114 move @167 face @174 pitch 0.2
+input 3044 114 move @167 face @173 pitch 0.2
+input 3047 114 move @167 face @172 pitch 0.2
+input 3050 114 move @167 face @171 pitch 0.2
+input 3053 114 move @167 face @170 pitch 0.2
+input 3055 114 move @167 face @169 pitch 0.2
+input 3058 114 move @167 face @168 pitch 0.2
+input 3058 1 move @91
+input 3061 114 move @167 face @167 pitch 0.2
+input 3062 114 move @167 face @167 pitch 0.22
+input 3063 114 move @167 face @166 pitch 0.22
+input 3065 1 move @90
+input 3066 114 move @167 face @165 pitch 0.22
+input 3068 114 move @167 face @164 pitch 0.22
+input 3071 114 move @167 face @163 pitch 0.22
+input 3073 114 move @167 face @162 pitch 0.22
+input 3076 114 move @167 face @161 pitch 0.22
+input 3078 114 move @167 face @160 pitch 0.22
+input 3081 114 move @167 face @159 pitch 0.22
+input 3083 114 move @167 face @158 pitch 0.22
+input 3085 114 move @167 face @157 pitch 0.22
+input 3088 114 move @167 face @156 pitch 0.22
+input 3090 114 move @167 face @155 pitch 0.22
+input 3092 114 move @167 face @154 pitch 0.22
+input 3094 114 move @167 face @153 pitch 0.22
+input 3097 114 move @167 face @152 pitch 0.22
+input 3099 114 move @167 face @151 pitch 0.22
+input 3101 114 move @167 face @150 pitch 0.22
+input 3103 114 move @167 face @149 pitch 0.22
+input 3106 114 move @167 face @148 pitch 0.22
+input 3108 114 move @167 face @147 pitch 0.22
+input 3110 114 move @167 face @146 pitch 0.22
+input 3112 114 move @167 face @145 pitch 0.22
+input 3114 114 move @167 face @144 pitch 0.22
+input 3117 114 move @167 face @143 pitch 0.22
+input 3119 114 move @167 face @142 pitch 0.22
+input 3121 114 move @167 face @141 pitch 0.22
+input 3123 114 move @167 face @140 pitch 0.22
+input 3125 114 move @167 face @139 pitch 0.22
+input 3128 114 move @166 face @138 pitch 0.22
+input 3130 114 move @166 face @137 pitch 0.22
+input 3132 114 move @166 face @136 pitch 0.22
+input 3134 114 move @166 face @135 pitch 0.22
+input 3137 114 move @166 face @134 pitch 0.22
+input 3139 114 move @166 face @133 pitch 0.22
+input 3141 114 move @166 face @132 pitch 0.22
+input 3144 114 move @166 face @131 pitch 0.22
+input 3146 114 move @166 face @130 pitch 0.22
+input 3148 114 move @166 face @129 pitch 0.22
+input 3151 114 move @166 face @128 pitch 0.22
+input 3153 114 move @166 face @127 pitch 0.22
+input 3156 114 move @166 face @126 pitch 0.22
+input 3158 114 move @166 face @125 pitch 0.22
+input 3161 114 move @166 face @124 pitch 0.22
+input 3163 114 move @166 face @123 pitch 0.22
+input 3166 114 move @166 face @122 pitch 0.2
+input 3168 114 move @166 face @121 pitch 0.2
+input 3171 114 move @166 face @120 pitch 0.2
+input 3174 114 move @166 face @119 pitch 0.2
+input 3176 114 move @166 face @118 pitch 0.2
+input 3179 114 move @166 face @117 pitch 0.2
+input 3182 114 move @166 face @116 pitch 0.2
+input 3185 114 move @166 face @115 pitch 0.2
+input 3188 114 move @166 face @114 pitch 0.2
+input 3191 114 move @166 face @113 pitch 0.2
+input 3194 114 move @166 face @112 pitch 0.2
+input 3197 114 move @166 face @111 pitch 0.2
+input 3199 114 move @166 face @111 pitch 0.18
+input 3200 114 move @166 face @110 pitch 0.18
+input 3204 114 move @166 face @109 pitch 0.18
+input 3207 114 move @166 face @108 pitch 0.18
+input 3210 114 move @166 face @107 pitch 0.18
+input 3214 114 move @166 face @106 pitch 0.18
+input 3218 114 move @166 face @105 pitch 0.18
+input 3221 114 move @166 face @104 pitch 0.18
+input 3225 114 move @166 face @103 pitch 0.18
+input 3229 114 move @166 face @102 pitch 0.18
+input 3230 114 move @166 face @102 pitch 0.16
+input 3233 114 move @166 face @101 pitch 0.16
+input 3238 114 move @166 face @100 pitch 0.16
+input 3239 114 move @157 face @100 pitch 0.16
+input 3242 114 move @157 face @99 pitch 0.16
+input 3243 114 move @176 face @99 pitch 0.16
+input 3247 114 move @176 face @98 pitch 0.16
+input 3251 114 move @176 face @97 pitch 0.16
+input 3256 114 move @176 face @96 pitch 0.16
+input 3261 114 move @176 face @95 pitch 0.14
+input 3266 114 move @176 face @94 pitch 0.14
+input 3271 114 move @176 face @93 pitch 0.14
+input 3277 114 move @176 face @92 pitch 0.14
+input 3283 114 move @176 face @91 pitch 0.14
+input 3289 114 move @176 face @90 pitch 0.14
+input 3290 114 move @177 face @90 pitch 0.14
+input 3296 114 move @177 face @89 pitch 0.12
+input 3302 114 move @177 face @88 pitch 0.12
+input 3303 1 move @104
+input 3306 114 move @179 face @88 pitch 0.12
+input 3310 114 move @179 face @87 pitch 0.12
+input 3319 114 move @179 face @86 pitch 0.12
+input 3328 114 move @220 face @86 pitch 0.12
+input 3337 114 move @220 face @86 pitch 0.1
+input 3341 114 move @220 face @85 pitch 0.1
+input 3383 114 move @220 face @85 pitch 0.08
+input 3390 114 move @220 face @84 pitch 0.08
+input 3408 1 move @103
+input 3411 1 move @91
+input 3435 114 move @220 face @83 pitch 0.08
+input 3449 1 move @90
+input 3454 114 move @220 face @83 pitch 0.06
+input 3462 114 move @220 face @82 pitch 0.06
+input 3477 1 move @173
+input 3483 1 move @174
+input 3508 114 move @220 face @83 pitch 0.06
+input 3523 114 move @220 face @84 pitch 0.06
+input 3523 1 face @187.9 pitch -0.115 arms.attack
+input 3524 112 face @8 pitch 0.1
+input 3524 1 face @187.9 pitch -0.115
+input 3537 1 face @187.9 pitch -0.115 arms.attack
+input 3538 1 face @187.9 pitch -0.115
+input 3542 112 move @25 face @8 pitch 0.1
+input 3545 1 face @187.9 pitch -0.116
+input 3549 1 face @187.8 pitch -0.116
+input 3550 1 face @187.8 pitch -0.117
+input 3551 1 face @187.8 pitch -0.117 arms.attack
+input 3552 1 face @187.8 pitch -0.117
+input 3553 1 face @187.7 pitch -0.117
+input 3555 1 move @174
+input 3557 114 move @220 face @83 pitch 0.06
+input 3558 112 move @25 face @7 pitch 0.1
+input 3558 1 face @187.5 pitch -0.119
+input 3560 1 face @187.5 pitch -0.12
+input 3562 1 move @174
+input 3566 1 face @187.4 pitch -0.122 arms.attack
+input 3567 112 face @7 pitch 0.1
+input 3567 1 face @187.4 pitch -0.122
+input 3570 1 face @187.4 pitch -0.123
+input 3580 1 face @187.4 pitch -0.123 arms.attack
+input 3581 1 face @187.4 pitch -0.123
+input 3582 1 move @174
+input 3590 114 move @220 face @82 pitch 0.06
+input 3599 112 move @25 face @7 pitch 0.1
+input 3601 112 move @25 face @8 pitch 0.1
+input 3602 114 move @220 face @83 pitch 0.06
+input 3615 112 move @25 face @8 pitch 0.12
+input 3618 114 move @220 face @84 pitch 0.06
+input 3619 112 face @8 pitch 0.12 forge.aim
+input 3621 112 move @25 face @9 pitch 0.12
+input 3622 112 face @9 pitch 0.12 forge.aim
+input 3624 112 move @25 face @9 pitch 0.12
+input 3625 112 face @9 pitch 0.12 forge.aim
+input 3627 112 move @25 face @9 pitch 0.12
+input 3628 112 face @9 pitch 0.12 forge.aim
+input 3630 112 move @25 face @9 pitch 0.12
+input 3631 112 face @9 pitch 0.12 forge.aim
+input 3633 112 move @25 face @9 pitch 0.12
+input 3634 112 face @9 pitch 0.12 forge.aim
+input 3636 112 move @25 face @9 pitch 0.12
+input 3636 114 move @220 face @85 pitch 0.06
+input 3637 112 face @9 pitch 0.12 forge.aim
+input 3639 112 move @25 face @10 pitch 0.12
+input 3640 112 face @10 pitch 0.12 forge.aim
+input 3642 112 move @25 face @10 pitch 0.12
+input 3643 112 face @10 pitch 0.12 forge.aim
+input 3645 112 move @25 face @10 pitch 0.12
+input 3646 112 face @10 pitch 0.12 forge.aim
+input 3648 112 move @25 face @10 pitch 0.12
+input 3649 112 face @10 pitch 0.12 forge.aim
+input 3651 112 move @25 face @10 pitch 0.12
+input 3652 112 face @10 pitch 0.12 forge.aim
+input 3653 114 move @220 face @86 pitch 0.06
+input 3654 112 move @25 face @10 pitch 0.12
+input 3655 112 face @11 pitch 0.12 forge.aim
+input 3657 112 move @25 face @11 pitch 0.12
+input 3658 112 face @11 pitch 0.12 forge.aim
+input 3659 1 move @175
+input 3660 112 move @25 face @11 pitch 0.12
+input 3661 112 face @11 pitch 0.14 forge.aim
+input 3663 112 move @25 face @11 pitch 0.14
+input 3664 112 face @11 pitch 0.14 forge.aim
+input 3665 1 move @180
+input 3666 112 move @25 face @11 pitch 0.14
+input 3667 112 face @11 pitch 0.14 forge.aim
+input 3669 112 move @25 face @12 pitch 0.14
+input 3670 112 face @12 pitch 0.14 forge.aim
+input 3671 114 move @220 face @87 pitch 0.06
+input 3672 112 move @25 face @12 pitch 0.14
+input 3673 112 face @12 pitch 0.14 forge.aim
+input 3675 112 move @25 face @12 pitch 0.14
+input 3676 112 face @12 pitch 0.14 forge.aim
+input 3678 112 move @25 face @12 pitch 0.14
+input 3679 112 face @12 pitch 0.14 forge.aim
+input 3681 112 move @25 face @12 pitch 0.14
+input 3682 112 face @12 pitch 0.14 forge.aim
+input 3684 112 move @25 face @13 pitch 0.14
+input 3685 112 face @13 pitch 0.14 forge.aim
+input 3687 112 move @103 face @13 pitch 0.14
+input 3688 112 face @13 pitch 0.14 forge.aim
+input 3690 112 move @104 face @13 pitch 0.14
+input 3690 114 move @220 face @88 pitch 0.06
+input 3691 112 face @13 pitch 0.14 forge.aim
+input 3693 112 move @104 face @13 pitch 0.14
+input 3694 112 face @13 pitch 0.16 forge.aim
+input 3696 112 move @104 face @13 pitch 0.14
+input 3697 112 face @13 pitch 0.14 forge.aim
+input 3698 114 move @220 face @88 pitch 0.04
+input 3699 112 move @104 face @13 pitch 0.14
+input 3700 112 face @14 pitch 0.14 forge.aim
+input 3702 112 move @105 face @14 pitch 0.14
+input 3703 112 face @14 pitch 0.14 forge.aim
+input 3705 112 move @105 face @14 pitch 0.14
+input 3706 112 face @14 pitch 0.14 forge.aim
+input 3708 112 move @105 face @14 pitch 0.14
+input 3709 112 face @14 pitch 0.14 forge.aim
+input 3709 114 move @220 face @89 pitch 0.04
+input 3711 112 move @105 face @14 pitch 0.14
+input 3712 112 face @14 pitch 0.14 forge.aim
+input 3714 112 move @106 face @15 pitch 0.14
+input 3715 112 face @15 pitch 0.14 forge.aim
+input 3717 112 move @106 face @15 pitch 0.14
+input 3718 112 face @15 pitch 0.14 forge.aim
+input 3720 112 move @106 face @15 pitch 0.14
+input 3721 112 face @15 pitch 0.14 forge.aim
+input 3723 112 move @106 face @15 pitch 0.14
+input 3724 112 face @15 pitch 0.14 forge.aim
+input 3726 112 move @107 face @16 pitch 0.14
+input 3727 112 face @16 pitch 0.14 forge.aim
+input 3729 112 move @107 face @16 pitch 0.14
+input 3729 114 move @220 face @90 pitch 0.04
+input 3730 112 face @16 pitch 0.14 forge.aim
+input 3732 112 move @107 face @16 pitch 0.14
+input 3733 112 face @16 pitch 0.14 forge.aim
+input 3734 114 move @221 face @90 pitch 0.04
+input 3735 112 move @108 face @16 pitch 0.14
+input 3736 112 face @16 pitch 0.14 forge.aim
+input 3737 112 face @17 pitch 0.14 forge.aim
+input 3738 112 move @108 face @17 pitch 0.14
+input 3739 112 face @17 pitch 0.14 forge.aim
+input 3741 112 move @108 face @17 pitch 0.14
+input 3742 112 face @17 pitch 0.14 forge.aim
+input 3744 112 move @109 face @17 pitch 0.12
+input 3745 112 face @17 pitch 0.12 forge.aim
+input 3746 112 face @18 pitch 0.12 forge.aim
+input 3747 112 move @109 face @18 pitch 0.12
+input 3748 112 face @18 pitch 0.12 forge.aim
+input 3749 114 move @221 face @91 pitch 0.04
+input 3750 112 move @110 face @18 pitch 0.14
+input 3751 112 face @18 pitch 0.14 forge.aim
+input 3753 112 move @110 face @18 pitch 0.14
+input 3754 112 face @18 pitch 0.12 forge.aim
+input 3755 112 face @19 pitch 0.12 forge.aim
+input 3755 114 move @221 face @91 pitch 0.02
+input 3756 112 move @110 face @19 pitch 0.12
+input 3757 112 face @19 pitch 0.12 forge.aim
+input 3759 112 move @111 face @19 pitch 0.12
+input 3760 112 face @19 pitch 0.12 forge.aim
+input 3770 114 move @221 face @92 pitch 0.02
+input 3791 114 move @221 face @93 pitch 0.02
+input 3813 114 move @221 face @94
+input 3824 114 move @220 face @94
+input 3833 1 move @179
+input 3835 114 move @220 face @95
+input 3850 1 move @180
+input 3859 114 move @220 face @96
+input 3864 114 move @223 face @96
+input 3879 114 move @300 face @96
+input 3881 114 move @300 face @97
+input 3887 114 move @301 face @97
+input 3892 114 move @302 face @97
+input 3892 1 move @301
+input 3894 114 move @302 face @98
+input 3897 1 move @302
+input 3904 114 move @302 face @99
+input 3914 114 move @303 face @99
+input 3951 114 move @303 face @98
+input 3968 1 move @301
+input 3970 1 move @300
+input 3973 1 move @299
+input 3975 1 move @298
+input 3977 1 move @297
+input 3980 1 move @296
+input 3982 1 move @295
+input 3985 1 move @294
+input 3987 1 move @293
+input 3989 1 move @292
+input 3991 1 move @291
+input 4004 114 move @310 face @98
+input 4007 1 move @290
+input 4014 114 move @312 face @98
+input 4015 114 move @313 face @98
+input 4016 114 move @315 face @98
+input 4017 114 move @317 face @98
+input 4018 114 move @318 face @98
+input 4019 114 move @319 face @98
+input 4020 114 move @321 face @98
+input 4021 114 move @322 face @98
+input 4022 114 move @324 face @98
+input 4024 114 move @348 face @98
+input 4035 114 move @349 face @98
+input 4038 114 move @350 face @98
+input 4040 1 move @271
+input 4041 114 move @351 face @98
+input 4042 114 move @351 face @98 pitch -0.02
+input 4049 114 move @358 face @98 pitch -0.02
+input 4066 114 move @358 face @99 pitch -0.02
+input 4084 114 move @359 face @99 pitch -0.02
+input 4090 114 move @359 face @100 pitch -0.02
+input 4094 1 move @270
+input 4110 114 move @359 face @101 pitch -0.02
+input 4117 1 move @314
+input 4119 114 move @359 face @101 pitch -0.04
+input 4127 114 move @359 face @102 pitch -0.04
+input 4136 114 move @359 face @101 pitch -0.04
+input 4145 114 move @0 face @101 pitch -0.04
+input 4183 114 move @0 face @101 pitch -0.06
+input 4193 114 move @0 face @100 pitch -0.06
+input 4221 114 move @23 face @100 pitch -0.06
+input 4232 114 move @23 face @99 pitch -0.06
+input 4236 114 move @23 face @99 pitch -0.08
+input 4255 114 move @23 face @98 pitch -0.08
+input 4269 114 move @23 face @97 pitch -0.08
+input 4282 114 move @23 face @96 pitch -0.08
+input 4295 114 move @23 face @95 pitch -0.08
+input 4307 114 move @23 face @94 pitch -0.08
+input 4308 1 move @315
+input 4318 114 move @23 face @93 pitch -0.08
+input 4329 114 move @23 face @92 pitch -0.08
+input 4340 114 move @23 face @91 pitch -0.08
+input 4345 1 move @323
+input 4350 114 move @23 face @90 pitch -0.08
+input 4359 114 move @23 face @89 pitch -0.08
+input 4368 114 move @23 face @88 pitch -0.08
+input 4376 114 move @23 face @87 pitch -0.1
+input 4384 114 move @23 face @86 pitch -0.1
+input 4392 114 move @23 face @85 pitch -0.1
+input 4400 114 move @23 face @84 pitch -0.1
+input 4407 114 move @23 face @83 pitch -0.1
+input 4414 114 move @23 face @82 pitch -0.1
+input 4422 114 move @23 face @81 pitch -0.1
+input 4429 114 move @23 face @80 pitch -0.1
+input 4436 114 move @23 face @79 pitch -0.1
+input 4442 114 move @23 face @78 pitch -0.1
+input 4449 114 move @23 face @77 pitch -0.1
+input 4456 114 move @23 face @76 pitch -0.1
+input 4462 114 move @23 face @75 pitch -0.1
+input 4469 114 move @23 face @74 pitch -0.1
+input 4475 114 move @23 face @73 pitch -0.1
+input 4477 1 move @322
+input 4478 1
+input 4481 114 move @23 face @72 pitch -0.1
+input 4487 114 move @23 face @71 pitch -0.1
+input 4578 1 move @0
+input 4593 114 move @23 face @70 pitch -0.1
+input 4600 114 move @23 face @69 pitch -0.1
+input 4606 114 move @23 face @68 pitch -0.1
+input 4612 114 move @23 face @67 pitch -0.1
+input 4619 114 move @23 face @66 pitch -0.1
+input 4625 114 move @23 face @65 pitch -0.1
+input 4629 1 move @359
+input 4632 114 move @23 face @64 pitch -0.1
+input 4638 114 move @23 face @63 pitch -0.1
+input 4645 114 move @23 face @62 pitch -0.1
+input 4652 114 move @23 face @61 pitch -0.1
+input 4659 114 move @23 face @60 pitch -0.1
+input 4666 114 move @23 face @59 pitch -0.1
+input 4671 1 face @24.5 pitch -0.016 arms.attack
+input 4672 118 move @180 face @205 run
+input 4672 1 face @24.5 pitch -0.016
+input 4673 1 face @24.6 pitch -0.016
+input 4674 114 move @23 face @58 pitch -0.1
+input 4677 118 move @181 face @205 run
+input 4677 1 face @24.8 pitch -0.016
+input 4681 114 move @23 face @57 pitch -0.1
+input 4681 1 face @25 pitch -0.016
+input 4685 1 face @25.3 pitch -0.016 arms.attack
+input 4686 118 face @205
+input 4686 1 face @25.3 pitch -0.016
+input 4687 1 face @335.3 pitch -0.016
+input 4688 118 face @206
+input 4698 118 move @182 face @206 run
+input 4699 1 face @335.3 pitch -0.016 arms.attack
+input 4700 117 move @180 face @155 run
+input 4700 1 face @335.3 pitch -0.016
+input 4705 117 move @179 face @155 run
+input 4707 1 face @335.2 pitch -0.016
+input 4709 1 face @335 pitch -0.016
+input 4711 1 face @334.9 pitch -0.016
+input 4713 1 face @334.7 pitch -0.016 arms.attack
+input 4714 117 face @155
+input 4714 1 face @334.7 pitch -0.016
+input 4715 1
+input 4716 117 face @154
+input 4726 117 move @178 face @154 run
+input 4775 1 move @334
+input 4782 118 move @182 face @207 run
+input 4792 114 move @23 face @56 pitch -0.1
+input 4792 118 move @182 face @208 run
+input 4794 118 move @184 face @208 run
+input 4799 114 move @23 face @55 pitch -0.1
+input 4801 118 move @184 face @209 run
+input 4803 118 move @185 face @209 run
+input 4805 114 move @23 face @54 pitch -0.1
+input 4809 118 move @185 face @210 run
+input 4811 118 move @186 face @210 run
+input 4812 114 move @23 face @53 pitch -0.1
+input 4818 118 move @186 face @211 run
+input 4819 114 move @23 face @52 pitch -0.1
+input 4820 118 move @187 face @211 run
+input 4825 114 move @23 face @51 pitch -0.1
+input 4826 118 move @187 face @212 run
+input 4828 118 move @188 face @212 run
+input 4832 114 move @23 face @50 pitch -0.1
+input 4834 118 move @188 face @213 run
+input 4836 118 move @189 face @213 run
+input 4839 114 move @23 face @49 pitch -0.1
+input 4842 118 move @189 face @214 run
+input 4844 118 move @190 face @214 run
+input 4846 114 move @23 face @48 pitch -0.1
+input 4848 114 move @23 face @48 pitch -0.08
+input 4850 118 move @190 face @215 run
+input 4853 114 move @23 face @47 pitch -0.08
+input 4858 118 move @190 face @216 run
+input 4859 118 move @192 face @216 run
+input 4860 114 move @23 face @46 pitch -0.08
+input 4865 118 move @192 face @217 run
+input 4867 114 move @23 face @45 pitch -0.08
+input 4874 114 move @23 face @44 pitch -0.08
+input 4882 114 move @23 face @43 pitch -0.08
+input 4889 114 move @23 face @42 pitch -0.08
+input 4893 116 move @133 face @157 run
+input 4893 1 face @336.9 pitch -0.021 arms.attack
+input 4894 116 face @157
+input 4894 1 face @336.9 pitch -0.021
+input 4896 114 move @23 face @41 pitch -0.08
+input 4904 114 move @23 face @40 pitch -0.08
+input 4906 116 move @133 face @157 run
+input 4907 1 face @336.9 pitch -0.021 arms.attack
+input 4908 1 face @336.9 pitch -0.021
+input 4911 1 face @337 pitch -0.021
+input 4913 1 face @337.2 pitch -0.021
+input 4915 1 face @337.3 pitch -0.021
+input 4917 1 face @337.5 pitch -0.021
+input 4918 116 move @133 face @158 run
+input 4919 1 face @337.7 pitch -0.021
+input 4921 1 face @338 pitch -0.022
+input 4923 1 face @338.2 pitch -0.022
+input 4925 116 move @133 face @159 run
+input 4925 1 face @338.5 pitch -0.022
+input 4927 116 move @135 face @159 run
+input 4927 1 face @338.8 pitch -0.022
+input 4929 1 face @339 pitch -0.022
+input 4931 1 face @339.3 pitch -0.023
+input 4933 116 move @135 face @160 run
+input 4933 1 face @339.6 pitch -0.023
+input 4935 116 move @136 face @160 run
+input 4935 1 face @339.8 pitch -0.023
+input 4937 1 face @340.1 pitch -0.023
+input 4939 1 face @340.4 pitch -0.024
+input 4940 116 move @136 face @161 run
+input 4941 1 face @340.7 pitch -0.024
+input 4942 116 move @137 face @161 run
+input 4943 1 face @341 pitch -0.024
+input 4945 1 face @341.2 pitch -0.024
+input 4947 116 move @137 face @162 run
+input 4947 1 face @341.5 pitch -0.025
+input 4949 1 face @341.8 pitch -0.025
+input 4951 1 face @342.1 pitch -0.025
+input 4953 1 face @342.4 pitch -0.026
+input 4954 116 move @137 face @163 run
+input 4955 116 move @139 face @163 run
+input 4955 1 face @342.8 pitch -0.026
+input 4957 1 face @343.1 pitch -0.026
+input 4959 1 face @343.4 pitch -0.026
+input 4960 116 move @139 face @164 run
+input 4961 1 face @343.7 pitch -0.027
+input 4962 116 move @140 face @164 run
+input 4963 1 face @344 pitch -0.027
+input 4965 1 face @344.3 pitch -0.027
+input 4967 116 move @140 face @165 run
+input 4967 1 face @344.6 pitch -0.028
+input 4968 116 move @141 face @165 run
+input 4969 1 face @345 pitch -0.028
+input 4971 1 face @345.3 pitch -0.029
+input 4973 116 move @141 face @166 run
+input 4973 1 face @345.6 pitch -0.029
+input 4974 116 move @142 face @166 run
+input 4975 1 face @346 pitch -0.029
+input 4977 1 face @346.3 pitch -0.03
+input 4978 116 move @142 face @167 run
+input 4979 1 face @346.7 pitch -0.03 arms.attack
+input 4980 116 face @167
+input 4980 1 face @346.7 pitch -0.03
+input 4981 1 move @333
+input 4984 116 face @168
+input 4991 116 face @169
+input 4992 116 move @144 face @169 run
+input 4993 116 move @145 face @169 run
+input 5000 114 move @23 face @39 pitch -0.08
+input 5003 116 move @145 face @170 run
+input 5006 116 move @146 face @170 run
+input 5007 114 move @23 face @38 pitch -0.08
+input 5015 114 move @23 face @37 pitch -0.08
+input 5015 116 move @146 face @171 run
+input 5017 116 move @147 face @171 run
+input 5023 114 move @23 face @36 pitch -0.08
+input 5025 116 move @147 face @172 run
+input 5028 116 move @148 face @172 run
+input 5032 114 move @23 face @35 pitch -0.08
+input 5035 116 move @148 face @173 run
+input 5037 116 move @149 face @173 run
+input 5040 114 move @23 face @34 pitch -0.08
+input 5044 116 move @149 face @174 run
+input 5046 116 move @150 face @174 run
+input 5048 114 move @23 face @33 pitch -0.08
+input 5052 116 move @150 face @175 run
+input 5053 116 move @151 face @175 run
+input 5057 114 move @23 face @32 pitch -0.08
+input 5059 116 move @151 face @176 run
+input 5061 116 move @152 face @176 run
+input 5066 114 move @23 face @31 pitch -0.08
+input 5066 116 move @152 face @177 run
+input 5067 116 move @153 face @177 run
+input 5072 116 move @153 face @178 run
+input 5073 116 move @154 face @178 run
+input 5075 114 move @23 face @30 pitch -0.08
+input 5078 116 move @154 face @179 run
+input 5079 116 move @155 face @179 run
+input 5083 116 move @155 face @180 run
+input 5084 114 move @23 face @29 pitch -0.08
+input 5084 116 move @156 face @180 run
+input 5088 116 move @156 face @181 run
+input 5093 114 move @23 face @28 pitch -0.08
+input 5093 116 move @156 face @182 run
+input 5094 116 move @158 face @182 run
+input 5097 116 move @158 face @183 run
+input 5098 116 move @159 face @183 run
+input 5101 116 move @159 face @184 run
+input 5103 114 move @23 face @27 pitch -0.08
+input 5105 116 move @159 face @185 run
+input 5106 116 move @161 face @185 run
+input 5109 116 move @162 face @186 run
+input 5112 116 move @162 face @187 run
+input 5113 114 move @23 face @26 pitch -0.08
+input 5115 116 move @162 face @188 run
+input 5116 116 move @164 face @188 run
+input 5118 116 move @164 face @189 run
+input 5119 116 move @165 face @189 run
+input 5121 116 move @165 face @190 run
+input 5122 116 move @166 face @190 run
+input 5123 114 move @23 face @25 pitch -0.08
+input 5124 116 move @166 face @191 run
+input 5125 116 move @167 face @191 run
+input 5127 116 move @168 face @192 run
+input 5129 116 move @168 face @193 run
+input 5132 116 move @170 face @194 run
+input 5134 114 move @23 face @24 pitch -0.08
+input 5134 116 move @170 face @195 run
+input 5137 116 move @172 face @196 run
+input 5139 116 move @173 face @197 run
+input 5141 116 move @174 face @198 run
+input 5143 116 move @175 face @199 run
+input 5144 114 move @23 face @23 pitch -0.08
+input 5145 116 move @176 face @200 run
+input 5147 116 move @176 face @201 run
+input 5149 116 move @178 face @202 run
+input 5150 116 move @178 face @203 run
+input 5151 116 move @179 face @203 run
+input 5152 116 move @179 face @204 run
+input 5153 116 move @180 face @204 run
+input 5154 116 move @181 face @205 run
+input 5155 114 move @23 face @22 pitch -0.08
+input 5156 116 move @206 face @206 jump run
+input 5157 116 move @182 face @207 run
+input 5159 116 move @184 face @208 run
+input 5164 114 move @23 face @22 pitch -0.06
+input 5167 114 move @23 face @21 pitch -0.06
+input 5179 114 move @23 face @20 pitch -0.06
+input 5191 114 move @23 face @19 pitch -0.06
+input 5203 114 move @23 face @18 pitch -0.06
+input 5216 114 move @23 face @17 pitch -0.06
+input 5223 1 move @334
+input 5230 114 move @23 face @16 pitch -0.06
+input 5244 114 move @23 face @15 pitch -0.06
+input 5258 114 move @23 face @14 pitch -0.06
+input 5274 114 move @23 face @13 pitch -0.06
+input 5290 114 move @23 face @12 pitch -0.06
+input 5307 114 move @23 face @11 pitch -0.06
+input 5324 114 move @23 face @10 pitch -0.06
+input 5340 1 face @90.3 pitch -0.018 arms.attack
+input 5341 119 face @270
+input 5341 1 face @90.4 pitch -0.018
+input 5343 114 move @23 face @9 pitch -0.06
+input 5343 119 face @271
+input 5343 1 face @90.5 pitch -0.018
+input 5353 119 move @295 face @271 run
+input 5354 1 face @90.5 pitch -0.018 arms.attack
+input 5355 119 face @271
+input 5355 1 face @90.5 pitch -0.018
+input 5356 1 move @271
+input 5367 119 move @295 face @271 run
+input 5375 114 move @23 face @8 pitch -0.06
+input 5386 114 move @23 face @7 pitch -0.06
+input 5397 114 move @23 face @6 pitch -0.06
+input 5400 1 move @272
+input 5408 114 move @23 face @5 pitch -0.06
+input 5411 1 move @90
+input 5419 114 move @23 face @4 pitch -0.06
+input 5438 114 move @23 face @5 pitch -0.06
+input 5448 1 move @117
+input 5449 114 move @23 face @6 pitch -0.06
+input 5453 119 move @295 face @270 run
+input 5456 119 move @294 face @270 run
+input 5460 114 move @23 face @7 pitch -0.06
+input 5468 119 move @294 face @269 run
+input 5471 114 move @23 face @8 pitch -0.06
+input 5483 114 move @23 face @9 pitch -0.06
+input 5483 119 move @294 face @268 run
+input 5487 119 move @292 face @268 run
+input 5495 114 move @23 face @10 pitch -0.06
+input 5497 119 move @292 face @267 run
+input 5500 119 move @291 face @267 run
+input 5506 114 move @23 face @11 pitch -0.06
+input 5509 1 move @118
+input 5510 119 move @291 face @266 run
+input 5517 114 move @23 face @12 pitch -0.06
+input 5522 119 move @291 face @265 run
+input 5525 119 move @289 face @265 run
+input 5528 114 move @23 face @13 pitch -0.06
+input 5533 1 move @127
+input 5534 119 move @289 face @264 run
+input 5539 114 move @23 face @14 pitch -0.06
+input 5551 114 move @23 face @15 pitch -0.06
+input 5562 114 move @23 face @16 pitch -0.06
+input 5573 114 move @23 face @17 pitch -0.06
+input 5585 114 move @23 face @18 pitch -0.06
+input 5596 114 move @23 face @19 pitch -0.06
+input 5606 114 move @23 face @20 pitch -0.06
+input 5617 114 move @23 face @21 pitch -0.06
+input 5628 114 move @23 face @22 pitch -0.06
+input 5638 114 move @23 face @23 pitch -0.06
+input 5649 114 move @23 face @24 pitch -0.06
+input 5659 114 move @23 face @25 pitch -0.06
+input 5669 114 move @23 face @26 pitch -0.06
+input 5679 114 move @23 face @27 pitch -0.06
+input 5682 1 move @126
+input 5690 114 move @23 face @28 pitch -0.06
+input 5700 114 move @23 face @29 pitch -0.06
+input 5710 114 move @23 face @30 pitch -0.06
+input 5720 114 move @23 face @31 pitch -0.06
+input 5729 114 move @23 face @32 pitch -0.06
+input 5733 1 move @4
+input 5734 1 move @3
+input 5735 1 move @2
+input 5737 1 move @0
+input 5740 114 move @23 face @33 pitch -0.06
+input 5740 1 move @359
+input 5765 1 move @358
+input 5769 114 move @23 face @32 pitch -0.06
+input 5774 1
+end 5778 3a12b580

@@ -100,12 +100,24 @@ function wayTo(world: World, self: Entity, memory: Memory, goal: Vec3): Vec3 {
   return toward(at, steps[0]!);
 }
 
-/** The aim at a point from the eyes: where to face (flat), and the pitch (a quarter turn a unit). */
+/**
+ * A way to face, in whole degrees (a brain's input is recorded each time it changes: a face that follows its target by a
+ * tenth of a degree every step made a level's run three times as long to write, for nothing a shot's spread does not
+ * swallow).
+ */
+function steady(way: Vec3): Vec3 {
+  if (way[0] === 0 && way[2] === 0) return way;
+  const a = (Math.round((Math.atan2(way[0], -way[2]) * 180) / Math.PI) * Math.PI) / 180;
+  return [Math.sin(a), 0, -Math.cos(a)];
+}
+
+/** The aim at a point from the eyes: where to face (flat, in whole degrees), and the pitch (a quarter turn a unit, in fiftieths). */
 function aimAt(self: Entity, to: Vec3): PlayerInput {
   const eye = vec3.add(self.transform!.position, [0, EYES, 0]);
   const v = vec3.sub(to, eye);
   const d = Math.hypot(v[0], v[2]);
-  return { face: [v[0] / Math.max(d, 1e-6), 0, v[2] / Math.max(d, 1e-6)], pitch: (Math.atan2(v[1], d) * 180) / Math.PI / 90 };
+  const pitch = (Math.atan2(v[1], d) * 180) / Math.PI / 90;
+  return { face: steady([v[0] / Math.max(d, 1e-6), 0, v[2] / Math.max(d, 1e-6)]), pitch: Math.round(pitch * 50) / 50 };
 }
 
 /** How many monsters aim now (their wind-up under way): the tokens a sentry waits for. */
@@ -178,14 +190,18 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
   const at = self.transform!.position;
   const goal = target.transform!.position;
   const d = flat(at, goal);
-  if (world.tick < ((memory.stagger as number) ?? 0)) return { face: toward(at, goal) };
+  if (world.tick < ((memory.stagger as number) ?? 0)) return { face: steady(toward(at, goal)) };
   const t = toward(at, goal);
   // Within reach: it bites, at the chest (from its low eyes, up).
   if (d < 1.2) {
     const eye = vec3.add(at, [0, 0.2, 0]);
     const chest = vec3.add(goal, [0, 0.2, 0]);
     const pitch = (Math.atan2(chest[1] - eye[1], Math.max(d, 0.3)) * 180) / Math.PI / 90;
-    return { face: d > 0.05 ? t : self.character!.facing, pitch, [FIREARMS_ATTACK]: world.tick >= loadoutOf(self)!.ready };
+    return {
+      face: d > 0.05 ? steady(t) : self.character!.facing,
+      pitch: Math.round(pitch * 50) / 50,
+      [FIREARMS_ATTACK]: world.tick >= loadoutOf(self)!.ready,
+    };
   }
   // A leap: within its band, every two seconds at most.
   if (
@@ -195,7 +211,7 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
     world.tick >= ((memory.reactAt as number) ?? 0)
   ) {
     memory.leapAt = world.tick + 120;
-    return { move: t, run: true, jump: true, face: t };
+    return { move: steady(t), run: true, jump: true, face: steady(t) };
   }
   // Round to its side while far, straight in when near.
   const side = self.id % 2 === 0 ? 1 : -1;
@@ -203,7 +219,7 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
   const way = d > 6 ? wayTo(world, self, memory, goal) : t;
   const move: Vec3 = [way[0] - way[2] * side * bend, 0, way[2] + way[0] * side * bend];
   const len = Math.hypot(move[0], move[2]) || 1;
-  return { move: [move[0] / len, 0, move[2] / len], run: true, face: t };
+  return { move: steady([move[0] / len, 0, move[2] / len]), run: true, face: steady(t) };
 };
 
 /** The forge's brains, by the names its monsters' `brain` components give. */

@@ -4,6 +4,7 @@ export { NO_FEEL, SWUNG, type Feel, type FiredSound, type ProjectileFeel, type W
 export type { GameButton } from './player';
 export { mountConsole, type GameConsole, type ConsoleOptions } from './console';
 export type { Frame, GamePage, Piece, Stage } from './page';
+export { HIT_STOP_MOST } from './page';
 export { GHOST_PREFIX, REPLAY_PREFIX, replayFromFragment, replayToFragment } from './replay-link';
 export { openDialog, type DialogOptions } from './dialog';
 export { mountHud, type Hud, type HudItem } from './hud';

@@ -80,7 +80,22 @@ export interface GamePage {
   hold(): () => void;
   /** Whether a panel holds them now. */
   readonly held: boolean;
+  /**
+   * (The forge's S4b) A HIT STOP: the picture held for `ms` (at most `HIT_STOP_MOST`), the steps going on (the research:
+   * "10 to 20 ms on heavy hits, in the view, never the step"). The game says which hits are heavy and for how long (a
+   * piece's `event`); a longer one asked while one holds stretches it, a shorter one does not shorten it.
+   */
+  hitStop(ms: number): void;
+  /**
+   * (The forge's S4b) HOLDS THE WORLD'S STEPS while something the page needs is made (a level's light, worked out apart:
+   * the architect's), the picture still drawn and a word on it (`page.preparing`): a level starts once it is ready, its
+   * clock and its monsters with it. Call what it returns once it is; several can hold at once.
+   */
+  prepare(): () => void;
 }
+
+/** The longest hit stop a page holds its picture for (ms): longer, it is a hitch, not a hit. */
+export const HIT_STOP_MOST = 100;
 
 /** What moves the camera besides the camera piece, asked during a frame (stage 5.5g: `Stage.effects`). */
 export interface CameraEffects {

@@ -25,6 +25,11 @@ import type { Ragdoll } from './ragdoll';
 /** A copy of a model, ready to draw, and the animations it plays. */
 export interface ModelInstance {
   readonly object: THREE.Object3D;
+  /**
+   * (The forge's S4b) Its two looks, if it has a far one: the meshes under a node named `…_far` (a light mesh on the
+   * same skeleton) and the rest; which one shows (`showLook`, by the tier's `looks.far`).
+   */
+  readonly looks: { readonly near: readonly THREE.Object3D[]; readonly far: readonly THREE.Object3D[]; farShown: boolean } | null;
   readonly mixer: THREE.AnimationMixer;
   readonly actions: ReadonlyMap<string, THREE.AnimationAction>;
   /** How it moves (stage 2e2: locomotion.ts), from one frame to the next. */
@@ -195,6 +200,7 @@ export function modelInstance(model: { scene: THREE.Object3D; clips: readonly TH
   if (!paths) pathsOf.set(model.clips, (paths = footPaths(object, mixer, actions)));
   return {
     object,
+    looks: looksOf(object),
     mixer,
     actions,
     gait: newGait({ flip: length('flip', 0.45), land: length('land', 0.3) }),
@@ -214,6 +220,30 @@ export function modelInstance(model: { scene: THREE.Object3D; clips: readonly TH
     aim: { pitch: 0, spine: object.getObjectByName('spine') ?? null, head: object.getObjectByName('head') ?? null },
     playing: null,
   };
+}
+
+/** Its meshes in two looks: those under a node named `…_far`, and the rest (null if it has no far look). */
+function looksOf(object: THREE.Object3D): ModelInstance['looks'] {
+  const near: THREE.Object3D[] = [];
+  const far: THREE.Object3D[] = [];
+  object.traverse((o) => {
+    if (!(o as THREE.Mesh).isMesh) return;
+    let farOne = false;
+    for (let p: THREE.Object3D | null = o; p && p !== object; p = p.parent) if (p.name.endsWith('_far')) farOne = true;
+    (farOne ? far : near).push(o);
+  });
+  if (far.length === 0) return null;
+  for (const o of far) o.visible = false;
+  return { near, far, farShown: false };
+}
+
+/** Shows a model's far look (`far`) or its near one, if it has two. */
+export function showLook(model: ModelInstance, far: boolean) {
+  const looks = model.looks;
+  if (!looks || looks.farShown === far) return;
+  looks.farShown = far;
+  for (const o of looks.near) o.visible = !far;
+  for (const o of looks.far) o.visible = far;
 }
 
 /**

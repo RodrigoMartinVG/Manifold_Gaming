@@ -13,7 +13,7 @@ import {
 import type { VariableInfo } from '@manifold/commands';
 import { surroundingsOf } from './hands';
 import { inertialize } from './inertia';
-import { animate, flinch, motion, turnBody, type ModelInstance, type Models } from './models';
+import { animate, flinch, motion, showLook, turnBody, type ModelInstance, type Models } from './models';
 import { poseRagdoll, startRagdoll, stopRagdoll } from './ragdoll';
 import type { Tools } from './tools';
 import { own, ownMaterial, release } from './owned';
@@ -810,6 +810,8 @@ export function mountBodies(page: GamePage, models: Models, o: { timeScale(): nu
         // `every`, with the time of those it skipped.
         const d = id === hero?.id ? 0 : camera.position.distanceTo(at.set(...t.position));
         const band = page.stage.quality.animation;
+        // (The forge's S4b) Far, its far look if it has one.
+        showLook(model, d > page.stage.quality.looks.far);
         const owed = (skipped.get(id) ?? 0) + time;
         if (d > band.far && (frame + id) % band.every !== 0) {
           skipped.set(id, owed);

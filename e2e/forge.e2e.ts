@@ -38,20 +38,8 @@ test('the forge: rivets fired at the hall’s far wall leave their marks and thr
   test.setTimeout(120_000);
   const list = errors(page);
   const game = page.locator('#game');
-  await page.addInitScript(() => {
-    localStorage.setItem('mg-forge-hint-seen', '1');
-    // Headless Chromium refuses a real pointer lock: this stands in for it (the canvas holds the mouse once clicked).
-    let locked: Element | null = null;
-    Object.defineProperty(Document.prototype, 'pointerLockElement', { get: () => locked, configurable: true });
-    const lock = (to: Element) => {
-      locked = to;
-      document.dispatchEvent(new Event('pointerlockchange'));
-      return Promise.resolve();
-    };
-    Element.prototype.requestPointerLock = function (this: Element) {
-      return lock(this);
-    };
-  });
+  await page.addInitScript(() => localStorage.setItem('mg-forge-hint-seen', '1'));
+  await page.addInitScript(fakeLock);
   // In the hall, beside the lanes (nothing between it and the far wall, 26 m ahead).
   await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+4.5+1+-20');
   await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
@@ -73,5 +61,81 @@ test('the forge: rivets fired at the hall’s far wall leave their marks and thr
   await expect(page.locator('.mg-hud')).toContainText('remachadora 9/36');
   await expect.poll(async () => Number(await game.getAttribute('data-marks'))).toBeGreaterThanOrEqual(3);
   await expect.poll(async () => Number(await game.getAttribute('data-casings'))).toBeGreaterThanOrEqual(3);
+  expect(list).toEqual([]);
+});
+
+/** Headless Chromium refuses a real pointer lock: this stands in for it (the canvas holds the mouse once clicked). */
+function fakeLock() {
+  let locked: Element | null = null;
+  Object.defineProperty(Document.prototype, 'pointerLockElement', { get: () => locked, configurable: true });
+  const lock = (to: Element) => {
+    locked = to;
+    document.dispatchEvent(new Event('pointerlockchange'));
+    return Promise.resolve();
+  };
+  Element.prototype.requestPointerLock = function (this: Element) {
+    return lock(this);
+  };
+}
+
+/**
+ * (The forge's S4b) THE HIT STOP: the hammer's blow on a target of the range, a heavy hit, holds the picture a moment
+ * (the page's `hitStop`; the steps go on): the page counts it.
+ */
+test('the forge: the hammer’s blow on a target holds the picture a moment', async ({ page }) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.addInitScript(() => localStorage.setItem('mg-forge-hint-seen', '1'));
+  await page.addInitScript(fakeLock);
+  // In the hall, a step and a half from the first lane's target (3, -22), looking at it.
+  await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+3+1+-20.7');
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  const box = (await page.locator('#game canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await afterSteps(page, 20);
+  await page.keyboard.down('KeyX');
+  await afterSteps(page, 4);
+  await page.keyboard.up('KeyX');
+  await expect.poll(async () => Number(await game.getAttribute('data-hit-stops')), { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
+  expect(list).toEqual([]);
+});
+
+/**
+ * (The forge's S4b) LA BOCA, ITS PAGE: reached from the title once the range is behind, its light worked out apart (the
+ * world waiting for it: before, its clock ran through the seconds the light took), its
+ * monsters drawn (the bestiary's piece at work), what its first frame draws within the floor's budget (the sentries far
+ * off in their far look: before it, 349 draws and 72 thousand triangles).
+ */
+test('the forge: La boca from the title, its light worked out, its first frame within the floor’s budget', async ({ page }) => {
+  test.setTimeout(120_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.addInitScript(() => {
+    localStorage.setItem('mg-forge-hint-seen', '1');
+    localStorage.setItem('manifold.forge.progress', JSON.stringify({ version: 1, started: true, reached: 1, best: {} }));
+  });
+  await page.goto('jugar/forja/');
+  await page.getByRole('button', { name: /^Seguir: La boca/ }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-level', 'pithead');
+  // Its steps held while its light is worked out (its clock and its monsters wait for it), given back once it is.
+  await expect(game).toHaveAttribute('data-preparing', 'yes');
+  await expect(page.locator('.mg-preparing')).toHaveText('Preparando el nivel…');
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-preparing', 'no');
+  const clock = (await page.locator('.mg-hud').innerText()).match(/(\d+):(\d+),(\d)/)!;
+  expect(Number(clock[1]) * 60 + Number(clock[2])).toBeLessThan(2);
+  await expect(game).toHaveAttribute('data-aiming', /\d/, { timeout: 30_000 });
+  await expect.poll(async () => Number(await game.getAttribute('data-draws')), { timeout: 30_000 }).toBeGreaterThan(10);
+  const [draws, triangles, most, mostTriangles] = await Promise.all(
+    ['data-draws', 'data-triangles', 'data-budget-draws', 'data-budget-triangles'].map(async (a) =>
+      Number(await game.getAttribute(a)),
+    ),
+  );
+  expect(draws).toBeLessThanOrEqual(most!);
+  expect(triangles).toBeLessThanOrEqual(mostTriangles!);
   expect(list).toEqual([]);
 });

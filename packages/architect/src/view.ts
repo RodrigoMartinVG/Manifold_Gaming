@@ -234,6 +234,16 @@ export function mountStructures(page: GamePage): Piece {
   // is let go).
   let baker: Worker | null = null;
   let asks = 0;
+  /**
+   * (The forge's S4b) A new world's steps held while its light is worked out (`page.prepare`: its clock and its monsters
+   * wait for it), given back when the last of its structures' light comes; how many are still to come.
+   */
+  let holding: (() => void) | null = null;
+  let pending = 0;
+  const release = () => {
+    holding?.();
+    holding = null;
+  };
 
   const clear = () => {
     for (const g of groups) {
@@ -288,6 +298,8 @@ export function mountStructures(page: GamePage): Piece {
     world = w;
     const asked = ++asks;
     page.container.dataset.baked = 'no';
+    pending = structuresIn(w).length;
+    if (pending === 0) release();
     const still = stillLamps(w);
     bakedKeys = new Set();
     const sky = skyOf(scene);
@@ -310,7 +322,11 @@ export function mountStructures(page: GamePage): Piece {
         scene.add(mesh);
         movers.set(e.id, { mesh, was: new THREE.Vector3(...e.transform!.position), box });
       }
-      baker ??= new Worker(new URL('./bake-worker.ts', import.meta.url), { type: 'module' });
+      if (!baker) {
+        baker = new Worker(new URL('./bake-worker.ts', import.meta.url), { type: 'module' });
+        // (A worker that fails gives the steps back: the level plays with its lamps alone.)
+        baker.addEventListener('error', release);
+      }
       const ask: BakeAsk = { id: asked, lines: [...lines], at: [...at], lamps: still.lamps, sky };
       const answer = (e: MessageEvent<{ id: number; layout: Layout; light: Float32Array; rays: number; ms: number }>) => {
         if (e.data.id !== asked) return;
@@ -329,6 +345,7 @@ export function mountStructures(page: GamePage): Piece {
         page.container.dataset.bakeMs = e.data.ms.toFixed(0);
         page.container.dataset.bakeRays = String(e.data.rays);
         page.container.dataset.baked = 'yes';
+        if (--pending <= 0) release();
       };
       baker.addEventListener('message', answer);
       baker.postMessage(ask);
@@ -351,13 +368,18 @@ export function mountStructures(page: GamePage): Piece {
     },
     frame({ world: w, alpha }) {
       // (Its first frames: the lights' piece sets the sky's light; the light is worked out once it has.)
-      if (w !== world) waited = 0;
+      if (w !== world) {
+        waited = 0;
+        // (A level started again keeps the light it had: nothing to wait for.)
+        if (!holding && structuresIn(w).length > 0 && signature(w) !== drawn) holding = page.prepare();
+      }
       if (waited < 2) {
         waited++;
         world = w;
         return;
       }
       if (signature(w) !== drawn) collect(w);
+      else if (pending <= 0) release();
       // Which of the pool's real lights the atlas already has (a still lamp): those, masked; the rest light the faces.
       const lit = page.stage.lights.lit;
       for (let i = 0; i < mask.mgDynamic.value.length; i++) mask.mgDynamic.value[i] = lit[i] && bakedKeys.has(lit[i]!) ? 0 : 1;
@@ -369,6 +391,7 @@ export function mountStructures(page: GamePage): Piece {
     },
     stop() {
       clear();
+      release();
       baker?.terminate();
       baker = null;
     },

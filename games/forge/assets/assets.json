@@ -3,5 +3,15 @@
     "what": "The forge's weapons (the forge's S3b): the hammer, the riveter and the scattergun, each as it lies on a rack and as it is held in first person (the delver's gloved hands on it), their moving parts as children (the pump, the shell, the piston, the head, the bolt). Beside it, firearms.json: each one's box, triangles and parts.",
     "madeBy": "art/firearms.py",
     "sha256": "3ea3e656660a418efaa1cd5579c6efafe99cd4210baf5f1ecccb6aa0468dff4b"
+  },
+  "sentry.glb": {
+    "what": "The sentry (the forge's S4b): one of the guild's machines, on the mannequin's skeleton with its every animation, dressed as an automaton: a riveted cowl with one glass eye, a boiler and its flues on its back, shoulder plates and pistons, a triple-barrelled riveter on its right shoulder, a clamp for a hand: one mesh skinned to the skeleton, one draw a material; and its far look, the same in plain boxes (`sentry_far`). Its painted plates the material `body` (tinted with its steel).",
+    "madeBy": "art/sentry.py",
+    "sha256": "019c77279af908efd7a8b137bf1b3d8576166ddbcabd3326fbd77edc6d7d9208"
+  },
+  "foundry.glb": {
+    "what": "The foundry's pieces (the forge's S4b): the crawler of the slag (one mesh on seven bones: its body's, each leg's at its hip), the barrel of fuel and the crate. Beside it, foundry.json: the crawler's hips and reach, each piece's size and triangles.",
+    "madeBy": "art/foundry.py",
+    "sha256": "26bc70b16a1c753a8c64254ac67f6deb740064bbc9f9204792297d394bf4ae14"
   }
 }

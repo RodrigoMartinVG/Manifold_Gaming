@@ -107,3 +107,20 @@ describe('the forge’s range (the forge’s S3)', () => {
     r.world().dispose();
   });
 });
+
+/**
+ * (The forge's S4b) ITS LEVELS IN THE ORDER THEY ARE PLAYED: with La boca beside the range, the range first in the
+ * alphabet no more, the level built when none is asked for is still the range, and a delve's `place` its level's in the
+ * run (by name, La boca took both, and the range's reference replay changed hash for nothing).
+ */
+describe('the forge’s levels, in the order they are played (the forge’s S4b)', () => {
+  test('the range built when none is asked for; each delve’s place its level’s in the run', () => {
+    const first = drive(FORGE_CARTRIDGE, '');
+    expect(first.world().origin?.title).toBe('The range');
+    expect(delveOf(first.me())!.place).toBe(0);
+    first.world().dispose();
+    const second = drive(FORGE_CARTRIDGE, 'forge.level pithead');
+    expect(delveOf(second.me())!.place).toBe(1);
+    second.world().dispose();
+  });
+});

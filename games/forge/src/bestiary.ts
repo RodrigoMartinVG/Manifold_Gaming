@@ -23,6 +23,8 @@ export type Foe = { kind: FoeKind; deaf: boolean };
 export const FOE = 'forge.foe';
 export const foeOf = (e: Entity) => component<Foe>(e, FOE);
 export const SENTRY_BRAIN = 'forge.sentry';
+/** (The forge's S4b) The sentry's model (`art/sentry.py`); the crawler has no appearance: the forge's view draws it, its legs walking (`bestiary-view.ts`). */
+export const SENTRY_MODEL = 'forge.sentry';
 export const CRAWLER_BRAIN = 'forge.crawler';
 /** The input a monster holds while it aims (its wind-up, seen and heard before it fires). */
 export const AIM = 'forge.aim';
@@ -89,7 +91,7 @@ export function makeSentry(world: World, player: number, at: Vec3, facing: Vec3,
       ...parts.character,
       movement: { ...parts.character.movement, walk: { ...parts.character.movement?.walk, speed: n.walk, run: n.run } },
     },
-    appearance: parts.appearance,
+    appearance: { ...parts.appearance, model: SENTRY_MODEL },
     health: { most: n.health },
     brain: { name: SENTRY_BRAIN, route: null },
     game: { [LOADOUT]: loadout(BESTIARY_ARMORY, ['sentry_rivets'], {}) },
@@ -98,7 +100,7 @@ export function makeSentry(world: World, player: number, at: Vec3, facing: Vec3,
   return e;
 }
 
-/** A crawler where its zone is: low, dark, its slag glowing. */
+/** A crawler where its zone is: low, dark, its slag glowing (drawn by the forge's view, `bestiary-view.ts`: no appearance). */
 export function makeCrawler(world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean): Entity {
   const n = BESTIARY.crawler;
   const e = world.createEntity({
@@ -109,7 +111,6 @@ export function makeCrawler(world: World, player: number, at: Vec3, facing: Vec3
       facing: [...facing],
       movement: { walk: { speed: n.walk, run: n.run, acceleration: 34 }, jump: { speed: 4.2 } },
     },
-    appearance: { shape: 'capsule', size: [0.72, 0.96, 0.72], color: 0x4a2a1c },
     health: { most: n.health },
     brain: { name: CRAWLER_BRAIN, route: null },
     game: { [LOADOUT]: loadout(BESTIARY_ARMORY, ['crawler_bite'], {}) },

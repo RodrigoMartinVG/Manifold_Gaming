@@ -25,3 +25,5 @@ e2e/architect-picture.json
 
 # Written by art/firearms.py (the forge's S3b), compared byte for byte by art:check
 games/forge/assets/firearms.json
+# Written by art/foundry.py (the forge's S4b), compared byte for byte by art:check
+games/forge/assets/foundry.json

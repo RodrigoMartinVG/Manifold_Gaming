@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Event, World } from '@manifold/core';
 import type { GamePage, Piece } from '@manifold/presentation';
+import { foeOf } from './bestiary';
 import { delverIn } from './rules';
 
 /**
@@ -12,9 +13,14 @@ import { delverIn } from './rules';
  *     oldest let go first);
  *   - **where a hit came from:** a red mark at the edge of the screen, turned toward whoever hurt the delver (ahead, at
  *     the top; behind, at the bottom), stronger the harder the hit, fading in a second (`data-hurt-from`: its turn);
- *   - **quicksave and quickload:** F5 keeps this moment (the console's `snapshot`), F9 goes back to it.
+ *   - **quicksave and quickload:** F5 keeps this moment (the console's `snapshot`), F9 goes back to it;
+ *   - **(S4b) hit stop:** the picture held a moment (the page's `hitStop`, never the step) when the delver lands a heavy
+ *     hit (`HIT_STOP.heavy` or more in one step: the hammer's blow, the scattergun's blast up close) and a little longer
+ *     when it fells a foe (`data-hit-stops`: how many).
  */
 export const CASINGS = { most: 48, rest: 0.35, gravity: 9.8 } as const;
+/** The hit stop: what one step's hits must add up to (`heavy`), and how long the picture holds (ms): a heavy hit, a foe felled. */
+export const HIT_STOP = { heavy: 30, hit: 20, felled: 35 } as const;
 
 interface Casing {
   index: number;
@@ -108,6 +114,13 @@ export function mountForgeFeel(page: GamePage): Piece {
   from.append(arc);
   page.container.append(from);
   let shown = 0;
+  /** The delver's hits this step (the hit stop's sum), and which step that is. */
+  let struck = { tick: -1, sum: 0 };
+  let stops = 0;
+  const stop = (ms: number) => {
+    page.hitStop(ms);
+    page.container.dataset.hitStops = String(++stops);
+  };
 
   const key = (e: KeyboardEvent) => {
     if (e.code === 'F5' || e.code === 'F9') {
@@ -126,6 +139,16 @@ export function mountForgeFeel(page: GamePage): Piece {
         if (ev.kind.startsWith('riveter')) eject(w, rivetCasing);
         // (The scattergun's shell, as its pump goes back: a third of a second on.)
         if (ev.kind.startsWith('scattergun')) pending.push({ at: clock + 0.3, mesh: shellCasing });
+      }
+      if (ev.type === 'hurt' && ev.from === me.id && ev.target !== me.id) {
+        if (struck.tick !== w.tick) struck = { tick: w.tick, sum: 0 };
+        const was = struck.sum;
+        struck.sum += ev.amount;
+        if (was < HIT_STOP.heavy && struck.sum >= HIT_STOP.heavy) stop(HIT_STOP.hit);
+      }
+      if (ev.type === 'down' && ev.from === me.id && ev.target !== me.id) {
+        const target = w.entities.get(ev.target);
+        if (target && foeOf(target)) stop(HIT_STOP.felled);
       }
       if (ev.type === 'hurt' && ev.target === me.id && ev.from !== null && ev.from !== me.id) {
         const source = w.entities.get(ev.from)?.transform?.position;

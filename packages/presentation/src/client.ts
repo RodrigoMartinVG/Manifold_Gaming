@@ -12,7 +12,7 @@ import { createAssets } from './assets';
 import { loadModels } from './models';
 import { createMatch } from './match';
 import { mountNotices } from './notices';
-import type { Frame, GamePage, Piece } from './page';
+import { HIT_STOP_MOST, overlay, type Frame, type GamePage, type Piece } from './page';
 import { createCosmeticPhysics } from './cosmetic';
 import { createScope, type Scope } from './scope';
 import { createEntityIndex } from './entities';
@@ -173,6 +173,26 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
   const words = sayer(tables, language);
   /** How many panels hold the keys now (a menu, a dialogue box). */
   let holding = 0;
+  /** Until when the picture is held (a hit stop, `performance.now()`'s ms). */
+  let stopUntil = 0;
+  /** How many hold the world's steps while the page makes what it needs (`prepare`), and the word shown meanwhile. */
+  let preparing = 0;
+  const preparingNote = overlay(container, 'mg-preparing', {
+    position: 'absolute',
+    left: '50%',
+    bottom: '18%',
+    transform: 'translateX(-50%)',
+    padding: '6px 14px',
+    borderRadius: '4px',
+    background: 'rgba(0,0,0,0.55)',
+    color: '#f0e6d2',
+    font: '600 15px system-ui, sans-serif',
+    pointerEvents: 'none',
+  });
+  const prepared = () => {
+    preparingNote.hidden = preparing === 0;
+    container.dataset.preparing = preparing > 0 ? 'yes' : 'no';
+  };
 
   /**
    * What the room does after its first step (stage 3j: the lines after a recipe's `wait`): done again
@@ -260,6 +280,20 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
     },
     get held() {
       return holding > 0;
+    },
+    hitStop(ms) {
+      stopUntil = Math.max(stopUntil, performance.now() + Math.min(Math.max(0, ms), HIT_STOP_MOST));
+    },
+    prepare() {
+      preparing++;
+      preparingNote.textContent = page.words('page.preparing');
+      prepared();
+      let given = false;
+      return () => {
+        if (!given) preparing--;
+        given = true;
+        prepared();
+      };
     },
   };
 
@@ -378,9 +412,12 @@ export function mount(cartridge: Cartridge, container: HTMLElement, o: MountOpti
     last = now;
     const before: Frame = { now, dt, alpha: 1, world: match.session.world, hero: page.player() };
     pieceCalls.call('beforeSteps', before);
-    match.advance(dt);
+    // (The forge's S4b) While the page makes what it needs (`prepare`), the world waits.
+    if (preparing === 0) match.advance(dt);
     const world = match.session.world;
     for (const ev of world.takeEvents()) pieceCalls.call('event', ev, world);
+    // (The forge's S4b) A hit stop: the picture before it stays on the screen; the steps went on.
+    if (now < stopUntil) return;
     const f: Frame = { now, dt, alpha: match.alpha, world, hero: page.player() };
     pieceCalls.call('frame', f);
     // (At the world's pace, as the debris: paused, they hold; at half speed, half as fast.)

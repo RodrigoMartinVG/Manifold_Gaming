@@ -20,6 +20,7 @@ import { notice, STEPS_PER_SECOND, SHELL_VERSION } from '@manifold/shell/run';
 import { AMMO_GIVEN, AMMO_KINDS, AMMO_MOST, FORGE_ARMORY } from './armory';
 import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeSentry } from './bestiary';
 import { FORGE_BRAINS } from './brains';
+import { breakables, makeBarrel, makeCrate, rememberBreakers } from './breakables';
 
 /**
  * The zones a level of the forge understands (the forge's S3, decision 0038): where the delver comes back to, where one
@@ -44,6 +45,10 @@ export const FORGE_ZONES: ZoneKinds = {
   // abreast), each deaf if `deaf` is 1 (it wakes only on seeing), and only on a skill of at least `skill`.
   sentry: { deaf: 1, skill: 1 },
   crawler: { count: 1, deaf: 1, skill: 1 },
+  // (The forge's S4b) What breaks: a barrel that blows, a crate with what it holds (`loot`: 0 nothing, 1 rivets, 2 shells,
+  // 3 health, 4 armor; `amount`).
+  barrel: {},
+  crate: { loot: 1, amount: 1 },
 };
 
 /** The keys' colors, by a key zone's `color`: the signal each turns on is `key_<color>`. */
@@ -164,7 +169,7 @@ function forgeDamage(world: World, d: Damage): number {
 /** The forge's weapons and its bestiary's, for the firearms' step. */
 const ALL_ARMS = { ...FORGE_ARMORY, ...BESTIARY_ARMORY };
 /** A monster aiming (its wind-up under way, `forge.aim` held): seen (its eye lit) and heard. */
-const AIMING = 'forge.aiming';
+export const AIMING = 'forge.aiming';
 
 /**
  * THE FORGE'S RULES (the forge's S3): a level from its file, its structures' doors and lifts made from their lines; the
@@ -173,8 +178,11 @@ const AIMING = 'forge.aiming';
  * target stands again a second and a half after it fell. The way out (`goal`) ends the level. What fires is the arms
  * library's firearms, with the forge's armory.
  */
-export function createForge(levels: Readonly<Record<string, Level>>): Cartridge {
-  const names = Object.keys(levels);
+export function createForge(levels: Readonly<Record<string, Level>>, order: readonly string[] = []): Cartridge {
+  // Its levels in the order they are played (`order`), then any other (a test's arena) by name: the first is the one built
+  // when none is asked for, and a delve's `place` is its level's in that order (by name, the range lost both once La boca
+  // came before it in the alphabet).
+  const names = [...order.filter((n) => n in levels), ...Object.keys(levels).filter((n) => !order.includes(n))];
   return {
     id: 'forge',
     title: 'The forge',
@@ -228,6 +236,12 @@ export function createForge(levels: Readonly<Record<string, Level>>): Cartridge 
         if (kind === 'armor') world.give(zone, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.15], color: 0x6aa86a });
         if (kind === 'ammo') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.2, 0.25], color: 0xb08a4a });
       }
+      // (The forge's S4b) Its barrels and crates, where their zones are.
+      for (const zone of [...world.with('sensor')]) {
+        if (zone.sensor.kind === 'barrel') makeBarrel(world, zone.transform!.position);
+        if (zone.sensor.kind === 'crate')
+          makeCrate(world, zone.transform!.position, zone.sensor.params.loot?.[0] ?? 0, zone.sensor.params.amount?.[0] ?? 10);
+      }
       // (The forge's S4) Its monsters, each where its zone is, on the skill they ask for at least.
       const skill = Number(registry.value('forge.skill'));
       let player = 100;
@@ -250,6 +264,8 @@ export function createForge(levels: Readonly<Record<string, Level>>): Cartridge 
     },
     onStep(world, events: readonly Event[]) {
       firearms(world, events, ALL_ARMS);
+      rememberBreakers(world, events);
+      breakables(world);
       // (The forge's S4) A monster aiming: its wind-up, kept while it holds `forge.aim`, heard as it begins; at most two at
       // once (the research's attack tokens: those already aiming first, then by who asked first, by id), the world's word
       // on it, so that two brains thinking at the same step cannot both take the last one.

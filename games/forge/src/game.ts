@@ -8,6 +8,7 @@ import { timeIn, type Feel, type Hud, type Theme, type Tool, type ToolPart, type
 import type { Game } from '@manifold/shell';
 import { FORGE_ARMORY } from './armory';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
+import { mountBestiary } from './bestiary-view';
 import { mountForgeFeel } from './feel';
 import { delveOf } from './rules';
 
@@ -21,6 +22,7 @@ export const FORGE_WORDS = {
     'forge.title': 'La forja',
     'forge.tagline': 'Bajá por la ciudad-fragua bajo la montaña y apagá el Corazón.',
     'forge.level.range': 'El polígono',
+    'forge.level.pithead': 'La boca',
     'forge.who.foreman': 'La capataz',
     'forge.open.1':
       'Los Fundidores se fueron hace mucho. Sus máquinas siguen cuidando la forja, y algo despertó en su primer horno.',
@@ -46,6 +48,7 @@ export const FORGE_WORDS = {
     'forge.secret': '¡Un secreto!',
     'forge.tally.secrets': { by: 0, '=0': 'Secretos: ninguno de {1}', other: 'Secretos: {0} de {1}' },
     'forge.tally.struck': { by: 0, other: 'Blancos acertados: {0}' },
+    'forge.tally.felled': { by: 0, other: 'Enemigos: {0} de {1}' },
     'shell.stars': { by: 0, '=0': 'Caíste alguna vez', other: 'Sin caer' },
     'shell.falls': { by: 0, '=0': 'Nunca caíste', one: 'Caíste una vez', other: 'Caíste {0} veces' },
   },
@@ -53,6 +56,7 @@ export const FORGE_WORDS = {
     'forge.title': 'The forge',
     'forge.tagline': 'Go down through the forge-city under the mountain and put out the Heart.',
     'forge.level.range': 'The range',
+    'forge.level.pithead': 'The pithead',
     'forge.who.foreman': 'The forewoman',
     'forge.open.1': 'The founders left long ago. Their machines still keep the forge, and something woke in its first furnace.',
     'forge.open.2': 'Before going down, the range: try the hammer, the riveter, and the armory’s scattergun.',
@@ -77,6 +81,7 @@ export const FORGE_WORDS = {
     'forge.secret': 'a secret!',
     'forge.tally.secrets': { by: 0, '=0': 'Secrets: none of {1}', other: 'Secrets: {0} of {1}' },
     'forge.tally.struck': { by: 0, other: 'Targets struck: {0}' },
+    'forge.tally.felled': { by: 0, other: 'Foes: {0} of {1}' },
     'shell.stars': { by: 0, '=0': 'Went down', other: 'Never down' },
     'shell.falls': { by: 0, '=0': 'Never down', one: 'Down once', other: 'Down {0} times' },
   },
@@ -241,5 +246,5 @@ export const FORGE: Game = {
     { action: LAST, keys: ['KeyQ'], pad: 3 },
     ...Object.keys(FORGE_ARMORY).map((_, k) => ({ action: `arms.slot${k + 1}`, keys: [`Digit${k + 1}`] })),
   ],
-  pieces: [mountStructures, mountMarks, mountForgeFeel],
+  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary],
 };

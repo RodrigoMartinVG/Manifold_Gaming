@@ -277,6 +277,8 @@ export const BAKE = {
   bounce: 0.35,
   /** A room's glow when it says none (its `light`): the least, so nothing is black. */
   glow: 0.06,
+  /** The most texels an atlas has (a level larger than that gets larger texels: `luxelFor`). */
+  texels: 90_000,
   /**
    * How much stronger the sky's fill is, worked out, than three draws it: three's fill lights every face as if it saw
    * the whole sky; here a yard's floor sees part of it (its walls take the rest), and what the sky lights round it
@@ -284,6 +286,26 @@ export const BAKE = {
    */
   sky_gain: 1.8,
 } as const;
+
+/**
+ * A texel's size for these faces (m): a quarter of a metre, larger for a large level so that its atlas keeps to
+ * `BAKE.texels` texels (a room of the Dojo, 0.25; a whole level, about a third of a metre).
+ */
+export function luxelFor(faces: readonly Face[]): number {
+  let area = 0;
+  for (const f of faces) {
+    let [x, y, z] = [0, 0, 0];
+    for (let i = 0; i < f.points.length; i++) {
+      const a = f.points[i]!;
+      const b = f.points[(i + 1) % f.points.length]!;
+      x += (a[1] - b[1]) * (a[2] + b[2]);
+      y += (a[2] - b[2]) * (a[0] + b[0]);
+      z += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    area += Math.hypot(x, y, z) / 2;
+  }
+  return Math.max(0.25, Math.sqrt(area / BAKE.texels));
+}
 
 /** The nearest point of a polygon (2D) to `p`, if `p` is outside it; `p` itself inside. */
 function into(poly: readonly Point[], p: Point): Point {
@@ -360,7 +382,7 @@ export function bakeLight(
   o: { luxel?: number; width?: number; at?: Vec3; occluders?: number } = {},
 ): Baked {
   const at = o.at ?? [0, 0, 0];
-  const luxel = o.luxel ?? 0.25;
+  const luxel = o.luxel ?? luxelFor(faces);
   const layout = layoutLight(faces, luxel, o.width);
   // What stops light: the first `occluders` faces (the structure's own; its trims, after them, are lit but too thin to cast).
   const tris: [Vec3, Vec3, Vec3][] = [];

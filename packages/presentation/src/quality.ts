@@ -33,6 +33,11 @@ export interface Tier {
   /** Sounds playing at once, at most: past it, one fainter than every one playing is not made (a firefight's dozens). */
   readonly voices: number;
   /**
+   * (The forge's S4b) Beyond `far` m from the camera, a model that has a far look (its meshes under a node named
+   * `…_far`: models.ts) shows it instead of the rest: a few hundred triangles where a few thousand are a few pixels.
+   */
+  readonly looks: { readonly far: number };
+  /**
    * Bands of a character's animation by its distance from the camera (m): within `near` (and the page's own,
    * always) all of it, its hands and feet finding what is round them by rays; within `far`, its animations
    * without the rays; beyond, its animations a frame in `every`, with the time of those it skipped.
@@ -53,6 +58,7 @@ export const TIERS = {
     cell: 16,
     shadows: false,
     voices: 32,
+    looks: { far: 18 },
     animation: { near: 15, far: 40, every: 3 },
   },
   /**
@@ -71,6 +77,7 @@ export const TIERS = {
     cell: 16,
     shadows: false,
     voices: 48,
+    looks: { far: 45 },
     animation: { near: 30, far: 80, every: 2 },
   },
 } as const satisfies Record<string, Tier>;
