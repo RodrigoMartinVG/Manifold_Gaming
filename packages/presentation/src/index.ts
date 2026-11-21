@@ -7,7 +7,7 @@ export type { Frame, GamePage, Piece, Stage } from './page';
 export { GHOST_PREFIX, REPLAY_PREFIX, replayFromFragment, replayToFragment } from './replay-link';
 export { openDialog, type DialogOptions } from './dialog';
 export { mountHud, type Hud, type HudItem } from './hud';
-export type { Tool, Tools } from './tools';
+export type { Tool, ToolPart, Tools } from './tools';
 export { SETTINGS, type Setting } from './settings';
 export { storage, type Saved } from './storage';
 export { createMixer, type Channel, type Mixer } from './mixer';

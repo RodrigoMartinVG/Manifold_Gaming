@@ -24,7 +24,7 @@
     "test:watch": "vitest",
     "perf": "vitest run --config vitest.perf.config.ts",
     "references": "vitest run --project playthroughs references/ --update",
-    "art": "npm run art:mannequin && npm run art:door && npm run art:lamp && npm run art:kit && npm run art:weapons && npm run art:trees && npm run art:knight && npm run art:stag && npm run art:canopy && npm run art:spring && npm run art:fairy && npm run art:surfaces",
+    "art": "npm run art:mannequin && npm run art:door && npm run art:lamp && npm run art:kit && npm run art:weapons && npm run art:trees && npm run art:knight && npm run art:stag && npm run art:canopy && npm run art:spring && npm run art:fairy && npm run art:surfaces && npm run art:firearms",
     "art:check": "node scripts/art-check.mjs",
     "art:hashes": "node scripts/art-check.mjs --hashes",
     "art:mannequin": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} --background --factory-startup --python art/mannequin.py -- packages/character/assets/mannequin.glb",
@@ -39,6 +39,7 @@
     "art:fairy": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} --background --factory-startup --python art/fairy.py -- packages/forest/assets/fairy.glb",
     "art:weapons": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} --background --factory-startup --python art/weapons.py -- packages/arms/assets/weapons.glb",
     "art:surfaces": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} --background --factory-startup --python art/surfaces.py -- packages/architect/assets/surfaces.glb",
+    "art:firearms": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} --background --factory-startup --python art/firearms.py -- games/forge/assets/firearms.glb",
     "e2e": "playwright test",
     "verify": "npm run check && npm run lint && npm run format:check && npm run test:all && npm run perf",
     "serve:site": "vite preview --outDir site/dist --base /Manifold_Gaming/ --port 4321 --strictPort"

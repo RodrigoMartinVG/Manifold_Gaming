@@ -28,6 +28,20 @@ export interface Tool {
    * box once it loaded: made to fit the box (`size`, centered on its origin, along it its +Z).
    */
   model?: string;
+  /**
+   * (The forge's S3b) ITS MOVING PARTS, as the game poses them from what the world has (a pump slid back after a shot,
+   * a shell going in, a hammer's piston drawn back as it charges): each a child of its model named `<model's node>_<part>`,
+   * moved from where its model has it, along its tool (m, its +Z), up (m) and turned about its across (degrees). Only the
+   * view, and only what the model names: one it does not have is let be.
+   */
+  parts?: Readonly<Record<string, ToolPart>>;
+}
+
+/** A moving part's pose: along its tool and up from where it rests (m), turned about its across (degrees). */
+export interface ToolPart {
+  readonly along?: number;
+  readonly up?: number;
+  readonly turn?: number;
 }
 
 /** What each character carries, as a game says it (mount's `tools`). */
@@ -43,6 +57,33 @@ export interface ToolPose {
   model?: string;
   muzzle: THREE.Vector3;
   grips: { R: THREE.Vector3; L: THREE.Vector3 | null };
+  /** (The forge's S3b) Its moving parts' poses, as its tool says them. */
+  parts?: Readonly<Record<string, ToolPart>>;
+}
+
+/**
+ * (The forge's S3b) POSES A MODEL'S MOVING PARTS: each child named `<…>_<part>` the tool poses, moved from where it rests
+ * (kept on it the first time), the others where they rest.
+ */
+export function poseParts(model: THREE.Object3D, parts: Readonly<Record<string, ToolPart>> | undefined) {
+  model.traverse((child) => {
+    const name = child.name.slice(child.name.lastIndexOf('_') + 1);
+    if (child === model || !child.name.includes('_')) return;
+    const rest = (child.userData.rest ??= { position: child.position.clone(), quaternion: child.quaternion.clone() }) as {
+      position: THREE.Vector3;
+      quaternion: THREE.Quaternion;
+    };
+    const p = parts?.[name];
+    child.position.copy(rest.position);
+    child.quaternion.copy(rest.quaternion);
+    if (!p) return;
+    child.position.z += p.along ?? 0;
+    child.position.y += p.up ?? 0;
+    if (p.turn)
+      child.quaternion.multiply(
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(p.turn)),
+      );
+  });
 }
 
 /** What a model remembers of its tool from one frame to the next: where it was drawn, its sweep and lift as drawn. */
@@ -209,6 +250,7 @@ export function holdTool(
     size: tool.size,
     color: tool.color,
     ...(tool.model ? { model: tool.model } : {}),
+    ...(tool.parts ? { parts: tool.parts } : {}),
     muzzle: back.clone().addScaledVector(direction, tool.size[2]),
     grips: { R: gripR, L: second === undefined ? null : back.clone().addScaledVector(direction, second) },
   });

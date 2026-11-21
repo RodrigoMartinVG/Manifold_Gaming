@@ -1,0 +1,7 @@
+{
+  "firearms.glb": {
+    "what": "The forge's weapons (the forge's S3b): the hammer, the riveter and the scattergun, each as it lies on a rack and as it is held in first person (the delver's gloved hands on it), their moving parts as children (the pump, the shell, the piston, the head, the bolt). Beside it, firearms.json: each one's box, triangles and parts.",
+    "madeBy": "art/firearms.py",
+    "sha256": "3ea3e656660a418efaa1cd5579c6efafe99cd4210baf5f1ecccb6aa0468dff4b"
+  }
+}

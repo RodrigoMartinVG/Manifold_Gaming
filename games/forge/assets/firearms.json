@@ -1,0 +1,39 @@
+{
+  "weapons": {
+    "hammer": {
+      "parts": [
+        "head",
+        "piston"
+      ],
+      "size": [
+        0.14,
+        0.19,
+        0.95
+      ],
+      "triangles": 3456
+    },
+    "riveter": {
+      "parts": [
+        "bolt"
+      ],
+      "size": [
+        0.07,
+        0.2,
+        0.42
+      ],
+      "triangles": 2800
+    },
+    "scattergun": {
+      "parts": [
+        "pump",
+        "shell"
+      ],
+      "size": [
+        0.09,
+        0.2,
+        1.1
+      ],
+      "triangles": 4448
+    }
+  }
+}

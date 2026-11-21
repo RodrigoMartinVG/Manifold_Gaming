@@ -1,10 +1,10 @@
 import { mountStructures } from '@manifold/architect/view';
 import surfaces from '@manifold/architect/assets';
 import characters from '@manifold/character/assets';
-import weapons from '@manifold/arms/assets';
+import firearmsList from '../assets/assets.json' with { type: 'json' };
 import { ALT, FIREARMS_ATTACK, FIREARMS_RELOAD, LAST, loadoutOf } from '@manifold/arms';
 import { STEP, type Entity, type World } from '@manifold/core';
-import { timeIn, type Feel, type Hud, type Theme, type Tool, type Words } from '@manifold/presentation';
+import { timeIn, type Feel, type Hud, type Theme, type Tool, type ToolPart, type Words } from '@manifold/presentation';
 import type { Game } from '@manifold/shell';
 import { FORGE_ARMORY } from './armory';
 import { FORGE_CARTRIDGE, FORGE_LEVEL_LIST, forgeDone } from './cartridge';
@@ -110,19 +110,61 @@ export const forgeHud: Hud = ({ world, hero, say, language }) => {
 };
 
 /**
- * HOW EACH WEAPON LOOKS IN THE HANDS (until the forge's own models, S3b): the box it fits, its colour, its grips, and the
- * model of phase 5's arms it borrows; reloading, held low.
+ * HOW EACH WEAPON LOOKS IN THE HANDS (the forge's S3b): its model by `art/firearms.py` as it is held, the delver's
+ * gloved hands on it (`forge.<weapon>_view`), the box it fits (firearms.json), where its grips are from its back end.
  */
 const LOOKS: Readonly<Record<string, Tool>> = {
-  hammer: { size: [0.08, 0.08, 0.9], color: 0x7a5a3a, grips: [0.08, 0.32], lift: 40, sweep: null, model: 'arms.stick' },
-  riveter: { size: [0.05, 0.13, 0.3], color: 0x8fa8c0, grips: [0.08, 0.2], lift: 0, sweep: null, model: 'arms.dart' },
-  scattergun: { size: [0.07, 0.13, 0.76], color: 0x5a4a3a, grips: [0.18, 0.5], lift: 0, sweep: null, model: 'arms.shotgun' },
+  hammer: { size: [0.14, 0.19, 0.95], color: 0x5a5f63, grips: [0.075, 0.355], lift: 25, sweep: null, model: 'forge.hammer_view' },
+  riveter: { size: [0.07, 0.2, 0.42], color: 0x2f3439, grips: [0.15, 0.18], lift: 0, sweep: null, model: 'forge.riveter_view' },
+  scattergun: {
+    size: [0.09, 0.2, 1.1],
+    color: 0x2f3439,
+    grips: [0.22, 0.67],
+    lift: 0,
+    sweep: null,
+    model: 'forge.scattergun_view',
+  },
 };
-export function forgeTool(_: World, e: Entity): Tool | null {
+
+/** Smooth 0 → 1 → 0 over [from, to]. */
+const hump = (share: number, from: number, to: number) => {
+  if (share <= from || share >= to) return 0;
+  const t = (share - from) / (to - from);
+  return Math.sin(Math.PI * t) ** 2;
+};
+/**
+ * WHAT THE DELVER HOLDS, AND HOW ITS PARTS ARE (the forge's S3b), from its loadout and the world's step: the weapon's
+ * look; reloading, held low; a slam charging, raised; and its moving parts: the scattergun's pump slid back and forward
+ * in the middle of its rhythm after a shot, a shell pushed in through each one of a reload; the hammer's piston drawn
+ * back as it charges and its head swung down in a blow; the riveter's bolt kicked back for three steps of each rivet.
+ */
+export function forgeTool(world: World, e: Entity): Tool | null {
   const l = loadoutOf(e);
   const look = l && LOOKS[l.held];
-  if (!l || !look) return null;
-  return { ...look, ...(l.reload >= 0 ? { lift: -30 } : {}), ...(l.charge >= 0 ? { lift: 70 } : {}) };
+  const gun = l && FORGE_ARMORY[l.held];
+  if (!l || !look || !gun) return null;
+  // How far through its rhythm since its last shot (0 to 1; 1, long since).
+  const left = l.ready - world.tick;
+  const since = left > 0 ? 1 - left / gun.fire.every : 1;
+  const parts: Record<string, ToolPart> = {};
+  if (l.held === 'scattergun') {
+    parts.pump = { along: -0.09 * hump(since, 0.2, 0.75) };
+    const steps = gun.magazine?.steps ?? 30;
+    const through = l.reload >= 0 ? 1 - (l.reload - world.tick) / steps : 1;
+    parts.shell = l.reload >= 0 ? { along: -0.02 + 0.07 * through, up: -0.05 * (1 - through) } : { along: 0.06 };
+  } else if (l.held === 'hammer') {
+    const charged = l.charge >= 0 ? Math.min(1, (world.tick - l.charge) / 60) : 0;
+    parts.piston = { along: -0.07 * charged };
+    parts.head = { turn: -30 * hump(since, 0, 0.35) };
+  } else if (l.held === 'riveter') {
+    parts.bolt = { along: since < 0.25 ? -0.03 * (1 - since / 0.25) : 0 };
+  }
+  return {
+    ...look,
+    parts,
+    ...(l.reload >= 0 ? { lift: l.held === 'scattergun' ? -12 : -30 } : {}),
+    ...(l.charge >= 0 ? { lift: 55 } : {}),
+  };
 }
 
 /**
@@ -184,7 +226,7 @@ export const FORGE: Game = {
       { who: 'forge.who.foreman', say: 'forge.end.2' },
     ],
   },
-  credits: [surfaces, characters, weapons],
+  credits: [surfaces, characters, firearmsList],
   music: FORGE_THEME,
   hud: forgeHud,
   tools: forgeTool,

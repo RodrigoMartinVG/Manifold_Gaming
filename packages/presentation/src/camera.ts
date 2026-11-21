@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { poseParts } from './tools';
 import type { CommandInfo, VariableInfo } from '@manifold/commands';
 import type { Quat, Vec3 } from '@manifold/common';
 import { eyeHeightOf, upAt, type Entity } from '@manifold/core';
@@ -499,6 +500,8 @@ export function mountCamera(
         viewTool.scale.set(...pose.size);
         (viewTool.material as THREE.MeshLambertMaterial).color.setHex(pose.color);
       }
+      // (The forge's S3b) Its moving parts, as its tool poses them.
+      if (modelled) poseParts(viewModel!.object, pose.parts);
       drawnTool.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), way);
       drawnTool.position.copy(back).addScaledVector(way, pose.size[2] / 2);
       const size = renderer.getSize(new THREE.Vector2());
