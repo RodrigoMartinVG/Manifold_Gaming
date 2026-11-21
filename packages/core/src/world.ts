@@ -593,11 +593,19 @@ export class World {
    * what it pushed, and how much of the blast each one took (0 to 1): what that does to them (their
    * health) is each game's.
    */
-  explode(at: Vec3, radius: number, strength: number, by: EntityId | null = null): { entity: EntityId; share: number }[] {
+  explode(
+    at: Vec3,
+    radius: number,
+    strength: number,
+    by: EntityId | null = null,
+    o: { spare?: EntityId } = {},
+  ): { entity: EntityId; share: number }[] {
     const pushed: { entity: EntityId; share: number }[] = [];
     for (const e of this.with('body')) {
       const b = e.body;
       if (!e.transform || (b.type !== 'dynamic' && !e.character)) continue;
+      // (The forge's S3) One it spares (a hammer's slam does not throw whoever swung it).
+      if (e.id === o.spare) continue;
       const to = vec3.sub(e.transform.position, at);
       const d = vec3.length(to);
       if (d >= radius) continue;

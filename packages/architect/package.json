@@ -6,7 +6,8 @@
   "description": "Levels drawn as the classics drew them (the shooter's S1, decision 0038): rooms of air with their floors and ceilings at any height, and solids inside them, made into one mesh that collides and is drawn. Its rules part runs without a screen; its view draws the faces.",
   "exports": {
     ".": "./src/index.ts",
-    "./view": "./src/view.ts"
+    "./view": "./src/view.ts",
+    "./assets": "./assets/assets.json"
   },
   "dependencies": {
     "@manifold/common": "0.0.0",

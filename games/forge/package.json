@@ -1,0 +1,25 @@
+{
+  "name": "@manifold/forge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The forge (decision 0038): a classic shooter done with care, a descent through a forge-city under a mountain, its levels drawn as rooms and solids (the architect), with light that stays, firearms from tables, monsters of every shape. On the games' shell.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./game": "./src/game.ts",
+    "./cartridge": "./src/cartridge.ts",
+    "./replays": "./src/replays.ts"
+  },
+  "dependencies": {
+    "@manifold/architect": "0.0.0",
+    "@manifold/arms": "0.0.0",
+    "@manifold/character": "0.0.0",
+    "@manifold/common": "0.0.0",
+    "@manifold/core": "0.0.0",
+    "@manifold/presentation": "0.0.0",
+    "@manifold/shell": "0.0.0"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json"
+  }
+}

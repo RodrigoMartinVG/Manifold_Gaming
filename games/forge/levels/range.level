@@ -1,0 +1,79 @@
+# Manifold level 12
+# The range (the forge's S3, decision 0038): the forge's first level, where its arms are learnt. From the entry, a
+# corridor north; west off it, the armory, the scattergun on a lit pedestal (shells beside it); north, the firing hall,
+# 30 m long, its targets in three lanes at 6, 12, 20 and 28 m; east off it, down five steps, the pit, its targets close
+# together (the hammer's slam is for them). At the hall's north end, the way out, its door opened by the button beside
+# it. And a secret: in the armory, crates up to a duct high in its west wall, to a cache with armor.
+title The range
+spawn 0 0.9 -2
+facing 0 0 -1
+ambient 0.35
+sky 20
+
+structure architect.structure  0 0 0  name range
+surfaces walls stone  floor flagstone  ceil plaster
+# The entry, and the corridor north from it.
+rect entry  0 4  -5 -8 5 0
+rect corridor  0 3.2  -1.5 -16 1.5 -8  walls brick
+# West off the corridor, the armory: its doorway, its room, the pedestal; crates up to the duct and the cache.
+rect armory_way  0 2.6  -3.4 -14 -1.5 -12
+rect armory  0 3.8  -11.4 -16 -3.4 -10  walls brick  floor tiles
+block pedestal  0 0.9  -8.2 -13.6 -7.2 -12.4  surface metal  top grate
+block crate_low  0 1  -11.4 -11 -10.4 -10  surface timber  top timber
+block crate_high  0 2  -11.4 -12 -10.4 -11  surface timber  top timber
+rect duct  2.4 4.2  -12.4 -12 -11.4 -10  walls metal  floor grate  ceil metal
+rect cache  2.4 4.6  -15.4 -13 -12.4 -9  walls rust  floor grate  ceil metal
+# North, the firing hall: 12 by 30 m, 7 high.
+rect hall  0 7  -6 -46 6 -16  walls concrete  ceil metal
+# East off the hall, down five steps, the pit.
+rect pit_way  0 3  6 -32 7 -28  walls concrete
+stairs pit_stairs  0 -1.5 3  7 -32 12 -28  5 +x  walls concrete  floor metal
+rect pit  -1.5 3.4  12 -36 18 -24  walls rust  floor platform  ceil metal
+# At the hall's north end, the way out: its door, and the room beyond it.
+door exit_door  0 3  -1.5 -46.4 1.5 -46  signal exit_open  seconds 1.2
+rect exit  0 3.6  -4 -54 4 -46.4  walls metal  floor platform  ceil metal
+end
+
+# The scattergun on its pedestal, its shells beside it; rivets in the corridor; health in the pit; armor in the cache.
+sensor weapon  -7.7 1.4 -13  1.2 0.7 1.2  kind 3
+sensor ammo  -5 0.5 -11  0.4 0.5 0.4  kind 2 amount 12
+sensor ammo  0 0.5 -12  0.4 0.5 0.4  kind 1 amount 24
+sensor health  15 -1 -26  0.4 0.5 0.4  amount 25
+sensor armor  -14 3 -11  0.5 0.6 0.5  amount 50
+sensor secret  -13.5 3.2 -11  1 0.8 1
+
+# The targets: three lanes in the hall, at 6, 12, 20 and 28 m from its south end; five close together in the pit.
+sensor dummy  -3 0.9 -22  0.3 0.3 0.3
+sensor dummy  3 0.9 -22  0.3 0.3 0.3
+sensor dummy  0 0.9 -28  0.3 0.3 0.3
+sensor dummy  -3 0.9 -36  0.3 0.3 0.3
+sensor dummy  3 0.9 -36  0.3 0.3 0.3
+sensor dummy  0 0.9 -44  0.3 0.3 0.3
+sensor dummy  14.5 -0.6 -30  0.3 0.3 0.3
+sensor dummy  15.5 -0.6 -29  0.3 0.3 0.3
+sensor dummy  15.5 -0.6 -31  0.3 0.3 0.3
+sensor dummy  16.5 -0.6 -30  0.3 0.3 0.3
+sensor dummy  14.5 -0.6 -32  0.3 0.3 0.3
+
+# The way out: the button beside its door; each press opens or shuts it. Beyond, the goal.
+sensor area  2.6 1 -45.2  0.6 1 0.6  name exit_button
+signal exit_pressed  used exit_button
+signal exit_open  toggle exit_pressed
+sensor goal  0 1 -51  2 1 1.5
+
+# Light: the entry's, the corridor's, the armory's over the pedestal, four along the hall, the pit's, the cache's, the
+# way out's.
+lamp 0 3.4 -4  9 1
+lamp 0 2.8 -12  6 0.8
+lamp -7.7 3.4 -13  8 1.4
+lamp 0 6.4 -20  14 1.2
+lamp 0 6.4 -28  14 1.2
+lamp 0 6.4 -36  14 1.2
+lamp 0 6.4 -44  14 1.2
+lamp 15 2.8 -30  10 1.2
+lamp -14 4.2 -11  5 0.7
+lamp 0 3.2 -50  8 1
+
+# Under it all: off the level, one is back at its checkpoint.
+sensor checkpoint  0 1 -2  1 1 1
+sensor fall  0 -10 -26  40 2 40

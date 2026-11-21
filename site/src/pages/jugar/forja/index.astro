@@ -1,0 +1,27 @@
+---
+/**
+ * THE FORGE'S PAGE (the forge's S3, decision 0038): the classic shooter done with care, on the games' shell. (The texts
+ * are the site's, in Spanish.)
+ */
+import GameFrame from '../../../components/GameFrame.astro';
+
+const play = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}jugar/`;
+---
+
+<GameFrame title="La forja · Manifold Gaming" back={{ href: play, label: '← Salir de la forja' }} hintKey="mg-forge-hint-seen">
+  <span slot="hint">
+    <kbd>W</kbd>
+    <kbd>A</kbd>
+    <kbd>S</kbd>
+    <kbd>D</kbd> para caminar, el mouse para mirar, <kbd>Espacio</kbd> para saltar, <kbd>Shift</kbd> para correr. El clic dispara y el clic derecho
+    es el disparo alternativo de cada arma (la ráfaga de la remachadora, la posta de la escopeta, el golpe cargado del martillo: mantenelo y soltalo);
+    <kbd>R</kbd> recarga, <kbd>1</kbd> a <kbd>3</kbd> cambian de arma y <kbd>Q</kbd> vuelve a la anterior; <kbd>E</kbd> aprieta un botón.
+    <kbd>Esc</kbd> o <kbd>P</kbd>: pausa y ajustes.
+  </span>
+  <script>
+    import { startForge } from '@manifold/forge';
+    await startForge(document.getElementById('game')!);
+    window.dispatchEvent(new Event('mg-game-ready'));
+    window.addEventListener('hashchange', () => location.reload());
+  </script>
+</GameFrame>

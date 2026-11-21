@@ -1,0 +1,78 @@
+# Manifold replay 50
+rules architect 1 arms 1 character 1 forge 1 shell 1
+# The range: the scattergun, a target with each weapon, the slam in the pit, the way out.
+# A reference replay (decision 0025): playing it must end with the hash on its last line.
+# Recorded by games/forge/src/references/forge.test.ts;
+# recorded again (npm run references) only when the engine or this game's rules change on purpose.
+game forge
+profile rapier-deterministic server 60
+input 21 1 move @0
+input 166 1 move @273
+input 167 1 move @272
+input 170 1 move @271
+input 204 1 move @270
+input 257 1 move @142
+input 258 1 move @141
+input 259 1 move @140
+input 260 1 move @139
+input 261 1 move @138
+input 263 1 move @137
+input 266 1 move @136
+input 295 1 move @71
+input 297 1 move @70
+input 299 1 move @69
+input 320 1 move @70
+input 323 1 move @71
+input 326 1 move @72
+input 329 1 move @73
+input 332 1 move @74
+input 335 1 move @75
+input 338 1 move @76
+input 341 1 move @77
+input 343 1 move @78
+input 353 1 move @79
+input 389 1 move @3
+input 391 1 move @2
+input 394 1 move @1
+input 440 1 move @0
+input 455 1 arms.slot2
+input 465 1
+input 485 1 face @36.1 pitch -0.052 arms.attack
+input 486 1 face @36.1 pitch -0.052
+input 499 1 face @36.1 pitch -0.052 arms.attack
+input 500 1 face @36.1 pitch -0.052
+input 513 1 face @36.1 pitch -0.052 arms.attack
+input 514 1 face @36.1 pitch -0.052
+input 527 1 face @36.1 pitch -0.052 arms.attack
+input 528 1 face @36.1 pitch -0.052
+input 529 1 arms.slot3
+input 539 1
+input 564 1 face @0 pitch -0.01 arms.alt
+input 565 1 face @0 pitch -0.01
+input 566 1 move @0
+input 646 1 face @0 pitch -0.062 arms.attack
+input 647 1 face @0 pitch -0.062
+input 648 1 move @42
+input 755 1 move @88
+input 762 1 move @89
+input 852 1 move @90
+input 862 1 face @90 arms.slot1
+input 872 1 face @90
+input 887 1 face @90 arms.alt
+input 952 1 face @90
+input 962 1 move @270
+input 1093 1 move @347
+input 1096 1 move @348
+input 1201 1 move @349
+input 1256 1 move @359
+input 1291 1 move @0
+input 1298 1 use
+input 1299 1
+input 1379 1 move @268
+input 1406 1 move @269
+input 1412 1 move @357
+input 1414 1 move @358
+input 1416 1 move @359
+input 1448 1 move @0
+input 1492 1
+end 1496 a3de7d99

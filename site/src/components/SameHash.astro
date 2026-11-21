@@ -44,13 +44,15 @@
   import { NIGHT_REPLAYS } from '@manifold/night/replays';
   import { FAIRY_CARTRIDGE } from '@manifold/fairy/cartridge';
   import { FAIRY_REPLAYS } from '@manifold/fairy/replays';
+  import { FORGE_CARTRIDGE } from '@manifold/forge/cartridge';
+  import { FORGE_REPLAYS } from '@manifold/forge/replays';
 
   const box = document.querySelector<HTMLElement>('.same-hash')!;
   const status = box.querySelector<HTMLElement>('.same-hash-status')!;
   const body = box.querySelector('tbody')!;
   const hex = (n: number) => n.toString(16).padStart(8, '0');
   // Every game's (stage 5.5c: until then, the Dojo's alone), each by its name in the site's words.
-  const GAMES = { dojo: 'El Dojo', tower: 'La torre', fortress: 'La fortaleza', wall: 'La muralla', prologue: 'El puente', canopy: 'La copa', spring: 'El manantial', night: 'La noche', fairy: 'El hada' } as const;
+  const GAMES = { dojo: 'El Dojo', tower: 'La torre', fortress: 'La fortaleza', wall: 'La muralla', prologue: 'El puente', canopy: 'La copa', spring: 'El manantial', night: 'La noche', fairy: 'El hada', forge: 'La forja' } as const;
   // `phase-3` is "fase 3"; a phase with more than one, its part too (`phase-3-light`: "fase 3, la luz";
   // `phase-4.5-citadel`: "fase 4.5, la ciudadela"); `floor-2`, "piso 2"; `level-1`, "nivel 1".
   const PARTS: Record<string, string> = { light: 'la luz', citadel: 'la ciudadela' };
@@ -102,6 +104,7 @@
       { cartridge: SPRING_CARTRIDGE, replays: SPRING_REPLAYS },
       { cartridge: NIGHT_CARTRIDGE, replays: NIGHT_REPLAYS },
       { cartridge: FAIRY_CARTRIDGE, replays: FAIRY_REPLAYS },
+      { cartridge: FORGE_CARTRIDGE, replays: FORGE_REPLAYS },
     ],
     {
       now: () => performance.now(),

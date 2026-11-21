@@ -16,7 +16,7 @@ import { chainProbe, pendulumProbe } from '../site/src/probes/joints';
 const games = path.join(import.meta.dirname, '..', 'games');
 // In the order the page plays them: the Dojo first, then the games as it lists them; in each, by name
 // (`phase-3` before `phase-3-light`: by the files' names, with `.replay`, it would be the other way round).
-const ORDER = ['dojo', 'tower', 'fortress', 'wall', 'prologue', 'canopy', 'spring', 'night', 'fairy'];
+const ORDER = ['dojo', 'tower', 'fortress', 'wall', 'prologue', 'canopy', 'spring', 'night', 'fairy', 'forge'];
 const references = ORDER.flatMap((game) => {
   const folder = path.join(games, game, 'replays');
   return readdirSync(folder)

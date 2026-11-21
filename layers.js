@@ -114,6 +114,11 @@ export const WORKSPACES = {
     layer: 'cartridge',
     files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
   },
+  'games/forge': {
+    name: '@manifold/forge',
+    layer: 'cartridge',
+    files: { 'index.ts': 'view', 'game.ts': 'view', 'play.ts': 'tool' },
+  },
   site: { name: 'site', layer: 'site', role: 'site' },
 };
 

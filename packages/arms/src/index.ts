@@ -78,3 +78,21 @@ export {
  *   1  stage 5.5c: as at the engine's version 49
  */
 export const ARMS_VERSION = { arms: 1 } as const;
+// (The forge's S3) Firearms from tables: mechanisms the library gives, numbers the game's.
+export {
+  ALT,
+  FIREARMS_ATTACK,
+  FIREARMS_RELOAD,
+  firearms,
+  firearmsInputs,
+  giveFirearm,
+  LAST,
+  LOADOUT,
+  loadout,
+  loadoutOf,
+  type Armory,
+  type Fire,
+  type Firearm,
+  type Firing,
+  type Loadout,
+} from './firearms';
