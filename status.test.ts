@@ -27,7 +27,7 @@ describe('where the project is, said once (stage 5.5d, decision 0033): site/src/
     expect(rows).toHaveLength(STAGES.length);
     rows.forEach((cells, i) => {
       const stage = STAGES[i]!;
-      expect(cells[0], `row ${i}`).toMatch(stage.number === null ? /^The forest/ : new RegExp(`^${stage.number}\\. `));
+      expect(cells[0], `row ${i}`).toMatch(new RegExp(stage.number === null ? `^${stage.roadmap}` : `^${stage.number}\\. `));
       expect(cells.at(-1), `${cells[0]}: its status`).toBe(i < CURRENT_STAGE ? '✅' : i === CURRENT_STAGE ? '🔨' : '⬜');
     });
   });
