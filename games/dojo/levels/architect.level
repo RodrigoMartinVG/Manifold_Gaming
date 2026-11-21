@@ -32,12 +32,12 @@ rect loft  3 6  7 -28 11 -20  floor grate  walls metal
 # West of the hall, the court under the sky: a doorway into it, a window onto it.
 rect doorway  0 3  -8.4 -4 -8 -1
 rect window  1.2 2.6  -8.4 -12 -8 -8
-rect court_east  0 10  -12 -16 -8.4 0  sky
-rect court_west  0 10  -24 -16 -20 0  sky
-rect court_north  0 10  -20 -16 -12 -14  sky
-rect court_south  0 10  -20 -10 -12 0  sky
+rect court_east  0 6  -12 -16 -8.4 0  sky
+rect court_west  0 6  -24 -16 -20 0  sky
+rect court_north  0 6  -20 -16 -12 -14  sky
+rect court_south  0 6  -20 -10 -12 0  sky
 # In the court, a pit 3 m deep, and a bridge across it; a ramp up onto a dais.
-rect pit  -3 10  -20 -14 -12 -10  sky  walls rock  floor rock
+rect pit  -3 6  -20 -14 -12 -10  sky  walls rock  floor rock
 block bridge  -0.3 0  -20 -12.5 -12 -11.5  surface timber  top timber
 ramp ramp  -23.5 -7 -21.5 -2  0 1.5 +z  surface concrete
 block dais  0 1.5  -24 -2 -20.5 0  surface concrete  top tiles

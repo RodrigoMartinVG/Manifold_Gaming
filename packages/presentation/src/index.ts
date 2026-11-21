@@ -46,3 +46,6 @@ export { mountWariness, type Noticed, type WarinessOptions } from './wariness';
 export { heardFrom, impulseResponse, SPEED_OF_SOUND } from './synth';
 export { ATMOSPHERE, farFor, farOf, GLOW_VARIABLE, nightOf, type Look } from './stage';
 export { MOST_LIGHTS, type LightAsk, type LightPool } from './light-pool';
+// (The forge's S2) Light that stays: a material whose still light is its light map, and how the lamps are drawn.
+export { bakeLighting, bakedMask, bakedLightsChunk, type BakedMask } from './shaders';
+export { DRAWN_INTENSITY, LAMP_LIGHT } from './lights';

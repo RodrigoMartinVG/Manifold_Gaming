@@ -1,0 +1,94 @@
+{
+  "surfaces": {
+    "brick": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.9,
+      "tile": 2.0
+    },
+    "concrete": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.92,
+      "tile": 4.0
+    },
+    "door": {
+      "glow": false,
+      "metalness": 0.7,
+      "roughness": 0.5,
+      "tile": 2.0
+    },
+    "flagstone": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.85,
+      "tile": 2.0
+    },
+    "grate": {
+      "glow": false,
+      "metalness": 0.8,
+      "roughness": 0.5,
+      "tile": 1.0
+    },
+    "metal": {
+      "glow": false,
+      "metalness": 0.75,
+      "roughness": 0.45,
+      "tile": 2.0
+    },
+    "plaster": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.95,
+      "tile": 2.0
+    },
+    "platform": {
+      "glow": false,
+      "metalness": 0.75,
+      "roughness": 0.5,
+      "tile": 2.0
+    },
+    "rock": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.95,
+      "tile": 4.0
+    },
+    "rust": {
+      "glow": false,
+      "metalness": 0.35,
+      "roughness": 0.8,
+      "tile": 2.0
+    },
+    "slag": {
+      "glow": true,
+      "metalness": 0.1,
+      "roughness": 0.6,
+      "tile": 2.0
+    },
+    "stone": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.9,
+      "tile": 2.0
+    },
+    "tiles": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.35,
+      "tile": 1.0
+    },
+    "timber": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.75,
+      "tile": 2.0
+    },
+    "trim": {
+      "glow": false,
+      "metalness": 0.0,
+      "roughness": 0.4,
+      "tile": 1.0
+    }
+  }
+}

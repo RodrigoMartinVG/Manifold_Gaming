@@ -1,20 +1,36 @@
 import * as THREE from 'three';
 import type { Vec3 } from '@manifold/common';
 import type { Entity, World } from '@manifold/core';
-import type { GamePage, Piece } from '@manifold/presentation';
+import {
+  bakedMask,
+  bakeLighting,
+  DRAWN_INTENSITY,
+  LAMP_LIGHT,
+  MOST_LIGHTS,
+  type BakedMask,
+  type GamePage,
+  type Piece,
+} from '@manifold/presentation';
+import surfacesFile from '../assets/surfaces.glb?url';
+import made from '../assets/surfaces.json' with { type: 'json' };
 import { facesOf, triangulate, type Face } from './faces';
-import { moversOf, structuresIn, type MoverBox } from './movers';
+import type { BakeAsk } from './bake-worker';
+import { frameOf, lightUv, type BakedLamp, type BakedSky, type Layout } from './light';
 import { readStructure } from './map';
+import { moversOf, structuresIn, type MoverBox } from './movers';
+import { drawnFaces } from './trims';
 
 /**
- * A STRUCTURE, DRAWN (the shooter's S1): its faces, the same ones its mesh collides with, in one mesh a surface; and its
- * movers (doors' leaves, lifts' platforms) where the simulation has them, between its last two steps.
+ * A STRUCTURE, DRAWN (the shooter's S1, S2): its faces, the same ones its mesh collides with, in one mesh a surface; and
+ * its movers (doors' leaves, lifts' platforms) where the simulation has them, between its last two steps.
  *
- * Every face is mapped by the world's coordinates, a meter a meter (`uvOf`): a wall's across along it and up its
- * height, a floor's and a ceiling's by x and z, a slope's by the plane it mostly faces. So a picture runs on across the
- * faces of a long wall, from one room into the next, and never repeats a piece (the kit's did, every meter).
- *
- * The surfaces' look is a colour each here (S1); their pictures and the light that stays are S2's.
+ * - **Pictures by the world's meters** (S1): every face mapped by where it is (`uvOf`), a wall along it and up, a floor
+ *   by x and z; a picture covers its surface's `tile` (`art/surfaces.py`: colour, relief, roughness, metal, glow) and
+ *   runs on across faces, from one room into the next.
+ * - **Light that stays** (S2): when a structure appears, its still lamps, the sun and the sky are worked out into its
+ *   faces (`bakeLight`), into an atlas each face has a patch of (its second picture coordinates); its materials take their
+ *   still light from it, and of the scene's real lights only what moves (`bakeLighting`: a mask each frame says which
+ *   of the pool's lights are lamps the atlas has).
  */
 export const SURFACE_COLORS: Readonly<Record<string, number>> = {
   stone: 0x8a8378,
@@ -32,9 +48,13 @@ export const SURFACE_COLORS: Readonly<Record<string, number>> = {
   door: 0x5d6166,
   platform: 0x575c61,
 };
-const METALLIC = new Set(['metal', 'rust', 'grate', 'door', 'platform']);
 
-/** A surface's colour: its own, or a grey of its own made from its name (the same name, the same grey). */
+/** What the script made of each surface: the size its picture covers (m), its roughness, its metal, whether it glows. */
+export const SURFACES: Readonly<Record<string, { tile: number; roughness: number; metalness: number; glow: boolean }>> = (
+  made as { surfaces: Record<string, { tile: number; roughness: number; metalness: number; glow: boolean }> }
+).surfaces;
+
+/** A surface's colour when its pictures are not there: its own, or a grey of its own made from its name. */
 export function surfaceColor(surface: string): number {
   const own = SURFACE_COLORS[surface];
   if (own !== undefined) return own;
@@ -44,32 +64,44 @@ export function surfaceColor(surface: string): number {
   return (v << 16) | (v << 8) | v;
 }
 
-/** A point's picture coordinates on a face, in meters: along a wall and up it, by x and z on a floor, by the plane a slope mostly faces. */
+/** A point's place on a face, in meters along the face's frame (`frameOf`): along it, and up it. */
 export function uvOf(p: Vec3, n: Vec3): [number, number] {
-  const [ax, ay, az] = n.map(Math.abs) as [number, number, number];
-  if (ay >= ax && ay >= az) return [p[0], n[1] > 0 ? -p[2] : p[2]];
-  // A wall: across it to its right as one faces it, and up.
-  const length = Math.hypot(n[0], n[2]) || 1;
-  return [(p[0] * n[2] - p[2] * n[0]) / length, p[1]];
+  const { t, b } = frameOf(n);
+  return [p[0] * t[0] + p[1] * t[1] + p[2] * t[2], p[0] * b[0] + p[1] * b[1] + p[2] * b[2]];
 }
 
-/** Faces as one geometry: each triangle's corners, the face's normal, its picture's coordinates. */
-export function geometryOf(faces: readonly Face[]): THREE.BufferGeometry {
+/**
+ * Faces as one geometry: each triangle's corners, its face's normal and frame (the relief's tangent), its picture's
+ * coordinates (its meters over its surface's tile: up the picture is up the face, three reading pictures from their top)
+ * and, with an atlas, its light's.
+ */
+export function geometryOf(faces: readonly Face[], light?: { layout: Layout; index: readonly number[] }): THREE.BufferGeometry {
   const position: number[] = [];
   const normal: number[] = [];
+  const tangent: number[] = [];
   const uv: number[] = [];
-  for (const f of faces)
-    for (const t of triangulate(f.points, f.normal))
-      for (const i of t) {
+  const uv1: number[] = [];
+  faces.forEach((f, k) => {
+    const tile = SURFACES[f.surface]?.tile ?? 2;
+    const { t } = frameOf(f.normal);
+    const chart = light ? light.layout.charts[light.index[k]!]! : null;
+    for (const tri of triangulate(f.points, f.normal))
+      for (const i of tri) {
         const p = f.points[i]!;
         position.push(...p);
         normal.push(...f.normal);
-        uv.push(...uvOf(p, f.normal));
+        tangent.push(...t, 1);
+        const [s, w] = uvOf(p, f.normal);
+        uv.push(s / tile, -w / tile);
+        if (chart) uv1.push(...lightUv(light!.layout, chart, p));
       }
+  });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute('tangent', new THREE.Float32BufferAttribute(tangent, 4));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (light) g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
   g.computeBoundingSphere();
   return g;
 }
@@ -107,25 +139,101 @@ export function boxFaces(half: Vec3, surface: string): Face[] {
   return quads.map(([normal, points]) => ({ points, normal, surface, kind: 'solid' as const, owner: surface }));
 }
 
+/** A surface's pictures, as the script made them: its colour, its relief, its glow. */
+type Pictures = { map: THREE.Texture | null; normalMap: THREE.Texture | null; emissiveMap: THREE.Texture | null };
+
+/** The still lamps of a world, as the drawing lights them (one that follows a signal, or breaks, is not still: it is drawn live). */
+export function stillLamps(world: World): { lamps: BakedLamp[]; keys: Set<string> } {
+  const lamps: BakedLamp[] = [];
+  const keys = new Set<string>();
+  const color = new THREE.Color(LAMP_LIGHT);
+  for (const e of world.with('lamp')) {
+    if (!e.transform || e.breakable || e.lamp.signal || !e.lamp.on || e.lamp.intensity <= 0) continue;
+    const i = e.lamp.intensity * DRAWN_INTENSITY;
+    lamps.push({ at: [...e.transform.position], radius: e.lamp.radius, color: [color.r * i, color.g * i, color.b * i] });
+    keys.add(`lamp:${e.id}`);
+  }
+  return { lamps, keys };
+}
+
+/** The scene's sky as it lights now: its sun (the brightest directional light, toward it) and its fill. */
+function skyOf(scene: THREE.Scene): BakedSky {
+  let sun: THREE.DirectionalLight | null = null;
+  let fill: THREE.HemisphereLight | null = null;
+  scene.traverse((o) => {
+    if (o instanceof THREE.DirectionalLight && o.intensity > 0 && (!sun || o.intensity > sun.intensity)) sun = o;
+    if (o instanceof THREE.HemisphereLight && o.intensity > 0) fill = o;
+  });
+  const s = sun as THREE.DirectionalLight | null;
+  const f = fill as THREE.HemisphereLight | null;
+  const rgb = (c: THREE.Color, k: number): Vec3 => [c.r * k, c.g * k, c.b * k];
+  return {
+    sun: s
+      ? { toward: s.position.clone().sub(s.target.position).normalize().toArray() as Vec3, color: rgb(s.color, s.intensity) }
+      : null,
+    fill: f ? { sky: rgb(f.color, f.intensity), ground: rgb(f.groundColor, f.intensity) } : null,
+  };
+}
+const skyKey = (s: BakedSky) => JSON.stringify(s, (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
+
 export function mountStructures(page: GamePage): Piece {
   const { scene } = page.stage;
-  const materials = new Map<string, THREE.MeshStandardMaterial>();
-  const materialOf = (surface: string) => {
-    let m = materials.get(surface);
-    if (!m) {
-      m = new THREE.MeshStandardMaterial({
-        color: surfaceColor(surface),
-        roughness: METALLIC.has(surface) ? 0.55 : 0.92,
-        metalness: METALLIC.has(surface) ? 0.45 : 0,
+  const pictures = new Map<string, Pictures>();
+  let picturesIn = false;
+  const mask: BakedMask = bakedMask(MOST_LIGHTS);
+  let bakedKeys = new Set<string>();
+  page.assets.use(
+    surfacesFile,
+    (gltf) => {
+      gltf.scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (!(o as THREE.Mesh).isMesh || !m) return;
+        for (const t of [m.map, m.normalMap, m.emissiveMap]) {
+          if (!t) continue;
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          t.anisotropy = page.stage.quality.anisotropy;
+          t.needsUpdate = true;
+        }
+        pictures.set(o.name, { map: m.map, normalMap: m.normalMap, emissiveMap: m.emissiveMap });
       });
-      materials.set(surface, m);
+      picturesIn = true;
+      drawn = '';
+    },
+    (error) => console.warn('the architect’s surfaces did not load', error),
+  );
+
+  /** A surface's material: its pictures (once loaded), its roughness and metal, its glow; with an atlas, its still light. */
+  const materialOf = (surface: string, lightMap: THREE.Texture | null) => {
+    const own = SURFACES[surface];
+    const p = pictures.get(surface);
+    const m = new THREE.MeshStandardMaterial({
+      color: p?.map ? 0xffffff : surfaceColor(surface),
+      map: p?.map ?? null,
+      normalMap: p?.normalMap ?? null,
+      roughness: own?.roughness ?? 0.9,
+      metalness: own?.metalness ?? 0,
+      emissive: p?.emissiveMap ? 0xffffff : 0x000000,
+      emissiveMap: p?.emissiveMap ?? null,
+      emissiveIntensity: p?.emissiveMap ? 2.5 : 0,
+    });
+    if (lightMap) {
+      m.lightMap = lightMap;
+      m.lightMapIntensity = 1;
+      bakeLighting(m, mask);
     }
     return m;
   };
   const groups: THREE.Group[] = [];
+  const owned: THREE.Material[] = [];
+  const textures: THREE.Texture[] = [];
   const movers = new Map<number, { mesh: THREE.Mesh; was: THREE.Vector3; box: MoverBox }>();
   let world: World | null = null;
   let drawn = '';
+  let waited = 0;
+  // The worker that works the light out, made when a structure first asks; each ask numbered (an answer to an old one
+  // is let go).
+  let baker: Worker | null = null;
+  let asks = 0;
 
   const clear = () => {
     for (const g of groups) {
@@ -138,34 +246,97 @@ export function mountStructures(page: GamePage): Piece {
       mesh.geometry.dispose();
     }
     movers.clear();
+    for (const m of owned) m.dispose();
+    owned.length = 0;
+    for (const t of textures) t.dispose();
+    textures.length = 0;
   };
-  /** The world's structures, each a group of one mesh a surface, where its entity stands; its movers, found by their names. */
+  /** The world's structures, each a group of one mesh a surface, its light worked out into an atlas; its movers, by their names. */
+  /** One structure's meshes, a surface each, with or without its light (its atlas, once worked out). */
+  const meshesOf = (
+    group: THREE.Group,
+    name: string,
+    faces: readonly Face[],
+    light: { layout: Layout; map: THREE.Texture } | null,
+  ) => {
+    for (const child of [...group.children]) {
+      group.remove(child);
+      (child as THREE.Mesh).geometry.dispose();
+    }
+    const bySurface = new Map<string, number[]>();
+    faces.forEach((f, k) => bySurface.set(f.surface, [...(bySurface.get(f.surface) ?? []), k]));
+    for (const [surface, ks] of bySurface) {
+      const material = materialOf(surface, light?.map ?? null);
+      owned.push(material);
+      const mesh = new THREE.Mesh(
+        geometryOf(
+          ks.map((k) => faces[k]!),
+          light ? { layout: light.layout, index: ks } : undefined,
+        ),
+        material,
+      );
+      mesh.name = `${name}.${surface}`;
+      group.add(mesh);
+    }
+  };
+  /**
+   * The world's structures, each a group of one mesh a surface, drawn at once with the scene's lights; its still light
+   * asked of the worker, and put in when it comes (if the world is still the one it was asked for). Its movers, by name.
+   */
   const collect = (w: World) => {
     clear();
     world = w;
-    for (const { entity, structure } of structuresIn(w)) {
+    const asked = ++asks;
+    page.container.dataset.baked = 'no';
+    const still = stillLamps(w);
+    bakedKeys = new Set();
+    const sky = skyOf(scene);
+    for (const { entity, structure, lines } of structuresIn(w)) {
+      const at = entity.transform!.position;
       const group = new THREE.Group();
-      group.position.set(...entity.transform!.position);
-      const bySurface = new Map<string, Face[]>();
-      for (const f of facesOf(structure)) bySurface.set(f.surface, [...(bySurface.get(f.surface) ?? []), f]);
-      for (const [surface, faces] of bySurface) {
-        const mesh = new THREE.Mesh(geometryOf(faces), materialOf(surface));
-        mesh.name = `${entity.name ?? 'structure'}.${surface}`;
-        group.add(mesh);
-      }
+      group.position.set(...at);
+      const faces = drawnFaces(structure, facesOf(structure));
+      const name = entity.name ?? 'structure';
+      meshesOf(group, name, faces, null);
       scene.add(group);
       groups.push(group);
-      for (const box of moversOf(structure, entity.transform!.position)) {
+      for (const box of moversOf(structure, at)) {
         const e = w.named(box.name);
         if (!e) continue;
-        const mesh = new THREE.Mesh(geometryOf(boxFaces(box.half, box.surface)), materialOf(box.surface));
+        const material = materialOf(box.surface, null);
+        owned.push(material);
+        const mesh = new THREE.Mesh(geometryOf(boxFaces(box.half, box.surface)), material);
         mesh.name = box.name;
         scene.add(mesh);
         movers.set(e.id, { mesh, was: new THREE.Vector3(...e.transform!.position), box });
       }
+      baker ??= new Worker(new URL('./bake-worker.ts', import.meta.url), { type: 'module' });
+      const ask: BakeAsk = { id: asked, lines: [...lines], at: [...at], lamps: still.lamps, sky };
+      const answer = (e: MessageEvent<{ id: number; layout: Layout; light: Float32Array; rays: number; ms: number }>) => {
+        if (e.data.id !== asked) return;
+        baker!.removeEventListener('message', answer);
+        if (asks !== asked) return;
+        const { layout, light } = e.data;
+        const map = new THREE.DataTexture(halfFloats(light), layout.width, layout.height, THREE.RGBAFormat, THREE.HalfFloatType);
+        map.channel = 1;
+        map.magFilter = THREE.LinearFilter;
+        map.minFilter = THREE.LinearFilter;
+        map.colorSpace = THREE.LinearSRGBColorSpace;
+        map.needsUpdate = true;
+        textures.push(map);
+        meshesOf(group, name, faces, { layout, map });
+        bakedKeys = still.keys;
+        page.container.dataset.bakeMs = e.data.ms.toFixed(0);
+        page.container.dataset.bakeRays = String(e.data.rays);
+        page.container.dataset.baked = 'yes';
+      };
+      baker.addEventListener('message', answer);
+      baker.postMessage(ask);
     }
+    drawn = signature(w);
   };
   const signature = (w: World) =>
+    `${picturesIn} ${skyKey(skyOf(scene))} ` +
     structuresIn(w)
       .map(({ entity }) => `${entity.id}:${(entity.body!.shape as { triangles: string }).triangles}`)
       .join(' ');
@@ -179,10 +350,17 @@ export function mountStructures(page: GamePage): Piece {
       }
     },
     frame({ world: w, alpha }) {
-      if (w !== world || signature(w) !== drawn) {
-        collect(w);
-        drawn = signature(w);
+      // (Its first frames: the lights' piece sets the sky's light; the light is worked out once it has.)
+      if (w !== world) waited = 0;
+      if (waited < 2) {
+        waited++;
+        world = w;
+        return;
       }
+      if (signature(w) !== drawn) collect(w);
+      // Which of the pool's real lights the atlas already has (a still lamp): those, masked; the rest light the faces.
+      const lit = page.stage.lights.lit;
+      for (let i = 0; i < mask.mgDynamic.value.length; i++) mask.mgDynamic.value[i] = lit[i] && bakedKeys.has(lit[i]!) ? 0 : 1;
       for (const [id, m] of movers) {
         const e = w.entities.get(id);
         if (!e?.transform) continue;
@@ -191,12 +369,20 @@ export function mountStructures(page: GamePage): Piece {
     },
     stop() {
       clear();
-      for (const m of materials.values()) m.dispose();
+      baker?.terminate();
+      baker = null;
     },
   };
 }
 
-/** (For a test's sake) a structure's lines drawn as one geometry a surface, without a page. */
+/** Floats as half floats (three's half-float texture data). */
+function halfFloats(data: Float32Array): Uint16Array {
+  const out = new Uint16Array(data.length);
+  for (let i = 0; i < data.length; i++) out[i] = THREE.DataUtils.toHalfFloat(Math.min(data[i]!, 65000));
+  return out;
+}
+
+/** (For a test's sake) a structure's lines drawn as one geometry a surface, without a page or light. */
 export function surfacesOf(lines: readonly string[]): Map<string, THREE.BufferGeometry> {
   const bySurface = new Map<string, Face[]>();
   for (const f of facesOf(readStructure(lines))) bySurface.set(f.surface, [...(bySurface.get(f.surface) ?? []), f]);

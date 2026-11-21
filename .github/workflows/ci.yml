@@ -117,7 +117,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: reference-picture
-          path: test-results/**/reference-picture.png
+          # (The forge's S2) And the forge's: the architect's room in the Dojo, with the light that stays.
+          path: |
+            test-results/**/reference-picture.png
+            test-results/**/architect-picture.png
           if-no-files-found: ignore
           retention-days: 30
       # The browser tests' HTML report, with each failed test's trace (playwright.config.ts): download it,

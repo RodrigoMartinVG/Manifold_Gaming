@@ -1,0 +1,7 @@
+{
+  "surfaces.glb": {
+    "what": "The architect's surfaces (the forge's S2): fourteen, each a square with its material (its colour's picture, its relief's normal map, its roughness and metal, its glow if it has one). Beside it, surfaces.json: each surface's picture size in the world (tile, m), roughness, metal, glow.",
+    "madeBy": "art/surfaces.py",
+    "sha256": "c1e46d2143afb23cf5b3df664e5b599062782fd657f9573779573a684ed3020e"
+  }
+}

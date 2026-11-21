@@ -220,3 +220,21 @@ describe('the architect: rooms of air and solids, one mesh (the shooter’s S1)'
     expect(meshNumbers(trianglesOf(facesOf(read(lines))))).toEqual(n);
   });
 });
+
+describe('the trims (the forge’s S2)', () => {
+  test('a skirting at the foot of each wall that stands on its floor, a cornice under each ceiling; none on a riser, none under the sky', async () => {
+    const { trimsOf } = await import('./trims');
+    const s = read(['rect hall  0 4  0 0 10 6', 'rect step  0.25 4  10 2 12 4', 'rect yard  0 6  -10 0 0 6  sky'].join('\n'));
+    const faces = facesOf(s);
+    const trims = trimsOf(s, faces);
+    // The hall's front faces (four a strip): skirtings along its walls on the floor, cornices under its ceiling.
+    const fronts = trims.filter(
+      (f) => f.owner === 'hall.trim' && f.normal[1] === 0 && Math.abs(f.points[0]![1] - f.points[2]![1]) > 0.1,
+    );
+    expect(fronts.some((f) => Math.min(...f.points.map((p) => p[1])) === 0)).toBe(true);
+    expect(fronts.some((f) => Math.max(...f.points.map((p) => p[1])) === 4)).toBe(true);
+    // The step's riser (0.25 m, the hall's lower wall there) has none; the yard, under the sky, no cornice.
+    expect(trims.some((f) => f.owner === 'yard.trim' && Math.max(...f.points.map((p) => p[1])) === 6)).toBe(false);
+    expect(trims.every((f) => f.surface === 'trim')).toBe(true);
+  });
+});

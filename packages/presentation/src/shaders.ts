@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 /**
  * THE VIEW'S OWN SHADERS (stage R4, the forest's F3a): every line of GLSL the engine writes, in one module. Three's
  * materials draw everything else; these are the sky, the particles and the finished image's passes of our own.
@@ -252,4 +254,78 @@ export function finishShader(fragmentShader: string): string {
       read,
       `${read}\n\t\t\tvec2 corner = ( vUv - vec2( 0.5 ) ) * vec2( offset );\n\t\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 - darkness ), dot( corner, corner ) );`,
     );
+}
+
+/**
+ * LIGHT THAT STAYS (the forge's S2, decision 0038): a lit material whose still light is in its light map (each level's
+ * lamps, its sun, its sky and the corners' shade, worked out into the faces when the level loads), so of the scene's
+ * real lights it keeps only what moves: the point lights its mask says are dynamic (a flash, an explosion, a rocket's
+ * light) and the spot lights; the lamps the map has, the sun, the sky's fill and the ambient are counted once, in the
+ * map, not twice. Three's own material otherwise (its pictures, its relief, its roughness, its fog, its tone), its
+ * lights' chunk with five products put in: a lamp's light in its loop times its mask, the sun's times `mgSun`, the fill
+ * and the ambient times `mgSky`.
+ */
+export const BAKED_DECLARATIONS = /* glsl */ `
+uniform float mgSun;
+uniform float mgSky;
+#if NUM_POINT_LIGHTS > 0
+uniform float mgDynamic[ NUM_POINT_LIGHTS ];
+#endif
+`;
+
+/** Three's lights' chunk with the masks put in; if it is not as it was (another three), it says so. */
+export function bakedLightsChunk(chunk: string): string {
+  const swaps: [string, string][] = [
+    [
+      'getPointLightInfo( pointLight, geometryPosition, directLight );',
+      'getPointLightInfo( pointLight, geometryPosition, directLight );\n\t\tdirectLight.color *= mgDynamic[ i ];',
+    ],
+    [
+      'getDirectionalLightInfo( directionalLight, directLight );',
+      'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= mgSun;',
+    ],
+    [
+      'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );',
+      'vec3 irradiance = mgSky * getAmbientLightIrradiance( ambientLightColor );',
+    ],
+    [
+      'irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',
+      'irradiance += mgSky * getLightProbeIrradiance( lightProbe, geometryNormal );',
+    ],
+    [
+      'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );',
+      'irradiance += mgSky * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );',
+    ],
+  ];
+  let out = chunk;
+  for (const [from, to] of swaps) {
+    if (!out.includes(from)) throw new Error(`three's lights are not as they were: no "${from}" to mask`);
+    out = out.replace(from, to);
+  }
+  return out;
+}
+
+/** What a baked material's masks are: one for each real point light (1 lights it, 0 does not), the sun's, the sky's. */
+export interface BakedMask {
+  readonly mgDynamic: { value: number[] };
+  readonly mgSun: { value: number };
+  readonly mgSky: { value: number };
+}
+
+/** A mask that lets nothing of the scene's still light in, and every point light (until told which are lamps). */
+export const bakedMask = (points: number): BakedMask => ({
+  mgDynamic: { value: Array.from({ length: Math.max(1, points) }, () => 1) },
+  mgSun: { value: 0 },
+  mgSky: { value: 0 },
+});
+
+/** Makes a standard material take its still light from its light map, through `mask` (shared by every material of a structure). */
+export function bakeLighting(material: THREE.MeshStandardMaterial, mask: BakedMask) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, mask);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${BAKED_DECLARATIONS}`)
+      .replace('#include <lights_fragment_begin>', bakedLightsChunk(THREE.ShaderChunk.lights_fragment_begin));
+  };
+  material.customProgramCacheKey = () => 'mg-baked';
 }

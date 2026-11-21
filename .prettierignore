@@ -21,3 +21,4 @@ packages/forest/assets/fairy.json
 
 # Written by the prologue's browser test (the reference picture, the forest's F10c), never by hand
 e2e/reference-picture.json
+e2e/architect-picture.json

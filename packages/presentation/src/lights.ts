@@ -35,9 +35,9 @@ export const LIGHTS_VARIABLES = {
 } as const satisfies Record<string, VariableInfo>;
 
 /** How bright three.js draws a lamp of intensity 1 (decay 1: about linear, as the simulation's). */
-const DRAWN_INTENSITY = 6;
+export const DRAWN_INTENSITY = 6;
 
-const LAMP_LIGHT = 0xffd9a0;
+export const LAMP_LIGHT = 0xffd9a0;
 
 /**
  * What glows of something drawn: a model's `glass` (stage 3e: the lamp's bulb), if it has one; if not,

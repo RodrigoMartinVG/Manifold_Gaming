@@ -83,17 +83,15 @@ function extent(s: Sector, k: 0 | 1): [number, number] {
 }
 
 /** The structures standing in a world: each entity whose mesh is a structure's, and what its lines draw. */
-export function structuresIn(world: World): { entity: Entity; structure: Structure }[] {
-  const out: { entity: Entity; structure: Structure }[] = [];
+export function structuresIn(world: World): { entity: Entity; structure: Structure; lines: readonly string[] }[] {
+  const out: { entity: Entity; structure: Structure; lines: readonly string[] }[] = [];
   for (const e of world.with('body')) {
     const shape = e.body!.shape;
     if (shape.kind !== 'mesh' || typeof shape.triangles !== 'string') continue;
     const recipe = world.resourceOf(shape.triangles).recipe;
     if (recipe.kind !== STRUCTURE_RESOURCE) continue;
-    out.push({
-      entity: e,
-      structure: readStructure((recipe.params as { lines: string[] }).lines, `the structure ${e.name ?? e.id}`),
-    });
+    const lines = (recipe.params as { lines: string[] }).lines;
+    out.push({ entity: e, structure: readStructure(lines, `the structure ${e.name ?? e.id}`), lines });
   }
   return out;
 }

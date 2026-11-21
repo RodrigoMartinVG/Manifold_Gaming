@@ -19,6 +19,7 @@ export {
 export { facesOf, normalOf, subtract, triangulate, type Face, type FaceKind } from './faces';
 export { meshNumbers, STRUCTURE_RESOURCE, structureOf, trianglesOf, type Triangles } from './mesh';
 export { buildMovers, moversOf, structuresIn, type MoverBox } from './movers';
+export { drawnFaces, TRIM, trimsOf } from './trims';
 
 /** The architect's version (`Cartridge.versions`): what its faces are made of changes the hash of every level built with it. */
 export const ARCHITECT_VERSION = { architect: 1 } as const;
