@@ -492,6 +492,11 @@ export interface Movement {
    * what is asked steers it between beats (m/s²); and its fuel, light: how much it holds, how fast the light at it
    * fills it (a second, for each unit of light) and the dark drains it (a second), and what a beat spends.
    */
+  /**
+   * (The forge's S5, decision 0038) HOVERING, if its game gives it (`can.hover`; absent, the defaults: `HOVER`): how fast
+   * it goes, along the ground and up (m/s: 0, a turret, fixed where it is put), and how quickly it gets there (m/s²).
+   */
+  hover?: { speed: number; acceleration: number };
   fly?: {
     drag: number;
     lift: number;
@@ -508,7 +513,20 @@ export interface Movement {
 
 /** The ways of moving (stage 2b): exactly one at each step. Gliding and climbing came with stage 2c; crouching and rolling with 4b. */
 export type ModeName =
-  'walk' | 'air' | 'glide' | 'climb' | 'crouch' | 'roll' | 'block' | 'slide' | 'hang' | 'swing' | 'swim' | 'ride' | 'fly';
+  | 'walk'
+  | 'air'
+  | 'glide'
+  | 'climb'
+  | 'crouch'
+  | 'roll'
+  | 'block'
+  | 'slide'
+  | 'hang'
+  | 'swing'
+  | 'swim'
+  | 'ride'
+  | 'fly'
+  | 'hover';
 
 /**
  * WHAT A CHARACTER CAN DO besides walking and jumping (stage 2c): each one, on or off, and it can
@@ -564,6 +582,12 @@ export interface Capabilities {
    * speed through the air, carried by the wind. Absent, as false: no character before the forest has it.
    */
   fly?: boolean;
+  /**
+   * (The forge's S5, decision 0038) It hovers: a machine held up by its own works (a drone; a turret on a wall or a
+   * ceiling, which does not move), no gravity wherever it is, going where it is asked along the ground and up. Absent, as
+   * false: no character before the forge has it.
+   */
+  hover?: boolean;
 }
 
 /**
@@ -772,6 +796,10 @@ export type CharacterSpec = Pick<Character, 'player'> & {
     turn?: number;
     wall?: Partial<Movement['wall']>;
     arc?: Movement['arc'];
+    /** (The forge's S5) Swimming's, flying's and hovering's numbers, whole (absent, their modes' defaults). */
+    swim?: Movement['swim'];
+    fly?: Movement['fly'];
+    hover?: Movement['hover'];
   };
   can?: Partial<Capabilities>;
   poses?: Partial<Record<ModeName, CollisionPose>>;

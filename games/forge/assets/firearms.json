@@ -1,5 +1,17 @@
 {
   "weapons": {
+    "double": {
+      "parts": [
+        "barrels",
+        "shells"
+      ],
+      "size": [
+        0.08,
+        0.2,
+        1.02
+      ],
+      "triangles": 3072
+    },
     "hammer": {
       "parts": [
         "head",
@@ -22,6 +34,17 @@
         0.42
       ],
       "triangles": 2800
+    },
+    "rotary": {
+      "parts": [
+        "barrels"
+      ],
+      "size": [
+        0.14,
+        0.23,
+        0.9
+      ],
+      "triangles": 5696
     },
     "scattergun": {
       "parts": [

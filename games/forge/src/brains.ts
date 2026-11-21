@@ -1,6 +1,6 @@
 import { findPath, navOf, type Step } from '@manifold/bots';
 import { vec3, type Vec3 } from '@manifold/common';
-import { type Brain, type Entity, type Memory, type PlayerInput, type World } from '@manifold/core';
+import { eyeHeightOf, type Brain, type Entity, type Memory, type PlayerInput, type World } from '@manifold/core';
 import { FIREARMS_ATTACK, loadoutOf } from '@manifold/arms';
 import { AIM, BESTIARY, foeOf, type FoeKind } from './bestiary';
 
@@ -13,6 +13,9 @@ import { AIM, BESTIARY, foeOf, type FoeKind } from './bestiary';
  */
 
 const EYES = 0.62;
+/** Where a monster sees and aims from, over its middle: the sentry's eyes, the crawler's low ones, a machine's head (S5). */
+const eyeOf = (self: Entity, kind: FoeKind) =>
+  kind === 'sentry' ? EYES : kind === 'crawler' ? 0.2 : eyeHeightOf(self.character!, self.body!);
 const flat = (a: Vec3, b: Vec3) => Math.hypot(b[0] - a[0], b[2] - a[2]);
 const toward = (from: Vec3, to: Vec3): Vec3 => {
   const d = flat(from, to);
@@ -28,7 +31,7 @@ const dice = (id: number, tick: number, salt: number) => {
 /** Whether `self` sees `target`'s chest from its eyes (nothing that does not move between them), and within its cone unless awake. */
 function sees(world: World, self: Entity, target: Entity, awake: boolean, kind: FoeKind): boolean {
   const n = BESTIARY[kind];
-  const eye = vec3.add(self.transform!.position, [0, kind === 'sentry' ? EYES : 0.2, 0]);
+  const eye = vec3.add(self.transform!.position, [0, eyeOf(self, kind), 0]);
   const chest = vec3.add(target.transform!.position, [0, 0.3, 0]);
   const to = vec3.sub(chest, eye);
   const d = vec3.length(to);
@@ -112,8 +115,8 @@ function steady(way: Vec3): Vec3 {
 }
 
 /** The aim at a point from the eyes: where to face (flat, in whole degrees), and the pitch (a quarter turn a unit, in fiftieths). */
-function aimAt(self: Entity, to: Vec3): PlayerInput {
-  const eye = vec3.add(self.transform!.position, [0, EYES, 0]);
+function aimAt(self: Entity, to: Vec3, height = EYES): PlayerInput {
+  const eye = vec3.add(self.transform!.position, [0, height, 0]);
   const v = vec3.sub(to, eye);
   const d = Math.hypot(v[0], v[2]);
   const pitch = (Math.atan2(v[1], d) * 180) / Math.PI / 90;
@@ -222,5 +225,105 @@ export const crawlerBrain: Brain = (world, self, memory): PlayerInput => {
   return { move: steady([move[0] / len, 0, move[2] / len]), run: true, face: steady(t) };
 };
 
+/** Where its target was a fifth of a second back (it aims there: it does not read minds), kept in its memory. */
+function lagged(memory: Memory, target: Entity | null): Vec3 | undefined {
+  const trail = ((memory.trail as Vec3[] | undefined) ?? []).slice(-12);
+  if (target) trail.push(vec3.add(target.transform!.position, [0, 0.3, 0]));
+  memory.trail = trail;
+  return trail[0];
+}
+
+/**
+ * (S5) THE TURRET: still where it was put, it turns to its target. Shut, its armour takes every hit; seeing its target,
+ * its reaction past and its rest over, and fewer than two aiming, it opens (`forge.aim` held: its wind-up, seen and
+ * heard), and once open pours its rivets while it sees, for `open` steps; then it shuts for `rest`. A flinch stops its
+ * pouring a moment, not its being open.
+ */
+export const turretBrain: Brain = (world, self, memory): PlayerInput => {
+  const n = BESTIARY.turret;
+  const target = think(world, self, memory, 'turret');
+  const was = lagged(memory, target);
+  if (!target) {
+    memory.openAt = undefined;
+    return {};
+  }
+  const visible = memory.seenAt === world.tick || foeOf(target) !== undefined;
+  const aim = aimAt(self, was ?? target.transform!.position, eyeOf(self, 'turret'));
+  if (memory.openAt === undefined) {
+    const may =
+      visible &&
+      world.tick >= ((memory.reactAt as number) ?? 0) &&
+      world.tick >= ((memory.shutUntil as number) ?? 0) &&
+      aiming(world) < 2;
+    if (!may) return aim;
+    memory.openAt = world.tick;
+  }
+  const since = world.tick - (memory.openAt as number);
+  // Not given its opening by the world (two others aim already), or its time open done: shut, for a while.
+  const refused = since > 1 && !self.game?.['forge.aiming'];
+  if (refused || since >= n.windup + n.open) {
+    memory.openAt = undefined;
+    memory.shutUntil = world.tick + (refused ? 30 : n.rest);
+    return aim;
+  }
+  const firing = since >= n.windup && visible && world.tick >= ((memory.stagger as number) ?? 0);
+  return { ...aim, [AIM]: true, ...(firing ? { [FIREARMS_ATTACK]: true } : {}) };
+};
+
+/**
+ * (S5) THE DRONE: it keeps `above` m over its target's eyes (bobbing, each its own), `keep` m from it along the ground:
+ * nearer, it backs off; farther, it comes; between, it strafes. Not seeing it, it flies straight to where it saw it last.
+ * Ready, its reaction past and fewer than two aiming, it winds up (`forge.aim`) and fires a slow bolt at where its target
+ * was a fifth of a second before.
+ */
+export const droneBrain: Brain = (world, self, memory): PlayerInput => {
+  const n = BESTIARY.drone;
+  const target = think(world, self, memory, 'drone');
+  const was = lagged(memory, target);
+  if (!target) return {};
+  const at = self.transform!.position;
+  const goal = target.transform!.position;
+  const visible = memory.seenAt === world.tick || foeOf(target) !== undefined;
+  const to = visible ? goal : ((memory.last as Vec3 | undefined) ?? goal);
+  const d = flat(at, to);
+  const height = to[1] + 0.6 + n.above + 0.3 * Math.sin((world.tick + self.id * 37) / 40);
+  const rise = Math.round(Math.max(-1, Math.min(1, (height - at[1]) / 1.2)) * 20) / 20;
+  let along: Vec3;
+  if (!visible || d > n.keep[1]) along = toward(at, to);
+  else if (d < n.keep[0]) along = vec3.scale(toward(at, to), -1);
+  else {
+    if (world.tick >= ((memory.strafeAt as number) ?? 0)) {
+      memory.side = dice(self.id, world.tick, 3) < 0.5 ? -1 : 1;
+      memory.strafeAt = world.tick + 80;
+    }
+    const t = toward(at, to);
+    along = vec3.scale([-t[2], 0, t[0]], memory.side as number);
+  }
+  const flatWay = steady(along);
+  const input: PlayerInput = { move: [flatWay[0], rise, flatWay[2]], ...aimAt(self, was ?? goal, eyeOf(self, 'drone')) };
+  if (world.tick < ((memory.stagger as number) ?? 0)) {
+    memory.windup = undefined;
+    return input;
+  }
+  const l = loadoutOf(self)!;
+  const ready = world.tick >= l.ready && world.tick >= ((memory.reactAt as number) ?? 0) && visible;
+  if (memory.windup === undefined && ready && aiming(world) < 2) memory.windup = world.tick + n.windup;
+  if (memory.windup !== undefined) {
+    if (world.tick > (memory.windup as number) - n.windup + 1 && !self.game?.['forge.aiming']) {
+      memory.windup = undefined;
+      return input;
+    }
+    if (world.tick < (memory.windup as number)) return { ...input, [AIM]: true };
+    memory.windup = undefined;
+    return { ...input, [AIM]: true, [FIREARMS_ATTACK]: true };
+  }
+  return input;
+};
+
 /** The forge's brains, by the names its monsters' `brain` components give. */
-export const FORGE_BRAINS: Readonly<Record<string, Brain>> = { 'forge.sentry': sentryBrain, 'forge.crawler': crawlerBrain };
+export const FORGE_BRAINS: Readonly<Record<string, Brain>> = {
+  'forge.sentry': sentryBrain,
+  'forge.crawler': crawlerBrain,
+  'forge.turret': turretBrain,
+  'forge.drone': droneBrain,
+};

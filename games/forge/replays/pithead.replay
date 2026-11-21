@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules architect 1 arms 1 character 1 forge 2 shell 1
+rules architect 1 arms 1 character 1 forge 3 shell 1
 # La boca: the yard, the gatehouse and its ambush, the yellow key, the stash, the wall-walk, the shed, the yellow door, the recess, the cage.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/forge/src/references/forge.test.ts;

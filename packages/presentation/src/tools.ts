@@ -37,11 +37,15 @@ export interface Tool {
   parts?: Readonly<Record<string, ToolPart>>;
 }
 
-/** A moving part's pose: along its tool and up from where it rests (m), turned about its across (degrees). */
+/**
+ * A moving part's pose: along its tool and up from where it rests (m), turned about its across (degrees), and (the
+ * forge's S5) rolled about its length (degrees: a rotary's barrels).
+ */
 export interface ToolPart {
   readonly along?: number;
   readonly up?: number;
   readonly turn?: number;
+  readonly roll?: number;
 }
 
 /** What each character carries, as a game says it (mount's `tools`). */
@@ -82,6 +86,10 @@ export function poseParts(model: THREE.Object3D, parts: Readonly<Record<string, 
     if (p.turn)
       child.quaternion.multiply(
         new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(p.turn)),
+      );
+    if (p.roll)
+      child.quaternion.multiply(
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(p.roll)),
       );
   });
 }

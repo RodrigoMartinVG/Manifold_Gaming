@@ -12,6 +12,11 @@ import type { Armory } from '@manifold/arms';
  *   - **the scattergun** (escopeta): eight pellets of 10 within 6°, once a second (80 up close, a few far); a slug, one
  *     of 60, true to 0.3° to 70 m (for what stands far). Six shells, loaded one by one (half a second each: a shot stops
  *     the reload with what is in).
+ *   - (S5) **the double** (la doble): both barrels at once, twenty pellets of 8 within 11° (160 up close: a brute's
+ *     answer), then broken open and loaded two at a time (five sixths of a second); one barrel alone, ten within 7°.
+ *   - (S5) **the rotary** (la rotativa): rivets poured, fifteen a second of 7 within 3°, once it has spun up (half a
+ *     second held; its alternate spins it without firing, ready); it heats, and some four seconds' pouring makes it hot
+ *     until it has cooled a while (two seconds and a half).
  *
  * Rivets and shells are its ammunition here; rockets and cells come with the launcher and the arc (S6, S7).
  */
@@ -36,10 +41,25 @@ export const FORGE_ARMORY: Armory = {
     fire: { kind: 'hitscan', damage: 10, reach: 32, spread: 6, pellets: 8, every: 55 },
     alt: { kind: 'hitscan', damage: 60, reach: 70, spread: 0.3, every: 70 },
   },
+  double: {
+    ammo: 'shells',
+    raise: 20,
+    magazine: { holds: 2, steps: 50 },
+    fire: { kind: 'hitscan', damage: 8, reach: 28, spread: 11, pellets: 20, spends: 2, every: 30 },
+    alt: { kind: 'hitscan', damage: 8, reach: 30, spread: 7, pellets: 10, every: 22 },
+  },
+  rotary: {
+    ammo: 'rivets',
+    raise: 24,
+    auto: true,
+    spin: { up: 30, down: 50 },
+    heat: { per: 1, cool: 0.12, most: 30, back: 12 },
+    fire: { kind: 'hitscan', damage: 7, reach: 60, spread: 3, every: 4 },
+  },
 };
 
 /** The ammunition's kinds, by an `ammo` zone's `kind` (1 rivets, 2 shells…), and the most of each one carries. */
 export const AMMO_KINDS = ['rivets', 'shells', 'rockets', 'cells'] as const;
 export const AMMO_MOST: Readonly<Record<string, number>> = { rivets: 200, shells: 50, rockets: 30, cells: 200 };
 /** What a weapon taken brings of its ammunition. */
-export const AMMO_GIVEN: Readonly<Record<string, number>> = { riveter: 24, scattergun: 8 };
+export const AMMO_GIVEN: Readonly<Record<string, number>> = { riveter: 24, scattergun: 8, double: 6, rotary: 60 };

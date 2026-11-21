@@ -2,6 +2,7 @@ import { quat, vec3, type Vec3 } from '@manifold/common';
 import { CHARACTER_GAP } from '../physics';
 import type { Body, Character, CollisionPose, Entity, HitPart, ModeName, PlayerInput } from '../types';
 import type { World } from '../world';
+import { vectorOf } from '../input';
 import { type Standing, topAhead, WALL_APPROACH, WALL_GAP } from './around';
 import { crouchPoseOf, frameOf } from './body';
 import { airStrafe, approach, arcOf, carriedBy, isZero } from './steer';
@@ -301,6 +302,26 @@ export const MODES: Record<ModeName, Mode> = {
       c.mode = 'air';
     },
   },
+  // (The forge's S5, decision 0038) HOVERING, if it can (`can.hover`): no gravity, wherever it is; towards what is asked
+  // along the ground and up (its input's `move`, up as well: `hoverRise`), `movement.hover.speed` at most, as quickly as
+  // its `acceleration`. A jump is nothing to it; a blast's push it takes, and comes back from at that acceleration.
+  hover: {
+    applies: (c) => c.can.hover === true,
+    steer: (c, now, _wanted, move, dt) => {
+      const h = c.movement.hover ?? HOVER;
+      return approach(now, vec3.scale(move, h.speed), h.acceleration * dt);
+    },
+    vertical: (c, s, vUp, dt) => {
+      const h = c.movement.hover ?? HOVER;
+      const to = hoverRise(s) * h.speed;
+      const most = h.acceleration * dt;
+      return vUp + Math.max(-most, Math.min(most, to - vUp));
+    },
+    ownWay: true,
+    jump: (c) => {
+      c.jump.pending = 0;
+    },
+  },
   // (The forest's F9, decision 0037) Flying, off the ground, if it can: its own motion (`flyOn`: gravity, the air's
   // drag on its speed through the air, the lift of that speed, steering), its velocity up its own business; a jump is a
   // wing beat (`beat`), if it has the light for it.
@@ -392,6 +413,14 @@ export function refuel(c: Character, dt: number) {
  * a body of 800 kg/m³ (in water of 1000 it floats a fifth out: its head), diving and coming up at 9 m/s², the water's
  * drag 2.5 a second, breath for 20 s.
  */
+/** (The forge's S5) How a character hovers, if its game gives no numbers of its own (`movement.hover`). */
+export const HOVER = { speed: 3.5, acceleration: 10 } as const;
+
+/** What a hoverer asks for up (−1 to 1): its input's `move` along its up, which walking leaves out. */
+export function hoverRise(s: Senses): number {
+  return Math.max(-1, Math.min(1, vec3.dot(vectorOf(s.input, 'move'), s.up)));
+}
+
 export const SWIM = { speed: 2.4, run: 3.6, acceleration: 6, density: 800, dive: 9, drag: 2.5, breath: 20 } as const;
 /** More of its height under than this, it swims; less than `SWIM_HOP` under, a jump hops out, over a bank of `SWIM_BANK` m. */
 const SWIM_DEPTH = 0.55;
@@ -525,6 +554,8 @@ export const seenOf = (c: Character): number => MODES[c.mode].seen?.(c) ?? 1;
  * stays low, crouched, whatever it asks; and in its own turn, asked for.
  */
 const CHOICE: readonly (readonly [ModeName, Mode['applies']])[] = [
+  // (The forge's S5) A machine that hovers does nothing else.
+  ['hover', MODES.hover.applies],
   ['roll', MODES.roll.applies],
   // (The forest's F6) Riding, it does nothing of its own.
   ['ride', MODES.ride.applies],

@@ -4,6 +4,7 @@ import foundry from '../assets/foundry.glb?url';
 import sentry from '../assets/sentry.glb?url';
 import type { Mount } from '@manifold/presentation';
 import { startGame } from '@manifold/shell';
+import { FORGE_ARMORY } from './armory';
 import { FORGE } from './game';
 
 /**
@@ -16,7 +17,7 @@ export function startForge(container: HTMLElement): Promise<Mount> {
   const models = {
     ...CHARACTER_MODELS,
     ...Object.fromEntries(
-      ['hammer', 'riveter', 'scattergun'].flatMap((w) => [
+      Object.keys(FORGE_ARMORY).flatMap((w) => [
         [`forge.${w}`, `${firearms}#${w}`],
         [`forge.${w}_view`, `${firearms}#${w}_view`],
       ]),

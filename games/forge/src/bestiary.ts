@@ -13,12 +13,17 @@ import { LOADOUT, loadout, type Armory } from '@manifold/arms';
  *     raises its riveter (its eye lit, heard: `forge.aim`) before a burst of three, at most two aiming at once, and keeps
  *     its distance, strafing; hit, it may flinch (its pain chance) and lose its aim.
  *   - **the crawler** (rastrero), of the slag: low and quick, in packs; it comes round, leaps the last metres and bites.
+ *   - (S5) **the turret** (torreta), a machine on a wall or a ceiling (it hovers, still: the engine's `hover` at speed 0):
+ *     shut, its armour takes every hit; seeing the delver it opens (its wind-up, the tell), pours rivets for a while and
+ *     shuts again; open, and only then, it can be hurt. Broken, it bursts in pieces.
+ *   - (S5) **the drone** (zángano), a flyer: it hovers above its target's eyes at its distance, strafing, and fires slow
+ *     bolts that can be stepped out of. Broken, it falls burning, and bursts where it lands.
  *
  * What a monster is lives in its `forge.foe` component (plain data, hashed): its kind, and whether it is deaf (it wakes
  * only on seeing: an ambush). What it thinks (awake or not, who it is after: the delver, or a monster that hurt it, its
  * flinch) is its brain's memory, and what it does with it its inputs, recorded.
  */
-export type FoeKind = 'sentry' | 'crawler';
+export type FoeKind = 'sentry' | 'crawler' | 'turret' | 'drone';
 export type Foe = { kind: FoeKind; deaf: boolean };
 export const FOE = 'forge.foe';
 export const foeOf = (e: Entity) => component<Foe>(e, FOE);
@@ -26,6 +31,8 @@ export const SENTRY_BRAIN = 'forge.sentry';
 /** (The forge's S4b) The sentry's model (`art/sentry.py`); the crawler has no appearance: the forge's view draws it, its legs walking (`bestiary-view.ts`). */
 export const SENTRY_MODEL = 'forge.sentry';
 export const CRAWLER_BRAIN = 'forge.crawler';
+export const TURRET_BRAIN = 'forge.turret';
+export const DRONE_BRAIN = 'forge.drone';
 /** The input a monster holds while it aims (its wind-up, seen and heard before it fires). */
 export const AIM = 'forge.aim';
 
@@ -64,6 +71,34 @@ export const BESTIARY = Object.freeze({
     flinch: 12,
     leap: [3.5, 5.5] as const,
   },
+  // (S5) Its wind-up is its opening; `open` the steps it stays open, pouring, and `rest` those it stays shut.
+  turret: {
+    health: 120,
+    walk: 0,
+    run: 0,
+    sight: 28,
+    cone: 150,
+    react: 30,
+    windup: 30,
+    pain: 0.25,
+    flinch: 10,
+    open: 90,
+    rest: 110,
+  },
+  // (S5) It keeps `above` m over its target's eyes, `keep` m from it along the ground.
+  drone: {
+    health: 40,
+    walk: 3.6,
+    run: 3.6,
+    sight: 30,
+    cone: 220,
+    react: 18,
+    windup: 24,
+    pain: 0.5,
+    flinch: 14,
+    keep: [6, 13] as const,
+    above: 1.6,
+  },
 });
 
 /** The bestiary's weapons (firearms, the arms library's mechanisms): the sentry's burst of rivets, the crawler's bite. */
@@ -77,6 +112,26 @@ export const BESTIARY_ARMORY: Armory = {
     ammo: null,
     raise: 0,
     fire: { kind: 'melee', damage: 9, reach: 1.25, radius: 0.35, every: 42 },
+  },
+  // (S5) The turret's stream of rivets while it is open (fired while held), the drone's slow bolt.
+  turret_rivets: {
+    ammo: null,
+    raise: 0,
+    auto: true,
+    fire: { kind: 'hitscan', damage: 4, reach: 36, spread: 4, every: 8 },
+  },
+  drone_bolt: {
+    ammo: null,
+    raise: 0,
+    fire: {
+      kind: 'projectile',
+      damage: 12,
+      speed: 11,
+      radius: 0.16,
+      life: 200,
+      look: { color: 0x7fd0ff, size: 0.28 },
+      every: 90,
+    },
   },
 };
 
@@ -118,6 +173,56 @@ export function makeCrawler(world: World, player: number, at: Vec3, facing: Vec3
   setComponent(e, FOE, { kind: 'crawler', deaf } satisfies Foe);
   return e;
 }
+
+/** (S5) A machine that hovers (the engine's `hover`): a capsule of its size, its speed, its health, its brain, its weapon. */
+function machine(
+  world: World,
+  player: number,
+  at: Vec3,
+  facing: Vec3,
+  o: { kind: 'turret' | 'drone'; deaf: boolean; half: number; radius: number; speed: number; brain: string; weapon: string },
+): Entity {
+  const n = BESTIARY[o.kind];
+  const e = world.createEntity({
+    transform: { position: [...at], rotation: quat.identity() },
+    body: { type: 'character', shape: { kind: 'capsule', halfHeight: o.half, radius: o.radius } },
+    character: {
+      player,
+      facing: [...facing],
+      can: { hover: true, crouch: false, roll: false, block: false },
+      movement: { hover: { speed: o.speed, acceleration: 8 } },
+    },
+    health: { most: n.health },
+    brain: { name: o.brain, route: null },
+    game: { [LOADOUT]: loadout(BESTIARY_ARMORY, [o.weapon], {}) },
+  });
+  setComponent(e, FOE, { kind: o.kind, deaf: o.deaf } satisfies Foe);
+  return e;
+}
+
+/** (S5) A turret where its zone is, looking where the zone looks: still, on a wall or a ceiling. */
+export const makeTurret = (world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean) =>
+  machine(world, player, at, facing, {
+    kind: 'turret',
+    deaf,
+    half: 0.1,
+    radius: 0.32,
+    speed: 0,
+    brain: TURRET_BRAIN,
+    weapon: 'turret_rivets',
+  });
+
+/** (S5) A drone where its zone is, looking where the zone looks. */
+export const makeDrone = (world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean) =>
+  machine(world, player, at, facing, {
+    kind: 'drone',
+    deaf,
+    half: 0.08,
+    radius: 0.3,
+    speed: BESTIARY.drone.walk,
+    brain: DRONE_BRAIN,
+    weapon: 'drone_bolt',
+  });
 
 /** The monsters standing (not down). */
 export const foesIn = (world: World) => [...world.with('character')].filter((e) => foeOf(e) && e.health && e.health.down < 0);

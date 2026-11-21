@@ -38,6 +38,9 @@ export const FORGE_WORDS = {
     'forge.weapon.hammer': 'martillo',
     'forge.weapon.riveter': 'remachadora',
     'forge.weapon.scattergun': 'escopeta',
+    'forge.weapon.double': 'la doble',
+    'forge.weapon.rotary': 'rotativa',
+    'forge.hot': 'caliente',
     'forge.reloading': 'recargando…',
     'forge.down': 'Caíste: de vuelta en tres segundos',
     'forge.out': '¡Salida!',
@@ -71,6 +74,9 @@ export const FORGE_WORDS = {
     'forge.weapon.hammer': 'hammer',
     'forge.weapon.riveter': 'riveter',
     'forge.weapon.scattergun': 'scattergun',
+    'forge.weapon.double': 'the double',
+    'forge.weapon.rotary': 'the rotary',
+    'forge.hot': 'hot',
     'forge.reloading': 'reloading…',
     'forge.down': 'down: back in three seconds',
     'forge.out': 'way out!',
@@ -105,11 +111,13 @@ export const forgeHud: Hud = ({ world, hero, say, language }) => {
         ? ` ${l.loaded[l.held] ?? 0}/${l.ammo[gun.ammo] ?? 0}`
         : ` ${l.ammo[gun.ammo] ?? 0}`
     : '';
+  // (S5) A weapon hot, said: it fires no more until it has cooled.
+  const hot = l.hot?.includes(l.held) ? ` · ${say('forge.hot')}` : '';
   return [
     { label: say('forge.hud.time'), value: timeIn(language, seconds) },
     { label: say('forge.hud.health'), value: String(Math.ceil(hero.health?.points ?? 0)) },
     ...(h.armor > 0 ? [{ label: say('forge.hud.armor'), value: String(h.armor) }] : []),
-    ...(gun ? [{ label: say('forge.hud.weapon'), value: `${say(`forge.weapon.${l.held}`)}${ammo}` }] : []),
+    ...(gun ? [{ label: say('forge.hud.weapon'), value: `${say(`forge.weapon.${l.held}`)}${ammo}${hot}` }] : []),
     ...(keys ? [{ label: say('forge.hud.keys'), value: keys }] : []),
     ...(h.struck > 0 ? [{ label: say('forge.hud.struck'), value: String(h.struck) }] : []),
   ];
@@ -130,7 +138,12 @@ const LOOKS: Readonly<Record<string, Tool>> = {
     sweep: null,
     model: 'forge.scattergun_view',
   },
+  double: { size: [0.08, 0.2, 1.02], color: 0x2f3439, grips: [0.21, 0.54], lift: 0, sweep: null, model: 'forge.double_view' },
+  rotary: { size: [0.14, 0.23, 0.9], color: 0x2f3439, grips: [0.15, 0.45], lift: -4, sweep: null, model: 'forge.rotary_view' },
 };
+
+/** (S5) How far each rotary's barrels have turned, and at which step (the view's: what it drew last). */
+const rolled = new WeakMap<Entity, { tick: number; roll: number }>();
 
 /** Smooth 0 → 1 → 0 over [from, to]. */
 const hump = (share: number, from: number, to: number) => {
@@ -164,6 +177,20 @@ export function forgeTool(world: World, e: Entity): Tool | null {
     parts.head = { turn: -30 * hump(since, 0, 0.35) };
   } else if (l.held === 'riveter') {
     parts.bolt = { along: since < 0.25 ? -0.03 * (1 - since / 0.25) : 0 };
+  } else if (l.held === 'double') {
+    // (S5) Broken open through its reload (the barrels down about the hinge, the shells pushed in at its end).
+    const steps = gun.magazine?.steps ?? 50;
+    const through = l.reload >= 0 ? 1 - (l.reload - world.tick) / steps : 1;
+    parts.barrels = { turn: l.reload >= 0 ? 32 * hump(through, 0, 1.0001) : 0 };
+    parts.shells = l.reload >= 0 ? { along: -0.05 * (1 - Math.min(1, through * 1.6)) } : {};
+  } else if (l.held === 'rotary') {
+    // (S5) Its barrels rolled with its spin, 23° a step at full, how far they have turned kept from one step to the next.
+    const spin = (l.spin ?? 0) / (gun.spin?.up ?? 1);
+    const r = rolled.get(e) ?? { tick: world.tick, roll: 0 };
+    r.roll = (r.roll + Math.max(0, world.tick - r.tick) * 23 * spin) % 360;
+    r.tick = world.tick;
+    rolled.set(e, r);
+    parts.barrels = { roll: r.roll };
   }
   return {
     ...look,

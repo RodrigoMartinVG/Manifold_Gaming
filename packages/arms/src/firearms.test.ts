@@ -220,3 +220,120 @@ describe('firearms from tables (the forge’s S3)', () => {
     world().dispose();
   });
 });
+
+/** (The forge's S5) A rotary that spins and heats, and a bolter that fires slow projectiles. */
+const MACHINES: Armory = {
+  rotary: {
+    ammo: 'rivets',
+    raise: 10,
+    auto: true,
+    spin: { up: 30, down: 60 },
+    heat: { per: 1, cool: 0.1, most: 20, back: 8 },
+    fire: { kind: 'hitscan', damage: 7, reach: 60, spread: 3, every: 4 },
+  },
+  bolter: {
+    ammo: null,
+    raise: 0,
+    fire: { kind: 'projectile', damage: 12, speed: 10, radius: 0.15, life: 120, look: { color: 0x7fd0ff, size: 0.3 }, every: 40 },
+  },
+};
+
+/** A floor, the player with the machines, and a dummy 6 m ahead of it. */
+function machines() {
+  const session = new Session({
+    id: 'firearms-machines',
+    title: 'Machines',
+    inputs: firearmsInputs(MACHINES),
+    onStart(world) {
+      world.createEntity({
+        transform: { position: [0, -0.5, 0], rotation: quat.identity() },
+        body: { type: 'fixed', shape: { kind: 'box', halfExtents: [40, 0.5, 40] } },
+      });
+      for (const [player, at] of [
+        [1, [0, 0.82, 0]],
+        [50, [0, 0.82, -6]],
+      ] as const) {
+        const parts = characterParts({ player, facing: player === 1 ? [0, 0, -1] : [0, 0, 1], color: 0x93d9c9 });
+        world.createEntity({
+          name: player === 1 ? 'me' : 'dummy',
+          transform: { position: [...at], rotation: quat.identity() },
+          body: parts.body,
+          character: parts.character,
+          health: { most: 1000 },
+          game: player === 1 ? { [LOADOUT]: loadout(MACHINES, ['rotary', 'bolter'], { rivets: 300 }) } : {},
+        });
+      }
+    },
+    onStep(world, events) {
+      firearms(world, events, MACHINES);
+    },
+  });
+  const me = () => session.world.named('me')!;
+  const l = () => loadoutOf(me())!;
+  const all: Event[] = [];
+  const step = (input: PlayerInput = NO_INPUT, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      session.setInput(1, input);
+      session.step();
+      all.push(...session.world.stepEvents);
+    }
+  };
+  step(NO_INPUT, 20);
+  all.length = 0;
+  return { session, me, l, step, all };
+}
+
+describe('firearms that spin, heat and fly (the forge’s S5)', () => {
+  test('the rotary fires only once spun up (half a second held); its alternate spins it without firing, and then the fire is at once', () => {
+    const m = machines();
+    m.step({ [FIREARMS_ATTACK]: true }, 29);
+    expect(count(m.all, 'fired')).toBe(0);
+    m.step({ [FIREARMS_ATTACK]: true }, 31);
+    // Spun up at the 30th step, then a rivet every 4 steps: 8 in the half second after.
+    expect(count(m.all, 'fired')).toBeGreaterThanOrEqual(7);
+    expect(count(m.all, 'fired')).toBeLessThanOrEqual(9);
+    expect(hurtOf(m.all)).toBeGreaterThan(0);
+    // Let go a second: it has wound down. Its alternate held spins it, firing nothing; with it spun, the fire is at once.
+    m.step(NO_INPUT, 60);
+    expect(m.l().spin).toBe(0);
+    m.all.length = 0;
+    m.step({ [ALT]: true }, 40);
+    expect(count(m.all, 'fired')).toBe(0);
+    expect(m.l().spin).toBe(30);
+    m.step({ [ALT]: true, [FIREARMS_ATTACK]: true }, 2);
+    expect(count(m.all, 'fired')).toBe(1);
+  });
+
+  test('the rotary heats: held long it is hot and stops, until it has cooled to its back; then it fires again', () => {
+    const m = machines();
+    // A shot adds 1 and its four steps cool 0.4: 0.6 a shot, hot at 20 after some 34 shots.
+    m.step({ [FIREARMS_ATTACK]: true }, 30 + 4 * 36);
+    expect(m.l().hot).toEqual(['rotary']);
+    const fired = count(m.all, 'fired');
+    m.step({ [FIREARMS_ATTACK]: true }, 40);
+    expect(count(m.all, 'fired')).toBe(fired);
+    // From 20 down to 8 at 0.1 a step: two seconds after it went hot.
+    m.step({ [ALT]: true }, 100);
+    expect(m.l().hot).toEqual([]);
+    m.all.length = 0;
+    m.step({ [FIREARMS_ATTACK]: true }, 10);
+    expect(count(m.all, 'fired')).toBeGreaterThan(0);
+  });
+
+  test('a bolt flies from the eyes at its speed, strikes what it meets and is gone; slow, it takes most of a second to cross 6 m', () => {
+    const m = machines();
+    m.step({ 'arms.slot2': true });
+    m.step(NO_INPUT, 2);
+    m.all.length = 0;
+    m.step({ [FIREARMS_ATTACK]: true });
+    const bolt = [...m.session.world.with('projectile')][0]!;
+    expect(bolt.projectile.from).toBe(m.me().id);
+    expect(bolt.appearance?.color).toBe(0x7fd0ff);
+    m.step(NO_INPUT, 30);
+    expect(count(m.all, 'impact')).toBe(0);
+    m.step(NO_INPUT, 30);
+    expect(count(m.all, 'impact')).toBe(1);
+    expect(hurtOf(m.all)).toBe(12);
+    expect([...m.session.world.with('projectile')]).toHaveLength(0);
+  });
+});

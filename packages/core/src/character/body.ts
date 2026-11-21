@@ -34,6 +34,11 @@ export function newCharacter(spec: CharacterSpec): Character {
     wall: { ...DEFAULT_MOVEMENT.wall, ...m.wall },
     // (The platformer's jump, stage 5c: only if its game gives one.)
     ...(m.arc ? { arc: { ...m.arc } } : {}),
+    // (The forge's S5) Swimming's, flying's and hovering's numbers, if its game gives them (absent, their modes' defaults).
+    // Until then a game's own were left out here, and its character swam and flew by the defaults all the same.
+    ...(m.swim ? { swim: { ...m.swim } } : {}),
+    ...(m.fly ? { fly: { ...m.fly } } : {}),
+    ...(m.hover ? { hover: { ...m.hover } } : {}),
   };
   return {
     player: spec.player,

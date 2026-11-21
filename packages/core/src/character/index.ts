@@ -22,7 +22,7 @@ export { DEFAULT_MOVEMENT, newCharacter, HISTORY, CROUCHED, crouchPoseOf, frameO
 export { LOCK_RANGE } from './around';
 export { HOLD, PUSH } from './hands';
 export { airStrafe, arcOf, pulled, upAt, carriedBy, faceFor, aimOf, turned } from './steer';
-export { MODE_NAMES, seenOf, poseOf, hitPartsOf, eyeHeightOf, stopMotion, SWIM, FLY } from './modes';
+export { MODE_NAMES, seenOf, poseOf, hitPartsOf, eyeHeightOf, stopMotion, SWIM, FLY, HOVER } from './modes';
 export { waterAt } from './senses';
 
 /** The horizontal ways a corner correction tries (stage 5c), in this order: the axes, then the diagonals. */

@@ -142,3 +142,98 @@ describe('the forge’s bestiary: the sentry and the crawler (the forge’s S4)'
     master.world().dispose();
   });
 });
+
+/** (The forge's S5) THE MACHINES: the turret and the drone, measured where a person meets them. */
+describe('the forge’s machines: the turret and the drone (the forge’s S5)', () => {
+  test('a turret on the north wall: shut, a rivet only clanks off it; seeing the delver it opens, pours, and open it is hurt; it shuts again; broken, it bursts', () => {
+    const a = arena(['sensor turret  0 3 -12  0.3 0.3 0.3  rotate y 180  deaf 1  skill 1']);
+    const turret = foesIn(a.world())[0]!;
+    const at = [...turret.transform!.position];
+    // Shut through its reaction (half a second from first sight), a rivet at it clanks off.
+    a.world().place(a.me(), [0, 0.9, -4]);
+    a.me().character!.facing = [0, 0, -1];
+    a.run(2, { 'arms.slot2': true });
+    a.run(13);
+    expect(turret.game?.['forge.aiming']).toBeUndefined();
+    const health = turret.health!.points;
+    a.run(2, { [FIREARMS_ATTACK]: true, pitch: 0.118 });
+    a.run(4);
+    expect(turret.health!.points).toBe(health);
+    // It hovers where it was put: it has not fallen.
+    expect(turret.transform!.position[1]).toBeCloseTo(at[1]!, 2);
+    expect(a.all.some((e) => e.type === 'sound' && e.sound === 'forge.clank' && e.source === turret.id)).toBe(true);
+    // Seen: it opens (its wind-up), then pours rivets at the delver.
+    let opened = -1;
+    let pours = 0;
+    for (let i = 0; i < 160; i++) {
+      a.step();
+      if (opened < 0 && turret.game?.['forge.aiming']) opened = i;
+      if (a.all.some((e) => e.type === 'fired' && e.from === turret.id)) pours++;
+      a.all.length = 0;
+    }
+    expect(opened).toBeGreaterThanOrEqual(0);
+    expect(pours).toBeGreaterThan(5);
+    // Open, a rivet hurts it.
+    let hurt = false;
+    for (let i = 0; i < 200 && !hurt; i++) {
+      if (turret.game?.['forge.aiming']) {
+        a.step({ [FIREARMS_ATTACK]: i % 14 === 0, pitch: 0.118 });
+        hurt = turret.health!.points < health;
+      } else a.step();
+    }
+    expect(hurt).toBe(true);
+    // It shuts again after its time open.
+    let shut = false;
+    for (let i = 0; i < 200 && !shut; i++) {
+      a.step();
+      shut = !turret.game?.['forge.aiming'];
+    }
+    expect(shut).toBe(true);
+    // Broken (its health run out while open): it bursts in pieces, at once.
+    a.all.length = 0;
+    turret.health!.points = 1;
+    for (let i = 0; i < 300 && a.world().entities.get(turret.id); i++)
+      a.step({ [FIREARMS_ATTACK]: turret.game?.['forge.aiming'] !== undefined && i % 14 === 0, pitch: 0.118 });
+    expect(a.world().entities.get(turret.id)).toBeUndefined();
+    expect(a.all.some((e) => e.type === 'broke' && e.entity === turret.id)).toBe(true);
+    a.world().dispose();
+  });
+
+  test('a drone hovers over the delver’s eyes at its distance and fires slow bolts that strike; broken, it falls burning and bursts where it lands', () => {
+    const a = arena(['sensor drone  0 3 0  0.3 0.3 0.3  rotate y 180  count 1  deaf 0  skill 1']);
+    const drone = foesIn(a.world())[0]!;
+    let bolts = 0;
+    let highest = 0;
+    let lowest = 99;
+    for (let i = 0; i < 600; i++) {
+      a.step();
+      if (i > 120) {
+        highest = Math.max(highest, drone.transform!.position[1]);
+        lowest = Math.min(lowest, drone.transform!.position[1]);
+      }
+      bolts = Math.max(bolts, [...a.world().with('projectile')].filter((p) => p.projectile.from === drone.id).length);
+    }
+    // Over the delver's eyes (some 1.5 m) by its `above` (1.6), bobbing: between about 2.5 and 4.5 m.
+    expect(lowest).toBeGreaterThan(2.2);
+    expect(highest).toBeLessThan(4.8);
+    // Its distance along the ground, about its band (6 to 13 m).
+    const p = drone.transform!.position;
+    const m = a.me().transform!.position;
+    expect(Math.hypot(p[0] - m[0], p[2] - m[2])).toBeGreaterThan(4);
+    expect(bolts).toBeGreaterThan(0);
+    expect(a.all.some((e) => e.type === 'impact' && e.from === drone.id && e.hit === a.me().id)).toBe(true);
+    // Broken: it hovers no more and falls, and where it lands it bursts.
+    a.all.length = 0;
+    a.world().hurt(drone.id, 1000, { from: a.me().id, kind: 'test' });
+    a.run(3);
+    expect(drone.character!.can.hover).toBe(false);
+    const y = drone.transform!.position[1];
+    a.run(20);
+    expect(drone.transform!.position[1]).toBeLessThan(y);
+    a.run(100);
+    expect(a.world().entities.get(drone.id)).toBeUndefined();
+    expect(a.all.some((e) => e.type === 'broke' && e.entity === drone.id)).toBe(true);
+    expect(a.all.some((e) => e.type === 'blast')).toBe(true);
+    a.world().dispose();
+  });
+});

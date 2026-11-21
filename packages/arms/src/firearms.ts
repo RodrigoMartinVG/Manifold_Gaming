@@ -1,4 +1,4 @@
-import { vec3, type Vec3 } from '@manifold/common';
+import { quat, vec3, type Vec3 } from '@manifold/common';
 import {
   aimOf,
   castHit,
@@ -29,7 +29,13 @@ import {
  *     `burst` fires so many, `gap` steps apart, for one press;
  *   - `melee`: a ball of `radius` swept from the eyes to `reach`, hurting the first it meets;
  *   - `slam`: held, it charges (`charge` steps to full); let go, everything within `radius` in front is hurt and thrown,
- *     `least` of it with no charge at all.
+ *     `least` of it with no charge at all;
+ *   - (the forge's S5) `projectile`: one the engine flies (its projectiles' phase), from the eyes at `speed`, `radius`
+ *     wide, `damage` to what it strikes first, for `life` steps; slow enough, it can be stepped out of.
+ *
+ * (The forge's S5) And a weapon that must **spin** first (a rotary: `spin`, steps from still to full and back; it fires
+ * only at full, and its alternate button spins it without firing, ready), and one that **heats** (`heat`: each shot adds,
+ * every step cools; at its most it is hot and fires no more until it has cooled to `back`).
  *
  * And what a weapon is carried with: its ammunition (`ammo`, a kind the game names; none, a melee's), a magazine it
  * reloads from what is carried (`holds`, `steps`), or loads one by one (`oneByOne`: a shotgun's shells, a reload a shot
@@ -54,6 +60,16 @@ export type Fire =
       readonly strength: number;
       readonly charge: number;
       readonly least: number;
+    }
+  | {
+      readonly kind: 'projectile';
+      readonly damage: number;
+      readonly speed: number;
+      readonly radius: number;
+      readonly life: number;
+      readonly gravity?: boolean;
+      /** How it is drawn while it flies (a sphere): its color and its size (m). */
+      readonly look?: { readonly color: number; readonly size: number };
     };
 
 /** A fire and its rhythm: the steps before the next, and what it spends of the weapon's ammunition (1, if not said). */
@@ -68,6 +84,10 @@ export interface Firearm {
   readonly raise: number;
   /** Fires while the button is held, not once a press. */
   readonly auto?: boolean;
+  /** (S5) Spun up before it fires: steps from still to full spin (`up`) and from full to still (`down`). */
+  readonly spin?: { readonly up: number; readonly down: number };
+  /** (S5) It heats: `per` a shot, `cool` less a step; at `most` it is hot, until it has cooled to `back`. */
+  readonly heat?: { readonly per: number; readonly cool: number; readonly most: number; readonly back: number };
 }
 
 /** A game's weapons, by name, in the order of its slots (1, 2, 3…). */
@@ -92,6 +112,11 @@ export type Loadout = {
   burstAlt: boolean;
   /** The step a slam began charging; −1, none. */
   charge: number;
+  /** (S5) How far the weapon in its hands has spun up (steps of its `spin.up`); absent until one that spins is held. */
+  spin?: number;
+  /** (S5) Each weapon's heat, and those hot (they fire no more until cooled to their `back`); absent until one heats. */
+  heat?: Record<string, number>;
+  hot?: string[];
 };
 export const LOADOUT = 'arms.loadout';
 export const loadoutOf = (e: Entity) => component<Loadout>(e, LOADOUT);
@@ -190,14 +215,30 @@ export function firearms(world: World, _events: readonly Event[], armory: Armory
       l.reload = -1;
       l.burst = 0;
       l.charge = -1;
+      if (l.spin !== undefined) l.spin = 0;
       sound('arms.raise', 0, 6);
     };
     Object.keys(armory).forEach((name, k) => {
       if (pressed(world, c.player, `arms.slot${k + 1}`)) raise(name);
     });
     if (pressed(world, c.player, LAST) && l.last) raise(l.last);
+    // (S5) What heats cools, whatever is in the hands; a hot one cooled to its `back` fires again.
+    if (l.heat)
+      for (const name of Object.keys(l.heat)) {
+        const h = armory[name]?.heat;
+        if (!h) continue;
+        l.heat[name] = Math.max(0, l.heat[name]! - h.cool);
+        if (l.hot?.includes(name) && l.heat[name]! <= h.back) l.hot = l.hot.filter((n) => n !== name);
+      }
     const gun = armory[l.held];
     if (!gun) continue;
+    // (S5) Spinning up while its fire or its alternate is held, down while neither is (its shots' rhythm aside).
+    if (gun.spin) {
+      const asked = isDown(input, FIREARMS_ATTACK) || isDown(input, ALT);
+      const was = l.spin ?? 0;
+      l.spin = asked ? Math.min(gun.spin.up, was + 1) : Math.max(0, was - gun.spin.up / gun.spin.down);
+      if (asked && was === 0) sound('arms.spin', 0, 14);
+    }
     const magazine = gun.magazine;
     // A reload under way: at its step, the magazine filled (or one shell in, and the next begun while there is room).
     if (l.reload >= 0 && world.tick >= l.reload && magazine && gun.ammo) {
@@ -250,6 +291,12 @@ export function firearms(world: World, _events: readonly Event[], armory: Armory
       const button = alt ? ALT : FIREARMS_ATTACK;
       const wants = gun.auto && !alt ? isDown(input, button) : pressed(world, c.player, button);
       if (!wants || world.tick < l.ready) continue;
+      // (S5) One that spins fires only at full spin; one hot, not at all (a hiss, once a second).
+      if (gun.spin && (l.spin ?? 0) < gun.spin.up) continue;
+      if (l.hot?.includes(l.held)) {
+        if (world.tick % 60 === 0) sound('arms.hot', 0, 8);
+        continue;
+      }
       // A reload shell by shell is stopped by a shot (with one in); a magazine's is not.
       if (l.reload >= 0) {
         if (magazine?.oneByOne && (l.loaded[l.held] ?? 0) > 0) l.reload = -1;
@@ -266,6 +313,14 @@ export function firearms(world: World, _events: readonly Event[], armory: Armory
         else l.ammo[gun.ammo] = (l.ammo[gun.ammo] ?? 0) - spends;
       }
       l.ready = world.tick + firing.every;
+      if (gun.heat) {
+        l.heat ??= {};
+        l.heat[l.held] = (l.heat[l.held] ?? 0) + gun.heat.per;
+        if (l.heat[l.held]! >= gun.heat.most && !l.hot?.includes(l.held)) {
+          l.hot = [...(l.hot ?? []), l.held];
+          sound('arms.hot', 1, 12);
+        }
+      }
       world.emit({ type: 'fired', from: e.id, at: [...eye], direction: [...ahead], kind: alt ? `${l.held}:alt` : l.held });
       shoot(world, e, firing, l.held, alt, eye, ahead, up, back);
       const burst = firing.kind === 'hitscan' ? (firing.burst ?? 1) : 1;
@@ -308,6 +363,22 @@ function shoot(
         kind,
       });
     }
+  } else if (firing.kind === 'projectile') {
+    // (S5) Flown by the engine from a little ahead of the eyes (its shooter left out of what it strikes).
+    const size = firing.look?.size ?? firing.radius * 2;
+    world.createEntity({
+      transform: { position: vec3.add(eye, vec3.scale(ahead, 0.3)), rotation: quat.identity() },
+      projectile: {
+        from: e.id,
+        velocity: vec3.scale(ahead, firing.speed),
+        radius: firing.radius,
+        damage: firing.damage,
+        kind,
+        gravity: firing.gravity ?? false,
+        life: firing.life,
+      },
+      appearance: { shape: 'sphere', size: [size, size, size], color: firing.look?.color ?? 0xffa040 },
+    });
   } else if (firing.kind === 'melee') {
     const hit = castHit(world, eye, ahead, firing.reach, { back, skip: e.id, radius: firing.radius });
     if (hit && world.entities.get(hit.entity)?.health)

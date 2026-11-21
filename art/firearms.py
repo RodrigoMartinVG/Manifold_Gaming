@@ -293,6 +293,71 @@ scatter_moving = {
 }
 weapon("scattergun", (0.09, 0.2, 1.1), scatter_body, scatter_moving, [((0.0, -0.05, -0.33), "R"), ((0.0, -0.03, 0.12), "L")])
 
+# ---------------------------------------------------------------- (S5) the double: two barrels side by side, broken open
+
+double_body = [
+    # The receiver and its breech face; the stock of oiled wood, its grip and its pad; a brass plate on its side.
+    box((0.07, 0.07, 0.14), (0, 0.0, -0.15), GUNMETAL, 0.008),
+    box((0.072, 0.02, 0.02), (0, 0.04, -0.09), STEEL, 0.003),
+    box((0.05, 0.065, 0.12), (0, -0.025, -0.27), WOOD, 0.01),
+    box((0.055, 0.12, 0.18), (0, -0.045, -0.41), WOOD, 0.012),
+    box((0.057, 0.125, 0.02), (0, -0.045, -0.505), RUBBER, 0.005),
+    box((0.004, 0.035, 0.07), (0.037, 0.0, -0.15), BRASS, 0.002),
+    # Its two hammers, cocked, over the breech; the trigger guard.
+    *[box((0.012, 0.03, 0.02), (x, 0.05, -0.2), STEEL, 0.003) for x in (-0.018, 0.018)],
+    box((0.01, 0.03, 0.06), (0, -0.05, -0.17), GUNMETAL, 0.003),
+]
+double_moving = {
+    # The barrels, the rib between them and the forend under them: turned down about the hinge as it is broken open.
+    "barrels": (
+        [tube(0.016, 0.6, (x, 0.012, 0.22), STEEL, 14) for x in (-0.017, 0.017)]
+        + [ring(0.0165, 0.003, (x, 0.012, 0.515), WORN) for x in (-0.017, 0.017)]
+        + [
+            box((0.006, 0.01, 0.58), (0, 0.032, 0.22), WORN, 0.002),
+            box((0.05, 0.035, 0.2), (0, -0.018, 0.02), WOOD, 0.01),
+            box((0.006, 0.01, 0.012), (0, 0.04, 0.5), BRASS, 0.001),
+        ],
+        (0, -0.01, -0.09),
+    ),
+    # The two shells in the breech, seen when it is broken open (and pushed in at a reload).
+    "shells": (
+        [tube(0.0095, 0.012, (x, 0.012, -0.086), BRASS, 10) for x in (-0.017, 0.017)],
+        (0, 0.012, -0.086),
+    ),
+}
+weapon("double", (0.08, 0.2, 1.02), double_body, double_moving, [((0.0, -0.06, -0.3), "R"), ((0.0, -0.035, 0.03), "L")])
+
+# ---------------------------------------------------------------- (S5) the rotary: six barrels round an axis, spun
+
+rotary_body = [
+    # Its motor's drum behind the barrels, its housing, a fan of cooling fins, the box of rivets at its side.
+    tube(0.055, 0.16, (0, 0.0, -0.08), GUNMETAL, 20),
+    *[ring(0.057, 0.005, (0, 0.0, -0.14 + k * 0.03), WORN) for k in range(5)],
+    box((0.09, 0.1, 0.18), (0, 0.0, -0.26), GUNMETAL, 0.01),
+    box((0.06, 0.09, 0.14), (0.075, -0.03, -0.2), WORN, 0.008),
+    *rivets([(0.106, -0.03 + 0.03 * j, -0.25 + 0.03 * k) for j in range(2) for k in range(4)], BRASS, 0.005),
+    # A feed of rivets from the box into the housing.
+    box((0.03, 0.02, 0.06), (0.045, 0.02, -0.17), BRASS, 0.004),
+    # Its rear grip, its carrying handle over it, a glowing gauge of its heat.
+    box((0.035, 0.11, 0.045), (0, -0.09, -0.3), RUBBER, 0.01),
+    box((0.02, 0.02, 0.2), (0, 0.1, -0.14), STEEL, 0.004),
+    *[box((0.02, 0.06, 0.02), (0, 0.07, z), STEEL, 0.004) for z in (-0.23, -0.05)],
+    tube(0.02, 0.012, (-0.05, 0.03, -0.26), BRASS, 14, axis="across"),
+    tube(0.015, 0.004, (-0.057, 0.03, -0.26), GLOW, 14, axis="across"),
+    # The front handle under it.
+    box((0.03, 0.1, 0.035), (0, -0.09, 0.0), RUBBER, 0.01),
+]
+rotary_moving = {
+    # The six barrels and their two clamps, about the axis: rolled as it spins.
+    "barrels": (
+        [tube(0.011, 0.5, (0.032 * math.cos(k * math.pi / 3), 0.032 * math.sin(k * math.pi / 3), 0.24), STEEL, 10) for k in range(6)]
+        + [tube(0.05, 0.02, (0, 0, z), WORN, 18) for z in (0.12, 0.42)]
+        + [tube(0.012, 0.52, (0, 0, 0.24), GUNMETAL, 8)],
+        (0, 0, 0.24),
+    ),
+}
+weapon("rotary", (0.14, 0.23, 0.9), rotary_body, rotary_moving, [((0.0, -0.1, -0.3), "R"), ((0.0, -0.1, 0.0), "L")])
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 # (No picture coordinates: the weapons have no pictures, and the bevel leaves them as it happens to, other on each run.)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_yup=True, export_texcoords=False)

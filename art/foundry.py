@@ -64,7 +64,12 @@ WARN = material("warning", "d8a020", 0.6)
 WARN_DARK = material("warning_dark", "1e1c1a", 0.7)
 PLANK = material("plank", "8a6a44", 0.85)
 PLANK_DARK = material("plank_dark", "6a4e32", 0.9)
-MATERIALS = [SLAG, CRUST, EMBER, CLAW, PAINT, RUST, IRON, WARN, WARN_DARK, PLANK, PLANK_DARK]
+# (S5) The machines': brass, soot, the turret's red sensor and the drone's blue charge.
+BRASS = material("brass", "a8823a", 0.35, 0.9)
+SOOT = material("soot", "1c1a19", 0.9)
+SENSOR = material("sensor", "ff5a3a", 0.4, glow="ff3a1a", strength=2.5)
+CHARGE = material("charge", "7fd8ff", 0.4, glow="4fc8ff", strength=2.5)
+MATERIALS = [SLAG, CRUST, EMBER, CLAW, PAINT, RUST, IRON, WARN, WARN_DARK, PLANK, PLANK_DARK, BRASS, SOOT, SENSOR, CHARGE]
 INDEX = {m.name: k for k, m in enumerate(MATERIALS)}
 
 # In Blender's frame: engine (x, y, z) is Blender (x, −z, y); its front, the engine's −Z, is Blender's +Y.
@@ -150,7 +155,8 @@ def finish(obj, bm):
 
 
 def triangles(obj):
-    return sum(len(p.vertices) - 2 for o in [obj, *obj.children] for p in o.data.polygons)
+    """Its triangles, and all its parts' (its children's, theirs…)."""
+    return sum(len(p.vertices) - 2 for o in [obj, *obj.children_recursive] if o.type == "MESH" for p in o.data.polygons)
 
 
 # ---------------------------------------------------------------- the crawler
@@ -339,8 +345,94 @@ def crate():
     return obj
 
 
+# ---------------------------------------------------------------- (S5) the turret and the drone
+
+
+def turret():
+    """
+    The turret: its root at its body's middle. `turret_mount`, the bracket to its wall behind it (+Z: the view turns it to
+    where it was put facing); `turret_head`, which turns to its target; in the head, `turret_gun` (three short barrels in
+    their housing, pitched by the view) and its two shells, `turret_shell_l` and `turret_shell_r`, each about its hinge at
+    the back, swung apart as it opens.
+    """
+    root = new_object("turret")
+    finish(root, bmesh.new())
+    mount = new_object("turret_mount", root)
+    bm = bmesh.new()
+    add_box(bm, (0, 0, 0.44), (0.26, 0.26, 0.03), IRON, bevel=0.012)
+    add_box(bm, (0, 0, 0.3), (0.07, 0.07, 0.13), IRON, bevel=0.01)
+    for x in (-0.19, 0.19):
+        for y in (-0.19, 0.19):
+            add_cylinder(bm, (x, y, 0.47), 0.022, 0.02, BRASS, sides=8, turn=(90, 0, 0))
+    finish(mount, bm)
+    head = new_object("turret_head", root)
+    bm = bmesh.new()
+    # Its yoke: a collar round the pivot, and the block behind where the shells hinge.
+    add_cylinder(bm, (0, 0, 0.12), 0.11, 0.2, IRON, sides=12, turn=(90, 0, 0))
+    add_box(bm, (0, 0, 0.2), (0.13, 0.12, 0.05), SOOT)
+    # A sensor's red lamp on top, always lit.
+    add_cylinder(bm, (0, 0.2, 0.12), 0.035, 0.03, SENSOR, sides=10)
+    add_cylinder(bm, (0, 0.18, 0.12), 0.05, 0.02, BRASS, sides=10)
+    finish(head, bm)
+    gun = new_object("turret_gun", head)
+    bm = bmesh.new()
+    add_box(bm, (0, 0, -0.02), (0.1, 0.09, 0.15), IRON, bevel=0.012)
+    for x, y in ((-0.035, 0.025), (0.035, 0.025), (0.0, -0.035)):
+        add_tube(bm, (x, y, -0.16), (x, y, -0.42), 0.022, IRON, sides=10)
+        add_tube(bm, (x, y, -0.42), (x, y, -0.45), 0.026, SOOT, sides=10)
+    add_tube(bm, (0, 0, -0.2), (0, 0, -0.24), 0.07, BRASS, sides=12)
+    add_box(bm, (0, 0.095, -0.06), (0.03, 0.012, 0.05), SENSOR)
+    finish(gun, bm)
+    for side, name in ((-1, "turret_shell_l"), (1, "turret_shell_r")):
+        # A half of the armour, hinged at its outer back corner: shut, the two meet down the middle round the gun; open,
+        # each swings forward and out as a door does.
+        hinge = (0.25 * side, 0, 0.02)
+        shell = new_object(name, head, hinge)
+        bm = bmesh.new()
+        add_box(bm, (-0.125 * side, 0, -0.26), (0.125, 0.17, 0.26), IRON, bevel=0.04)
+        # A brass rim down its front edge, a band round it, rivets along its side.
+        add_box(bm, (-0.24 * side, 0, -0.505), (0.012, 0.15, 0.012), BRASS)
+        add_box(bm, (-0.125 * side, 0, -0.2), (0.128, 0.173, 0.02), BRASS)
+        for k in range(3):
+            add_cylinder(bm, (0.003 * side, -0.1 + k * 0.1, -0.36), 0.013, 0.012, BRASS, sides=6, turn=(0, 0, 90))
+        finish(shell, bm)
+    return root
+
+
+def drone():
+    """
+    The drone: its root at its body's middle. Its hull, a band of brass, its lens ahead (−Z) and its charge under it (both
+    glowing: the view brightens them as it winds up); four arms out to `drone_rotor_1` … `drone_rotor_4`, each spun by
+    the view about its hub.
+    """
+    root = new_object("drone")
+    bm = bmesh.new()
+    add_cylinder(bm, (0, 0, 0), 0.2, 0.14, IRON, sides=16)
+    add_lump(bm, (0, 0.08, 0), (0.16, 0.08, 0.16), IRON, subdivisions=2, rough=0.0)
+    add_cylinder(bm, (0, -0.01, 0), 0.205, 0.04, BRASS, sides=16)
+    add_cylinder(bm, (0, -0.1, 0), 0.06, 0.05, CHARGE, sides=12)
+    add_cylinder(bm, (0, -0.08, 0), 0.085, 0.02, SOOT, sides=12)
+    add_lump(bm, (0, 0.0, -0.2), (0.05, 0.04, 0.03), CHARGE, subdivisions=1, rough=0.0)
+    add_box(bm, (0, 0.0, -0.19), (0.07, 0.05, 0.02), SOOT)
+    rotors = [(0.29, 0.29), (-0.29, 0.29), (-0.29, -0.29), (0.29, -0.29)]
+    for x, z in rotors:
+        add_tube(bm, (0.12 * x / 0.29, 0.02, 0.12 * z / 0.29), (x, 0.04, z), 0.022, IRON, sides=6)
+        add_cylinder(bm, (x, 0.02, z), 0.035, 0.05, SOOT, sides=10)
+    finish(root, bm)
+    for k, (x, z) in enumerate(rotors):
+        rotor = new_object(f"drone_rotor_{k + 1}", root, (x, 0.06, z))
+        bm = bmesh.new()
+        add_cylinder(bm, (0, 0, 0), 0.025, 0.025, BRASS, sides=8)
+        add_box(bm, (0, 0.005, 0), (0.15, 0.004, 0.022), SOOT, turn=(0, 0, 0))
+        add_box(bm, (0, 0.005, 0), (0.15, 0.004, 0.022), SOOT, turn=(0, 90, 0))
+        finish(rotor, bm)
+    return root
+
+
 objects = {}
 crawler_rig, objects["crawler"], CRAWLER = crawler()
+objects["turret"] = turret()
+objects["drone"] = drone()
 objects["barrel"] = barrel()
 objects["crate"] = crate()
 
@@ -360,6 +452,8 @@ data = {
     "pieces": {
         "barrel": {"half": list(BARREL_HALF), "triangles": triangles(objects["barrel"])},
         "crate": {"half": list(CRATE_HALF), "triangles": triangles(objects["crate"])},
+        "turret": {"triangles": triangles(objects["turret"])},
+        "drone": {"triangles": triangles(objects["drone"])},
     },
 }
 with open(os.path.join(os.path.dirname(OUT), "foundry.json"), "w") as f:

@@ -18,7 +18,7 @@ import {
 } from '@manifold/core';
 import { notice, STEPS_PER_SECOND, SHELL_VERSION } from '@manifold/shell/run';
 import { AMMO_GIVEN, AMMO_KINDS, AMMO_MOST, FORGE_ARMORY } from './armory';
-import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeSentry } from './bestiary';
+import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeDrone, makeSentry, makeTurret } from './bestiary';
 import { FORGE_BRAINS } from './brains';
 import { breakables, makeBarrel, makeCrate, rememberBreakers } from './breakables';
 
@@ -49,6 +49,9 @@ export const FORGE_ZONES: ZoneKinds = {
   // 3 health, 4 armor; `amount`).
   barrel: {},
   crate: { loot: 1, amount: 1 },
+  // (The forge's S5) Its machines: a turret (on a wall or a ceiling, where its zone is), drones (`count` abreast).
+  turret: { deaf: 1, skill: 1 },
+  drone: { count: 1, deaf: 1, skill: 1 },
 };
 
 /** The keys' colors, by a key zone's `color`: the signal each turns on is `key_<color>`. */
@@ -99,8 +102,10 @@ export const FORGE_TUNING = Object.freeze({
  *
  *   1  the forge's S3: born
  *   2  the forge's S4: its monsters (the sentry, the crawler, their aim), the skill it is played on
+ *   3  the forge's S5: its machines (the turret, shut but when it fires; the drone, falling burning), the double and the
+ *      rotary. What was before plays as in 2: the range's and La boca's replays changed only their versions' line
  */
-export const FORGE_VERSION = 2;
+export const FORGE_VERSION = 3;
 
 /** The delver: the games' character, its grounded jump, its health, and its loadout. */
 function delver(world: World, at: Vec3, facing: Vec3, place: number, secretsHere: number, foesHere: number, skill: number) {
@@ -157,6 +162,21 @@ export const delverIn = (world: World) => [...world.with('character')].find((e) 
  */
 function forgeDamage(world: World, d: Damage): number {
   const target = world.entities.get(d.target);
+  // (S5) A turret shut: its armour takes it all (heard: a clank where it was struck, once a step).
+  if (target && foeOf(target)?.kind === 'turret' && !target.game?.[AIMING]) {
+    if (world.stepEvents.every((ev) => ev.type !== 'sound' || ev.source !== target.id || ev.sound !== 'forge.clank'))
+      world.emit({
+        type: 'sound',
+        sound: 'forge.clank',
+        source: target.id,
+        at: [...target.transform!.position],
+        surface: 'metal',
+        speed: 0,
+        energy: 1,
+        radius: 20,
+      });
+    return 0;
+  }
   const h = target && delveOf(target);
   if (!h || d.amount <= 0) return d.amount;
   const amount = Math.round(d.amount * (HURT_BY_SKILL[h.skill] ?? 1));
@@ -165,6 +185,9 @@ function forgeDamage(world: World, d: Damage): number {
   h.armor -= taken;
   return amount - taken;
 }
+
+/** (S5) A drone's burst where it lands: how far, how hard it throws, how much at its middle. */
+export const MACHINE_BLAST = { radius: 2.5, strength: 300, damage: 20 } as const;
 
 /** The forge's weapons and its bestiary's, for the firearms' step. */
 const ALL_ARMS = { ...FORGE_ARMORY, ...BESTIARY_ARMORY };
@@ -248,15 +271,16 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
       let foes = 0;
       for (const zone of [...world.with('sensor')]) {
         const kind = zone.sensor.kind;
-        if (kind !== 'sentry' && kind !== 'crawler') continue;
+        const make = { sentry: makeSentry, crawler: makeCrawler, turret: makeTurret, drone: makeDrone }[kind as string];
+        if (!make) continue;
         if ((zone.sensor.params.skill?.[0] ?? 1) > skill) continue;
         const facing = quat.rotate(zone.transform!.rotation, [0, 0, -1]);
         const deaf = (zone.sensor.params.deaf?.[0] ?? 0) === 1;
-        const count = kind === 'crawler' ? (zone.sensor.params.count?.[0] ?? 1) : 1;
+        const count = kind === 'crawler' || kind === 'drone' ? (zone.sensor.params.count?.[0] ?? 1) : 1;
         const across: Vec3 = [-facing[2], 0, facing[0]];
         for (let k = 0; k < count; k++) {
           const at = vec3.add(zone.transform!.position, vec3.scale(across, (k - (count - 1) / 2) * 1.2));
-          (kind === 'sentry' ? makeSentry : makeCrawler)(world, player++, at, facing, deaf);
+          make(world, player++, at, facing, deaf);
           foes++;
         }
       }
@@ -287,6 +311,31 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
           energy: 0,
           radius: 18,
         });
+      }
+      // (S5) The machines broken: a turret bursts in pieces at once; a drone falls burning (it hovers no more) and bursts
+      // where it lands, or a second and a half on, hurting round it a little (the blast its breaker's, as a barrel's).
+      for (const e of [...world.with('character')]) {
+        const kind = foeOf(e)?.kind;
+        if ((kind !== 'turret' && kind !== 'drone') || !e.health || e.health.down < 0) continue;
+        if (kind === 'drone' && e.character.can.hover) {
+          e.character.can.hover = false;
+          continue;
+        }
+        if (kind === 'drone' && !e.character.grounded && world.tick - e.health.down < 90) continue;
+        const at: Vec3 = [...e.transform!.position];
+        world.emit({
+          type: 'broke',
+          entity: e.id,
+          at,
+          by: e.id,
+          energy: kind === 'drone' ? 40 : 60,
+          seed: world.tick * 13 + e.id,
+        });
+        world.removeEntity(e.id);
+        if (kind === 'drone')
+          for (const { entity, share } of world.explode(at, MACHINE_BLAST.radius, MACHINE_BLAST.strength, null))
+            if (world.entities.get(entity)?.health)
+              world.hurt(entity, Math.round(MACHINE_BLAST.damage * share), { from: null, kind: 'drone' });
       }
       // The fallen carried off three seconds after they fell.
       for (const e of [...world.with('character')])

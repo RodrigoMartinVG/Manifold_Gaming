@@ -53,6 +53,12 @@
         0.4
       ],
       "triangles": 1012
+    },
+    "drone": {
+      "triangles": 752
+    },
+    "turret": {
+      "triangles": 900
     }
   }
 }
