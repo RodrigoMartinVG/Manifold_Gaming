@@ -165,6 +165,61 @@ function heightOn(t: Top, x: number, z: number): number | null {
   return Math.abs(vec3.dot(d, t.u)) <= t.hu + eps && Math.abs(vec3.dot(d, t.v)) <= t.hv + eps ? y : null;
 }
 
+/**
+ * (The forge's S4) A TRIANGLE TO STAND ON: one of a mesh's (an architect's structure) that faces up enough, its corners
+ * in the world, the box it covers on the ground; the height over a point is its plane's there, if the point is in it.
+ */
+interface Facet {
+  a: Vec3;
+  b: Vec3;
+  c: Vec3;
+  normal: Vec3;
+  low: [number, number];
+  high: [number, number];
+  on: EntityId;
+}
+
+/** A mesh's triangles that face up enough to stand on, its body at `at` (a fixed body never turns: its triangles as they are, moved). */
+function facetsOf(numbers: ArrayLike<number>, at: Vec3, on: EntityId): Facet[] {
+  const corners = numbers[0]!;
+  const count = numbers[1]!;
+  const corner = (i: number): Vec3 => [numbers[2 + 3 * i]! + at[0], numbers[3 + 3 * i]! + at[1], numbers[4 + 3 * i]! + at[2]];
+  const base = 2 + 3 * corners;
+  const out: Facet[] = [];
+  for (let t = 0; t < count; t++) {
+    const a = corner(numbers[base + 3 * t]!);
+    const b = corner(numbers[base + 3 * t + 1]!);
+    const c = corner(numbers[base + 3 * t + 2]!);
+    const n = vec3.cross(vec3.sub(b, a), vec3.sub(c, a));
+    const length = vec3.length(n);
+    if (length < 1e-9) continue;
+    const normal = vec3.scale(n, 1 / length);
+    if (normal[1] < STANDS_ON) continue;
+    out.push({
+      a,
+      b,
+      c,
+      normal,
+      low: [Math.min(a[0], b[0], c[0]), Math.min(a[2], b[2], c[2])],
+      high: [Math.max(a[0], b[0], c[0]), Math.max(a[2], b[2], c[2])],
+      on,
+    });
+  }
+  return out;
+}
+
+/** The height of a facet over (x, z), if (x, z) is in it seen from above (its edges count). */
+function heightOnFacet(f: Facet, x: number, z: number): number | null {
+  if (x < f.low[0] - 1e-9 || x > f.high[0] + 1e-9 || z < f.low[1] - 1e-9 || z > f.high[1] + 1e-9) return null;
+  const side = (p: Vec3, q: Vec3) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0]);
+  const d1 = side(f.a, f.b);
+  const d2 = side(f.b, f.c);
+  const d3 = side(f.c, f.a);
+  const eps = 1e-9;
+  if ((d1 < -eps || d2 < -eps || d3 < -eps) && (d1 > eps || d2 > eps || d3 > eps)) return null;
+  return f.a[1] - (f.normal[0] * (x - f.a[0]) + f.normal[2] * (z - f.a[2])) / f.normal[1];
+}
+
 /** The boxes a shape is made of, in its body's frame: itself, or a compound's parts (turned within it: a kit's ramp, stage 4.5e). */
 function boxesOf(shape: Shape): { offset: Vec3; half: Vec3; rotation: Quat }[] {
   if (shape.kind === 'box') return [{ offset: [0, 0, 0], half: shape.halfExtents, rotation: quat.identity() }];
@@ -267,6 +322,7 @@ export function* navBuilding(world: World, given: NavBody = NAV_BODY): Generator
   }
   // The tops: of what never moves, and of a lift where it waits and where it goes.
   const tops: Top[] = [];
+  const facets: Facet[] = [];
   const doors: { name: string; center: Vec3; rotation: Quat; half: Vec3; when: Condition }[] = [];
   const lifts: { name: string; down: Top[]; up: Top[]; signal: string; seconds: number }[] = [];
   /** The space each lift sweeps (from where it waits to where it goes, along the axes): no body stands under it, only on it. */
@@ -326,20 +382,27 @@ export function* navBuilding(world: World, given: NavBody = NAV_BODY): Generator
     }
     // A program moves it (a platform that goes or turns): not sampled.
     if (b.type !== 'fixed' || e.mover || e.spin || m) continue;
+    // (The forge's S4) A mesh, an architect's structure: its triangles that face up.
+    if (b.shape.kind === 'mesh') {
+      const numbers = typeof b.shape.triangles === 'string' ? world.resourceOf(b.shape.triangles).numbers : b.shape.triangles;
+      facets.push(...facetsOf(numbers, t.position, e.id));
+      continue;
+    }
     for (const part of boxesOf(b.shape)) {
       const turn = quat.multiply(t.rotation, part.rotation);
       const top = topOf(vec3.add(t.position, quat.rotate(t.rotation, part.offset)), turn, part.half, e.id, null);
       if (top) tops.push(top);
     }
   }
-  if (tops.length === 0) {
+  if (tops.length === 0 && facets.length === 0) {
     nav.reason = 'nothing to stand on';
     return nav;
   }
-  const lowX = Math.min(...tops.map((t) => t.low[0]));
-  const lowZ = Math.min(...tops.map((t) => t.low[1]));
-  const highX = Math.max(...tops.map((t) => t.high[0]));
-  const highZ = Math.max(...tops.map((t) => t.high[1]));
+  const spans = [...tops, ...facets];
+  const lowX = Math.min(...spans.map((t) => t.low[0]));
+  const lowZ = Math.min(...spans.map((t) => t.low[1]));
+  const highX = Math.max(...spans.map((t) => t.high[0]));
+  const highZ = Math.max(...spans.map((t) => t.high[1]));
   const i0 = Math.floor((lowX - OFFSET) / CELL);
   const j0 = Math.floor((lowZ - OFFSET) / CELL);
   const i1 = Math.ceil((highX - OFFSET) / CELL);
@@ -348,25 +411,38 @@ export function* navBuilding(world: World, given: NavBody = NAV_BODY): Generator
     nav.reason = `too wide to sample: ${((i1 - i0) * CELL).toFixed(0)} × ${((j1 - j0) * CELL).toFixed(0)} m`;
     return nav;
   }
+  // (The forge's S4) The facets by the columns they cover: a mesh has thousands, and each column looks only at its own.
+  const facetsAt = new Map<string, Facet[]>();
+  for (const f of facets)
+    for (let i = Math.floor((f.low[0] - OFFSET) / CELL); i <= Math.ceil((f.high[0] - OFFSET) / CELL); i++)
+      for (let j = Math.floor((f.low[1] - OFFSET) / CELL); j <= Math.ceil((f.high[1] - OFFSET) / CELL); j++) {
+        const k = key(i, j);
+        const list = facetsAt.get(k);
+        if (list) list.push(f);
+        else facetsAt.set(k, [f]);
+      }
   // The cells: down each column, every top it meets where the body fits (a lift's, as it would be there).
   for (let i = i0; i <= i1; i++)
     for (let j = j0; j <= j1; j++) {
       const x = OFFSET + i * CELL;
       const z = OFFSET + j * CELL;
-      const found: { y: number; top: Top }[] = [];
+      const found: { y: number; top: Top | Facet }[] = [];
       for (const top of tops) {
         const y = heightOn(top, x, z);
         if (y !== null) found.push({ y, top });
+      }
+      // (A facet's height counted once, though two triangles share the edge it is on.)
+      for (const f of facetsAt.get(key(i, j)) ?? []) {
+        const y = heightOnFacet(f, x, z);
+        if (y !== null && !found.some((g) => Math.abs(g.y - y) < 1e-6)) found.push({ y, top: f });
       }
       found.sort((a, b) => a.y - b.y);
       const ids: number[] = [];
       for (const { y, top } of found) {
         const at: Vec3 = [x, y, z];
         // Not under a lift (where it comes down): a body stands on it, or beside it.
-        if (
-          !top.when &&
-          swept.some((w) => x > w.low[0] && x < w.high[0] && z > w.low[2] && z < w.high[2] && y < w.high[1] - 0.01)
-        )
+        const when = 'when' in top ? top.when : null;
+        if (!when && swept.some((w) => x > w.low[0] && x < w.high[0] && z > w.low[2] && z < w.high[2] && y < w.high[1] - 0.01))
           continue;
         // (A surface under another's thickness is not a floor: what the body would stand in is in the way.)
         const room = fits(world, body, at);
@@ -386,7 +462,7 @@ export function* navBuilding(world: World, given: NavBody = NAV_BODY): Generator
           j,
           at,
           on: top.on,
-          when: top.when ?? (leaf ? { ...leaf.when } : null),
+          when: when ?? (leaf ? { ...leaf.when } : null),
         });
         nav.out.push([]);
         ids.push(id);

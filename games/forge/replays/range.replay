@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules architect 1 arms 1 character 1 forge 1 shell 1
+rules architect 1 arms 1 character 1 forge 2 shell 1
 # The range: the scattergun, a target with each weapon, the slam in the pit, the way out.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/forge/src/references/forge.test.ts;
@@ -75,4 +75,4 @@ input 1414 1 move @358
 input 1416 1 move @359
 input 1448 1 move @0
 input 1492 1
-end 1496 a3de7d99
+end 1496 7129d1a9

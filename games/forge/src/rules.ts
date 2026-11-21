@@ -5,6 +5,9 @@ import { quat, vec3, type Vec3 } from '@manifold/common';
 import {
   buildLevel,
   component,
+  isDown,
+  NO_INPUT,
+  setComponent,
   type Cartridge,
   type Damage,
   type Entity,
@@ -15,6 +18,8 @@ import {
 } from '@manifold/core';
 import { notice, STEPS_PER_SECOND, SHELL_VERSION } from '@manifold/shell/run';
 import { AMMO_GIVEN, AMMO_KINDS, AMMO_MOST, FORGE_ARMORY } from './armory';
+import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeSentry } from './bestiary';
+import { FORGE_BRAINS } from './brains';
 
 /**
  * The zones a level of the forge understands (the forge's S3, decision 0038): where the delver comes back to, where one
@@ -35,6 +40,10 @@ export const FORGE_ZONES: ZoneKinds = {
   secret: {},
   dummy: {},
   area: {},
+  // (The forge's S4) Its monsters, where they stand, looking where the zone looks: a sentry, a crawler (a pack: `count`
+  // abreast), each deaf if `deaf` is 1 (it wakes only on seeing), and only on a skill of at least `skill`.
+  sentry: { deaf: 1, skill: 1 },
+  crawler: { count: 1, deaf: 1, skill: 1 },
 };
 
 /** The keys' colors, by a key zone's `color`: the signal each turns on is `key_<color>`. */
@@ -59,6 +68,8 @@ export type Delve = {
   felled: number;
   foesHere: number;
   struck: number;
+  /** (The forge's S4) The skill the level is played on: 1 apprentice, 2 journeyman, 3 master. */
+  skill: number;
 };
 const DELVE = 'forge.delve';
 export const delveOf = (e: Entity) => component<Delve>(e, DELVE);
@@ -82,11 +93,12 @@ export const FORGE_TUNING = Object.freeze({
  * THE VERSION OF ITS RULES: it goes up when they change what a replay gives; its replays are then recorded again.
  *
  *   1  the forge's S3: born
+ *   2  the forge's S4: its monsters (the sentry, the crawler, their aim), the skill it is played on
  */
-export const FORGE_VERSION = 1;
+export const FORGE_VERSION = 2;
 
 /** The delver: the games' character, its grounded jump, its health, and its loadout. */
-function delver(world: World, at: Vec3, facing: Vec3, place: number, secretsHere: number, foesHere: number) {
+function delver(world: World, at: Vec3, facing: Vec3, place: number, secretsHere: number, foesHere: number, skill: number) {
   const parts = characterParts({ player: 1, facing, color: 0x93d9c9 });
   return world.createEntity({
     name: 'delver',
@@ -110,6 +122,7 @@ function delver(world: World, at: Vec3, facing: Vec3, place: number, secretsHere
         felled: 0,
         foesHere,
         struck: 0,
+        skill,
       } satisfies Delve,
       [LOADOUT]: loadout(FORGE_ARMORY, FORGE_TUNING.start.weapons, { ...FORGE_TUNING.start.ammo }),
     },
@@ -133,15 +146,25 @@ function target(world: World, zone: Entity) {
 /** The delver of player 1. */
 export const delverIn = (world: World) => [...world.with('character')].find((e) => e.character.player === 1 && delveOf(e));
 
-/** THE FORGE'S DAMAGE: the delver's armor takes a third of a hit while it lasts. */
+/**
+ * THE FORGE'S DAMAGE: a hit on the delver is as hard as its skill says (`HURT_BY_SKILL`), and its armor takes a third of
+ * it while it lasts.
+ */
 function forgeDamage(world: World, d: Damage): number {
   const target = world.entities.get(d.target);
   const h = target && delveOf(target);
-  if (!h || h.armor <= 0 || d.amount <= 0) return d.amount;
-  const taken = Math.min(h.armor, Math.round(d.amount * FORGE_TUNING.armor.takes));
+  if (!h || d.amount <= 0) return d.amount;
+  const amount = Math.round(d.amount * (HURT_BY_SKILL[h.skill] ?? 1));
+  if (h.armor <= 0) return amount;
+  const taken = Math.min(h.armor, Math.round(amount * FORGE_TUNING.armor.takes));
   h.armor -= taken;
-  return d.amount - taken;
+  return amount - taken;
 }
+
+/** The forge's weapons and its bestiary's, for the firearms' step. */
+const ALL_ARMS = { ...FORGE_ARMORY, ...BESTIARY_ARMORY };
+/** A monster aiming (its wind-up under way, `forge.aim` held): seen (its eye lit) and heard. */
+const AIMING = 'forge.aiming';
 
 /**
  * THE FORGE'S RULES (the forge's S3): a level from its file, its structures' doors and lifts made from their lines; the
@@ -157,9 +180,21 @@ export function createForge(levels: Readonly<Record<string, Level>>): Cartridge 
     title: 'The forge',
     versions: { forge: FORGE_VERSION, ...SHELL_VERSION, ...ARMS_VERSION, ...CHARACTER_VERSION, ...ARCHITECT_VERSION },
     zones: FORGE_ZONES,
-    inputs: firearmsInputs(FORGE_ARMORY),
+    brains: FORGE_BRAINS,
+    inputs: [
+      ...firearmsInputs(FORGE_ARMORY),
+      { name: AIM, kind: 'button', description: 'a monster aims, its wind-up before it fires: seen and heard (the forge’s S4)' },
+    ],
     filterDamage: forgeDamage,
     onDeclare(registry) {
+      registry.declareVariable({
+        name: 'forge.skill',
+        description:
+          'The skill the forge is played on (the forge’s S4): 1 apprentice, 2 journeyman, 3 master. Which monsters stand, and how hard their hits are.',
+        scope: 'startup',
+        type: { kind: 'option', options: ['1', '2', '3'] },
+        default: '2',
+      });
       registry.declareVariable({
         name: 'forge.level',
         description: 'Which level of the forge is built: one of `games/forge/levels/`.',
@@ -193,10 +228,54 @@ export function createForge(levels: Readonly<Record<string, Level>>): Cartridge 
         if (kind === 'armor') world.give(zone, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.15], color: 0x6aa86a });
         if (kind === 'ammo') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.2, 0.25], color: 0xb08a4a });
       }
-      delver(world, level.spawn, level.facing, Math.max(0, names.indexOf(name)), secretsHere, 0);
+      // (The forge's S4) Its monsters, each where its zone is, on the skill they ask for at least.
+      const skill = Number(registry.value('forge.skill'));
+      let player = 100;
+      let foes = 0;
+      for (const zone of [...world.with('sensor')]) {
+        const kind = zone.sensor.kind;
+        if (kind !== 'sentry' && kind !== 'crawler') continue;
+        if ((zone.sensor.params.skill?.[0] ?? 1) > skill) continue;
+        const facing = quat.rotate(zone.transform!.rotation, [0, 0, -1]);
+        const deaf = (zone.sensor.params.deaf?.[0] ?? 0) === 1;
+        const count = kind === 'crawler' ? (zone.sensor.params.count?.[0] ?? 1) : 1;
+        const across: Vec3 = [-facing[2], 0, facing[0]];
+        for (let k = 0; k < count; k++) {
+          const at = vec3.add(zone.transform!.position, vec3.scale(across, (k - (count - 1) / 2) * 1.2));
+          (kind === 'sentry' ? makeSentry : makeCrawler)(world, player++, at, facing, deaf);
+          foes++;
+        }
+      }
+      delver(world, level.spawn, level.facing, Math.max(0, names.indexOf(name)), secretsHere, foes, skill);
     },
     onStep(world, events: readonly Event[]) {
-      firearms(world, events, FORGE_ARMORY);
+      firearms(world, events, ALL_ARMS);
+      // (The forge's S4) A monster aiming: its wind-up, kept while it holds `forge.aim`, heard as it begins; at most two at
+      // once (the research's attack tokens: those already aiming first, then by who asked first, by id), the world's word
+      // on it, so that two brains thinking at the same step cannot both take the last one.
+      const foes = foesIn(world);
+      const holding = (e: Entity) => isDown(world.inputs.get(e.character!.player) ?? NO_INPUT, AIM);
+      for (const e of foes) if (!holding(e) && e.game?.[AIMING]) delete e.game[AIMING];
+      let tokens = 2 - foes.filter((e) => e.game?.[AIMING]).length;
+      for (const e of foes) {
+        if (!holding(e) || e.game?.[AIMING] || tokens <= 0) continue;
+        tokens--;
+        setComponent(e, AIMING, { since: world.tick });
+        world.emit({
+          type: 'sound',
+          sound: 'forge.aim',
+          source: e.id,
+          at: [...e.transform!.position],
+          surface: null,
+          speed: 0,
+          energy: 0,
+          radius: 18,
+        });
+      }
+      // The fallen carried off three seconds after they fell.
+      for (const e of [...world.with('character')])
+        if (foeOf(e) && e.health && e.health.down >= 0 && world.tick - e.health.down >= 3 * STEPS_PER_SECOND)
+          world.removeEntity(e.id);
       const me = delverIn(world);
       const h = me && delveOf(me);
       if (!me || !h) return;
@@ -208,6 +287,13 @@ export function createForge(levels: Readonly<Record<string, Level>>): Cartridge 
       }
       for (const ev of events) {
         if (ev.type === 'down' && ev.target === me.id) notice(world, 1, 'forge.down');
+        else if (
+          ev.type === 'down' &&
+          ev.from === me.id &&
+          foeOf(world.entities.get(ev.target) ?? ({} as Entity)) &&
+          h.finish < 0
+        )
+          h.felled++;
         else if (ev.type === 'hurt' && ev.from === me.id && world.entities.get(ev.target)?.game?.[TARGET]) h.struck++;
         else if (ev.type === 'sensorEntered' && ev.entity === me.id) {
           const zone = world.entities.get(ev.sensor);

@@ -149,3 +149,19 @@ describe('the architect’s room (the forge’s S1)', () => {
     r.world().dispose();
   });
 });
+
+describe('the architect’s room, for the bots (the forge’s S4)', () => {
+  test('the navigation stands on a structure’s mesh: cells on its floors, and a way from the hall up the stairs to the balcony', async () => {
+    const { buildNav, findPath, cellAt } = await import('@manifold/bots');
+    const r = room();
+    const nav = buildNav(r.world());
+    expect(nav.reason).toBeNull();
+    expect(cellAt(nav, [0, 0, -8])?.at[1]).toBeCloseTo(0, 3);
+    expect(cellAt(nav, [0, 3, -18])?.at[1]).toBeCloseTo(3, 3);
+    const path = findPath(r.world(), nav, [0, 0, -8], [0, 3, -18]);
+    expect(path).not.toBeNull();
+    // Up the stairs on the hall's east side: a step of the way there, between floor and landing.
+    expect(path!.steps.some((s) => s.at[0] > 8 && s.at[1] > 0.5 && s.at[1] < 2.9)).toBe(true);
+    r.world().dispose();
+  });
+});
