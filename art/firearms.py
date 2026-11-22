@@ -1,6 +1,7 @@
 """
 THE FORGE'S WEAPONS (the forge's S3b, decision 0038: "las armas también tienen que tener muchos detalles cuidados"):
-the hammer, the riveter and the scattergun, made by this script, run by Blender without a screen (`npm run
+the hammer, the riveter and the scattergun; (S5) the double and the rotary; (S6) the launcher, and what it fires (the
+rocket and the grenade, each its own node), made by this script, run by Blender without a screen (`npm run
 art:firearms`), never by hand. It writes `games/forge/assets/firearms.glb`, and beside it `firearms.json`: each
 weapon's box (across, up, along, m), its triangles, and its moving parts.
 
@@ -358,10 +359,79 @@ rotary_moving = {
 }
 weapon("rotary", (0.14, 0.23, 0.9), rotary_body, rotary_moving, [((0.0, -0.1, -0.3), "R"), ((0.0, -0.1, 0.0), "L")])
 
+# ---------------------------------------------------------------- (S6) the launcher: a tube on the shoulder, a rocket in it
+
+ROCKET_RED = material("rocket_red", "7a2a1e", 0.5, 0.3)
+launcher_body = [
+    # The tube: worn steel, bands of brass along it, a flared mouth ahead and a flared vent behind (its back blast).
+    tube(0.055, 0.78, (0, 0.03, 0.04), WORN, 20),
+    *[ring(0.057, 0.006, (0, 0.03, -0.26 + k * 0.17), BRASS) for k in range(4)],
+    tube(0.07, 0.05, (0, 0.03, 0.44), GUNMETAL, 20, radius_end=0.062),
+    tube(0.058, 0.004, (0, 0.03, 0.466), RUBBER, 20),
+    tube(0.058, 0.07, (0, 0.03, -0.38), GUNMETAL, 20, radius_end=0.07),
+    ring(0.071, 0.006, (0, 0.03, -0.415), STEEL),
+    # Its breech block over the grip, and the lever that opens it; a gauge of its pressure, glowing.
+    box((0.08, 0.06, 0.14), (0, -0.03, -0.1), GUNMETAL, 0.008),
+    box((0.012, 0.012, 0.09), (0.045, -0.02, -0.1), STEEL, 0.003),
+    tube(0.02, 0.012, (-0.058, 0.03, -0.17), BRASS, 14, axis="across"),
+    tube(0.015, 0.004, (-0.066, 0.03, -0.17), GLOW, 14, axis="across"),
+    # The pistol grip and its trigger guard; the front grip; a pad for the shoulder.
+    box((0.04, 0.11, 0.05), (0, -0.1, -0.12), RUBBER, 0.012),
+    box((0.01, 0.035, 0.06), (0, -0.07, -0.07), GUNMETAL, 0.003),
+    box((0.035, 0.1, 0.04), (0, -0.09, 0.18), RUBBER, 0.01),
+    box((0.06, 0.05, 0.12), (0, 0.06, -0.33), LEATHER, 0.012),
+    # Its sight: a frame of two posts and a ring, up on the tube.
+    box((0.008, 0.05, 0.008), (0, 0.105, 0.3), STEEL, 0.002),
+    box((0.008, 0.05, 0.008), (0, 0.105, -0.05), STEEL, 0.002),
+    ring(0.016, 0.003, (0, 0.135, -0.05), BRASS),
+    *rivets([(0.056, 0.03, -0.2 + k * 0.1) for k in range(5)], BRASS, 0.005),
+]
+launcher_moving = {
+    # The rocket's nose at the tube's mouth: drawn back into it after a shot, and forward as the next is loaded.
+    "rocket": (
+        [
+            tube(0.004, 0.06, (0, 0.03, 0.47), ROCKET_RED, 14, radius_end=0.034),
+            ring(0.035, 0.004, (0, 0.03, 0.442), BRASS),
+        ],
+        (0, 0.03, 0.44),
+    ),
+}
+weapon("launcher", (0.14, 0.22, 0.95), launcher_body, launcher_moving, [((0.0, -0.1, -0.12), "R"), ((0.0, -0.09, 0.18), "L")])
+
+# ---------------------------------------------------------------- (S6) what the launcher fires: the rocket, the grenade
+
+# Each its own node, centred, its nose at −Z (its way: glTF's −Z is the engine's ahead), as the arms draw what flies.
+rocket = joined(
+    "rocket",
+    [
+        tube(0.034, 0.2, (0, 0, 0.02), ROCKET_RED, 14),
+        tube(0.034, 0.08, (0, 0, -0.12), STEEL, 14, radius_end=0.004),
+        ring(0.035, 0.004, (0, 0, -0.08), BRASS),
+        tube(0.03, 0.03, (0, 0, 0.135), GUNMETAL, 12, radius_end=0.022),
+        tube(0.02, 0.01, (0, 0, 0.152), GLOW, 12),
+        # Its four fins, out from its tail.
+        *[box((0.05, 0.004, 0.06), (0.055 * s, 0, 0.1), GUNMETAL, 0.001) for s in (-1, 1)],
+        *[box((0.004, 0.05, 0.06), (0, 0.055 * s, 0.1), GUNMETAL, 0.001) for s in (-1, 1)],
+    ],
+)
+grenade = joined(
+    "grenade",
+    [
+        tube(0.045, 0.1, (0, 0, 0), WORN, 16),
+        *[ring(0.047, 0.005, (0, 0, -0.03 + k * 0.03), GUNMETAL) for k in range(3)],
+        tube(0.045, 0.02, (0, 0, -0.06), STEEL, 16, radius_end=0.03),
+        tube(0.03, 0.02, (0, 0, 0.06), STEEL, 16, radius_end=0.045),
+        tube(0.012, 0.012, (0, 0, -0.076), GLOW, 10),
+    ],
+)
+made_projectiles = {
+    name: {"triangles": len(obj.data.polygons)} for name, obj in (("rocket", rocket), ("grenade", grenade))
+}
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 # (No picture coordinates: the weapons have no pictures, and the bevel leaves them as it happens to, other on each run.)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_yup=True, export_texcoords=False)
 with open(os.path.join(os.path.dirname(OUT), "firearms.json"), "w") as f:
-    json.dump({"weapons": made}, f, indent=2, sort_keys=True)
+    json.dump({"weapons": made, "projectiles": made_projectiles}, f, indent=2, sort_keys=True)
     f.write("\n")
 print(f"{OUT}: {', '.join(made)}")

@@ -15,13 +15,30 @@ import {
   type Level,
   type World,
   type ZoneKinds,
+  WATER_SYSTEM,
 } from '@manifold/core';
 import { notice, STEPS_PER_SECOND, SHELL_VERSION } from '@manifold/shell/run';
-import { AMMO_GIVEN, AMMO_KINDS, AMMO_MOST, FORGE_ARMORY } from './armory';
-import { AIM, BESTIARY_ARMORY, foeOf, foesIn, HURT_BY_SKILL, makeCrawler, makeDrone, makeSentry, makeTurret } from './bestiary';
+import { AMMO_GIVEN, AMMO_KINDS, FORGE_ARMORY } from './armory';
+import {
+  AIM,
+  BESTIARY_ARMORY,
+  foeOf,
+  foesIn,
+  HURT_BY_SKILL,
+  makeCrawler,
+  makeDrone,
+  makeNest,
+  makeSentry,
+  makeSpitter,
+  makeTurret,
+  makeWalker,
+} from './bestiary';
 import { FORGE_BRAINS } from './brains';
-import { breakables, makeBarrel, makeCrate, rememberBreakers } from './breakables';
+import { breakables, crack, isCracked, makeBarrel, makeCracked, makeCrate, rememberBreakers } from './breakables';
 import { buildMachinery, machinery, MACHINERY_ZONES } from './machinery';
+import { drain, mostOf, POWER_KINDS, poweredDamage, takePower } from './powers';
+import { melted, rememberBlow, slag } from './slag';
+import { buildWater, drown, hasWater, WATER_ZONE } from './water';
 
 /**
  * The zones a level of the forge understands (the forge's S3, decision 0038): where the delver comes back to, where one
@@ -55,6 +72,15 @@ export const FORGE_ZONES: ZoneKinds = {
   drone: { count: 1, deaf: 1, skill: 1 },
   // (The forge's S5b) Its machinery: presses, steam, belts, glass, molten metal (`machinery.ts`).
   ...MACHINERY_ZONES,
+  // (The forge's S6) The slag's: spitters, slag walkers (`count` abreast), nests (on a wall, looking out from it).
+  spitter: { deaf: 1, skill: 1 },
+  walker: { count: 1, deaf: 1, skill: 1 },
+  nest: { deaf: 1, skill: 1 },
+  // (The forge's S6) A relic of power (`kind`: 1 ardor, 2 aegis, 3 fist, 4 veil, 5 suit, 6 soul, 7 pack: `powers.ts`); a
+  // cracked wall (its zone the piece of wall a blast opens); water, falling as the signal of its name says (`water.ts`).
+  power: { kind: 1 },
+  cracked: {},
+  water: WATER_ZONE,
 };
 
 /** The keys' colors, by a key zone's `color`: the signal each turns on is `key_<color>`. */
@@ -107,17 +133,33 @@ export const FORGE_TUNING = Object.freeze({
  *   2  the forge's S4: its monsters (the sentry, the crawler, their aim), the skill it is played on
  *   3  the forge's S5: its machines (the turret, shut but when it fires; the drone, falling burning), the double and the
  *      rotary. What was before plays as in 2: the range's and La boca's replays changed only their versions' line
+ *   4  the forge's S6: the slag's spitters, walkers and nests, the launcher, water that falls and swimming in it,
+ *      drowning, cracked walls, the powers and health over 100. What was before plays as in 3: the earlier levels'
+ *      replays changed only their versions' line
  */
-export const FORGE_VERSION = 3;
+export const FORGE_VERSION = 4;
 
-/** The delver: the games' character, its grounded jump, its health, and its loadout. */
-function delver(world: World, at: Vec3, facing: Vec3, place: number, secretsHere: number, foesHere: number, skill: number) {
+/** The delver: the games' character, its grounded jump, its health, and its loadout; (S6) swimming, where there is water. */
+function delver(
+  world: World,
+  at: Vec3,
+  facing: Vec3,
+  place: number,
+  secretsHere: number,
+  foesHere: number,
+  skill: number,
+  swim: boolean,
+) {
   const parts = characterParts({ player: 1, facing, color: 0x93d9c9 });
   return world.createEntity({
     name: 'delver',
     transform: { position: [...at], rotation: quat.identity() },
     body: parts.body,
-    character: { ...parts.character, movement: { ...parts.character.movement, arc: { ...GROUNDED.movement.arc } } },
+    character: {
+      ...parts.character,
+      movement: { ...parts.character.movement, arc: { ...GROUNDED.movement.arc } },
+      ...(swim ? { can: { ...parts.character.can, swim: true } } : {}),
+    },
     appearance: parts.appearance,
     health: { most: FORGE_TUNING.health },
     game: {
@@ -165,6 +207,14 @@ export const delverIn = (world: World) => [...world.with('character')].find((e) 
  */
 function forgeDamage(world: World, d: Damage): number {
   const target = world.entities.get(d.target);
+  // (S6) A cracked wall takes only a blast (`crack`): a shot or a blow, nothing. A walker remembers how it was struck.
+  if (target && isCracked(target)) return d.kind === 'blast' ? d.amount : 0;
+  rememberBlow(target, d.kind, d.from);
+  // (S6) The powers first (the aegis, the suit; ardor, the fist), then the rest on what is left.
+  const me = delverIn(world);
+  d = { ...d, amount: poweredDamage(world, d, me) };
+  // (S6) One's own rocket: half its share (a rocket's jump costs, a little).
+  if (d.from === d.target && d.kind.startsWith('launcher')) d.amount = Math.round(d.amount / 2);
   // (S5) A turret shut: its armour takes it all (heard: a clank where it was struck, once a step).
   if (target && foeOf(target)?.kind === 'turret' && !target.game?.[AIMING]) {
     if (world.stepEvents.every((ev) => ev.type !== 'sound' || ev.source !== target.id || ev.sound !== 'forge.clank'))
@@ -214,6 +264,9 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
     title: 'The forge',
     versions: { forge: FORGE_VERSION, ...SHELL_VERSION, ...ARMS_VERSION, ...CHARACTER_VERSION, ...ARCHITECT_VERSION },
     zones: FORGE_ZONES,
+    // (S6) Water that holds up what floats (the engine's module): nothing in a level without water, so no earlier hash
+    // changed.
+    systems: [WATER_SYSTEM],
     brains: FORGE_BRAINS,
     inputs: [
       ...firearmsInputs(FORGE_ARMORY),
@@ -243,6 +296,7 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
       buildLevel(world, level);
       buildMovers(world);
       buildMachinery(world);
+      buildWater(world);
       let secretsHere = 0;
       const weapons = Object.keys(FORGE_ARMORY);
       for (const zone of [...world.with('sensor')]) {
@@ -262,6 +316,13 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
         if (kind === 'health') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.3, 0.3], color: 0xe8e8e0 });
         if (kind === 'armor') world.give(zone, 'appearance', { shape: 'box', size: [0.4, 0.4, 0.15], color: 0x6aa86a });
         if (kind === 'ammo') world.give(zone, 'appearance', { shape: 'box', size: [0.3, 0.2, 0.25], color: 0xb08a4a });
+        // (S6) A relic of power, turning in the air: its model by its kind (`art/relics.py`).
+        if (kind === 'power') {
+          const power = POWER_KINDS[(zone.sensor.params.kind?.[0] ?? 1) - 1] ?? 'ardor';
+          world.give(zone, 'appearance', { shape: 'box', size: [0.35, 0.35, 0.35], color: 0xffd27a, model: `forge.${power}` });
+          world.give(zone, 'spin', { angularVelocity: [0, 1.2, 0] });
+        }
+        if (kind === 'cracked') makeCracked(world, zone);
       }
       // (The forge's S4b) Its barrels and crates, where their zones are.
       for (const zone of [...world.with('sensor')]) {
@@ -275,12 +336,20 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
       let foes = 0;
       for (const zone of [...world.with('sensor')]) {
         const kind = zone.sensor.kind;
-        const make = { sentry: makeSentry, crawler: makeCrawler, turret: makeTurret, drone: makeDrone }[kind as string];
+        const make = {
+          sentry: makeSentry,
+          crawler: makeCrawler,
+          turret: makeTurret,
+          drone: makeDrone,
+          spitter: makeSpitter,
+          walker: makeWalker,
+          nest: makeNest,
+        }[kind as string];
         if (!make) continue;
         if ((zone.sensor.params.skill?.[0] ?? 1) > skill) continue;
         const facing = quat.rotate(zone.transform!.rotation, [0, 0, -1]);
         const deaf = (zone.sensor.params.deaf?.[0] ?? 0) === 1;
-        const count = kind === 'crawler' || kind === 'drone' ? (zone.sensor.params.count?.[0] ?? 1) : 1;
+        const count = kind === 'crawler' || kind === 'drone' || kind === 'walker' ? (zone.sensor.params.count?.[0] ?? 1) : 1;
         const across: Vec3 = [-facing[2], 0, facing[0]];
         for (let k = 0; k < count; k++) {
           const at = vec3.add(zone.transform!.position, vec3.scale(across, (k - (count - 1) / 2) * 1.2));
@@ -288,7 +357,7 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
           foes++;
         }
       }
-      delver(world, level.spawn, level.facing, Math.max(0, names.indexOf(name)), secretsHere, foes, skill);
+      delver(world, level.spawn, level.facing, Math.max(0, names.indexOf(name)), secretsHere, foes, skill, hasWater(world));
     },
     onStep(world, events: readonly Event[]) {
       firearms(world, events, ALL_ARMS);
@@ -343,14 +412,23 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
             if (world.entities.get(entity)?.health)
               world.hurt(entity, Math.round(MACHINE_BLAST.damage * share), { from: null, kind: 'drone' });
       }
-      // The fallen carried off three seconds after they fell.
-      for (const e of [...world.with('character')])
-        if (foeOf(e) && e.health && e.health.down >= 0 && world.tick - e.health.down >= 3 * STEPS_PER_SECOND)
-          world.removeEntity(e.id);
+      // (S6) The cracked walls the blasts reached; the slag's own (its walkers melting, rising, finished; its nests'
+      // broods; its puddles), after every hurt of the step.
+      crack(world, events);
       const me = delverIn(world);
       const h = me && delveOf(me);
+      const { felled, sent } = slag(world, events, me);
+      if (h && h.finish < 0) h.felled += felled;
+      if (h) h.foesHere += sent;
+      // The fallen carried off three seconds after they fell (not a walker lying melted: it may rise).
+      for (const e of [...world.with('character')])
+        if (foeOf(e) && !melted(e) && e.health && e.health.down >= 0 && world.tick - e.health.down >= 3 * STEPS_PER_SECOND)
+          world.removeEntity(e.id);
       if (!me || !h) return;
       const l = loadoutOf(me)!;
+      // (S6) Its health over 100 drains back; out of breath under water, it drowns.
+      drain(world, me);
+      drown(world, me);
       // Down: three seconds, then back at its checkpoint, on its feet.
       if (me.health && me.health.down >= 0 && world.tick - me.health.down >= Math.round(FORGE_TUNING.back * STEPS_PER_SECOND)) {
         world.revive(me.id, h.checkpoint);
@@ -362,6 +440,8 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
           ev.type === 'down' &&
           ev.from === me.id &&
           foeOf(world.entities.get(ev.target) ?? ({} as Entity)) &&
+          // (S6) A walker is felled when it is finished, not when it melts (`slag`).
+          foeOf(world.entities.get(ev.target)!)!.kind !== 'walker' &&
           h.finish < 0
         )
           h.felled++;
@@ -381,7 +461,7 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
             const name = Object.keys(FORGE_ARMORY)[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'riveter';
             giveFirearm(l, FORGE_ARMORY, name, AMMO_GIVEN[name] ?? 0, world.tick);
             const ammo = FORGE_ARMORY[name]!.ammo;
-            if (ammo) l.ammo[ammo] = Math.min(AMMO_MOST[ammo] ?? Infinity, l.ammo[ammo] ?? 0);
+            if (ammo) l.ammo[ammo] = Math.min(mostOf(me, ammo), l.ammo[ammo] ?? 0);
             take(`forge.weapon.${name}`);
           } else if (kind === 'key') {
             const color = (zone.sensor!.params.color?.[0] ?? 1) - 1;
@@ -396,11 +476,16 @@ export function createForge(levels: Readonly<Record<string, Level>>, order: read
             take('forge.armor');
           } else if (kind === 'ammo') {
             const ammo = AMMO_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'rivets';
-            const most = AMMO_MOST[ammo] ?? Infinity;
+            const most = mostOf(me, ammo);
             if ((l.ammo[ammo] ?? 0) < most) {
               l.ammo[ammo] = Math.min(most, (l.ammo[ammo] ?? 0) + (zone.sensor!.params.amount?.[0] ?? 10));
               take('forge.ammo');
             }
+          } else if (kind === 'power') {
+            // (S6) A relic of power.
+            const power = POWER_KINDS[(zone.sensor!.params.kind?.[0] ?? 1) - 1] ?? 'ardor';
+            takePower(world, me, power, l.ammo);
+            take(`forge.power.${power}`);
           } else if (kind === 'secret') {
             h.secrets++;
             take('forge.secret');

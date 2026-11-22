@@ -37,6 +37,16 @@ export function wayTo(world: World, name: string, value: number, depth = 6): Way
     case 'latch':
       // On when the first is on, off when the second is.
       return next(s.reads[on ? 0 : 1]!, 1);
+    case 'count':
+      // (The forge's S6) How many of them are on: one more is the first of those off that a body can turn on.
+      if (on) {
+        for (const r of s.reads.filter((n) => !isOn(n))) {
+          const way = next(r, 1);
+          if (way) return way;
+        }
+        return null;
+      }
+      return null;
     case 'any':
       if (on) {
         for (const r of s.reads) {

@@ -1,5 +1,5 @@
 import { quat, vec3, type Vec3 } from '@manifold/common';
-import { component, setComponent, type Entity, type World } from '@manifold/core';
+import { component, setComponent, type Entity, type Event, type World } from '@manifold/core';
 
 /**
  * WHAT BREAKS IN THE FORGE (the forge's S4b, decision 0038: "tiene que haber cosas que se destruyan"): barrels and crates,
@@ -11,11 +11,19 @@ import { component, setComponent, type Entity, type World } from '@manifold/core
  *   - **A crate:** broken, it is gone in splinters (the presentation's fragments, from the world's `broke`), and what it
  *     held is left where it stood: rivets, shells, health or armor (`loot`, `amount`).
  *
+ *   - (S6) **A cracked wall** (`cracked`: its zone the piece of wall): a wall that does not move, its cracks seen, that only
+ *     a blast opens (what reaches it of `CRACKED.blast`, by how near the blast's middle is to it); shot or struck, it
+ *     takes nothing. Broken, it is gone in rubble, and what it hid is open.
+ *
  * Plain data in their components; their bodies the engine's. What a blast does to whoever is near is the engine's
  * (`explode`), what it takes from them the forge's (their health, by their share).
  */
 export const BARREL = { half: [0.3, 0.45, 0.3] as Vec3, health: 20, fuse: 6, radius: 4.5, damage: 80, strength: 900 } as const;
 export const CRATE = { half: [0.4, 0.4, 0.4] as Vec3, health: 25 } as const;
+/** (S6) A cracked wall: its health, and what a blast at its face takes from it (less with the distance, none at its radius). */
+export const CRACKED = { health: 60, blast: 120 } as const;
+const CRACKED_KEY = 'forge.cracked';
+export const isCracked = (e: Entity) => component(e, CRACKED_KEY) !== undefined;
 const BARREL_KEY = 'forge.barrel';
 const CRATE_KEY = 'forge.crate';
 type Barrel = { blown: boolean };
@@ -101,5 +109,58 @@ export function rememberBreakers(world: World, events: readonly { type: string; 
     const e = world.entities.get(ev.target);
     if (!e || (!component(e, BARREL_KEY) && !component(e, CRATE_KEY))) continue;
     if (ev.from !== null && ev.from !== undefined) setComponent(e, 'forge.by', { id: ev.from });
+  }
+}
+
+/** (S6) A cracked wall where its zone is, as big as it (its rotation the zone's): fixed, of stone, with health. */
+export function makeCracked(world: World, zone: Entity): Entity {
+  const e = world.createEntity({
+    transform: { position: [...zone.transform!.position], rotation: [...zone.transform!.rotation] },
+    body: { type: 'fixed', shape: { kind: 'box', halfExtents: [...zone.sensor!.half] }, material: 'stone' },
+    health: { most: CRACKED.health },
+  });
+  setComponent(e, CRACKED_KEY, { zone: zone.id });
+  return e;
+}
+
+/**
+ * (S6) THE BLASTS ON THE CRACKED WALLS: each blast of this step takes from each cracked wall it reaches its share of
+ * `CRACKED.blast` (1 at the wall's face, 0 at the blast's radius), from whoever made it; a cracked wall brought down is
+ * rubble (`broke`), gone. (Only this hurts one: the forge's filter gives it nothing of a shot or a blow.)
+ */
+export function crack(world: World, events: readonly Event[]) {
+  for (const ev of events) {
+    if (ev.type !== 'blast') continue;
+    for (const e of [...world.with('health')]) {
+      if (!isCracked(e) || e.health.down >= 0 || !e.transform || !e.body) continue;
+      const half = (e.body.shape as { halfExtents: Vec3 }).halfExtents;
+      const local = quat.rotate(quat.conjugate(e.transform.rotation), vec3.sub(ev.at, e.transform.position));
+      const outside: Vec3 = [0, 1, 2].map((k) => Math.max(0, Math.abs(local[k]!) - half[k]!)) as Vec3;
+      const d = vec3.length(outside);
+      if (d >= ev.radius) continue;
+      world.hurt(e.id, Math.round(CRACKED.blast * (1 - d / ev.radius)), { from: ev.by, kind: 'blast' });
+    }
+  }
+  for (const e of [...world.with('health')]) {
+    if (!isCracked(e) || e.health.down < 0 || !e.transform) continue;
+    world.emit({
+      type: 'broke',
+      entity: e.id,
+      at: [...e.transform.position],
+      by: e.id,
+      energy: 80,
+      seed: world.tick * 23 + e.id,
+    });
+    world.emit({
+      type: 'sound',
+      sound: 'break',
+      source: e.id,
+      at: [...e.transform.position],
+      surface: 'stone',
+      speed: 0,
+      energy: 80,
+      radius: 40,
+    });
+    world.removeEntity(e.id);
   }
 }

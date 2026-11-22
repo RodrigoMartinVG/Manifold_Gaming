@@ -19,12 +19,23 @@ import { LOADOUT, loadout, type Armory } from '@manifold/arms';
  *   - (S5) **the drone** (zángano), a flyer: it hovers above its target's eyes at its distance, strafing, and fires slow
  *     bolts that can be stepped out of. Broken, it falls burning, and bursts where it lands.
  *
+ *   - (S6) **the spitter** (escupidor), of the slag: it keeps its distance and backs away, rears back (its tell) and lobs a
+ *     glob of molten slag in an arc that leaves a burning puddle a few seconds where it lands (`slag.ts`).
+ *   - (S6) **the slag walker** (escoria): it shambles and swipes; struck down it melts into a puddle and rises again
+ *     unless a blast or the hammer finishes it (`slag.ts`).
+ *   - (S6) **the nest** (nido): it grows on a wall and, awake, sends out a crawler every few seconds until it is broken
+ *     (a still thing, as a turret is: the engine's `hover` at speed 0, too heavy for a blast to move).
+ *
  * What a monster is lives in its `forge.foe` component (plain data, hashed): its kind, and whether it is deaf (it wakes
  * only on seeing: an ambush). What it thinks (awake or not, who it is after: the delver, or a monster that hurt it, its
  * flinch) is its brain's memory, and what it does with it its inputs, recorded.
  */
-export type FoeKind = 'sentry' | 'crawler' | 'turret' | 'drone';
-export type Foe = { kind: FoeKind; deaf: boolean };
+export type FoeKind = 'sentry' | 'crawler' | 'turret' | 'drone' | 'spitter' | 'walker' | 'nest';
+/**
+ * A monster: its kind, whether it is deaf; (S6) awake already when it is made (`woke`: a crawler out of a nest), and the
+ * nest it came out of (`from`). Absent, as before S6.
+ */
+export type Foe = { kind: FoeKind; deaf: boolean; woke?: boolean; from?: number };
 export const FOE = 'forge.foe';
 export const foeOf = (e: Entity) => component<Foe>(e, FOE);
 export const SENTRY_BRAIN = 'forge.sentry';
@@ -33,6 +44,10 @@ export const SENTRY_MODEL = 'forge.sentry';
 export const CRAWLER_BRAIN = 'forge.crawler';
 export const TURRET_BRAIN = 'forge.turret';
 export const DRONE_BRAIN = 'forge.drone';
+export const SPITTER_BRAIN = 'forge.spitter';
+export const WALKER_BRAIN = 'forge.walker';
+/** (S6) The slag walker's model (`art/slag.py`, dressed on the characters' skeleton, as the sentry). */
+export const WALKER_MODEL = 'forge.walker';
 /** The input a monster holds while it aims (its wind-up, seen and heard before it fires). */
 export const AIM = 'forge.aim';
 
@@ -99,6 +114,49 @@ export const BESTIARY = Object.freeze({
     keep: [6, 13] as const,
     above: 1.6,
   },
+  // (S6) It keeps `keep` m from its target, and lobs at most as far as its glob reaches (`reach`, m).
+  spitter: {
+    health: 60,
+    walk: 2.6,
+    run: 3.6,
+    sight: 30,
+    cone: 140,
+    react: 20,
+    windup: 30,
+    pain: 0.5,
+    flinch: 16,
+    keep: [8, 14] as const,
+    reach: 16,
+  },
+  // (S6) Struck down, it lies melted `rise` steps and stands again, unless finished.
+  walker: {
+    health: 70,
+    walk: 1.5,
+    run: 2.1,
+    sight: 24,
+    cone: 120,
+    react: 30,
+    windup: 22,
+    pain: 0.3,
+    flinch: 20,
+    rise: 300,
+  },
+  // (S6) Awake (its target within `wake` m and seen, or hurt), a crawler every `every` steps, at most `most` of its own
+  // standing at once and `brood` in all.
+  nest: {
+    health: 120,
+    walk: 0,
+    run: 0,
+    sight: 20,
+    cone: 180,
+    react: 40,
+    windup: 0,
+    pain: 0.15,
+    flinch: 0,
+    every: 200,
+    most: 3,
+    brood: 8,
+  },
 });
 
 /** The bestiary's weapons (firearms, the arms library's mechanisms): the sentry's burst of rivets, the crawler's bite. */
@@ -132,6 +190,27 @@ export const BESTIARY_ARMORY: Armory = {
       look: { color: 0x7fd0ff, size: 0.28 },
       every: 90,
     },
+  },
+  // (S6) The spitter's glob, lobbed (its brain aims the arc), that leaves a burning puddle where it lands; the walker's
+  // swipe, slow and heavy.
+  spitter_glob: {
+    ammo: null,
+    raise: 0,
+    fire: {
+      kind: 'projectile',
+      damage: 12,
+      speed: 13,
+      radius: 0.18,
+      life: 240,
+      gravity: true,
+      look: { color: 0xff7a20, size: 0.32 },
+      every: 150,
+    },
+  },
+  walker_swipe: {
+    ammo: null,
+    raise: 0,
+    fire: { kind: 'melee', damage: 18, reach: 1.5, radius: 0.4, every: 60 },
   },
 };
 
@@ -171,6 +250,45 @@ export function makeCrawler(world: World, player: number, at: Vec3, facing: Vec3
     game: { [LOADOUT]: loadout(BESTIARY_ARMORY, ['crawler_bite'], {}) },
   });
   setComponent(e, FOE, { kind: 'crawler', deaf } satisfies Foe);
+  return e;
+}
+
+/** (S6) A spitter where its zone is: hunched, its sac of slag on its back (drawn by the forge's view: no appearance). */
+export function makeSpitter(world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean): Entity {
+  const n = BESTIARY.spitter;
+  const e = world.createEntity({
+    transform: { position: [...at], rotation: quat.identity() },
+    body: { type: 'character', shape: { kind: 'capsule', halfHeight: 0.3, radius: 0.42 } },
+    character: {
+      player,
+      facing: [...facing],
+      movement: { walk: { speed: n.walk, run: n.run, acceleration: 20 } },
+    },
+    health: { most: n.health },
+    brain: { name: SPITTER_BRAIN, route: null },
+    game: { [LOADOUT]: loadout(BESTIARY_ARMORY, ['spitter_glob'], {}) },
+  });
+  setComponent(e, FOE, { kind: 'spitter', deaf } satisfies Foe);
+  return e;
+}
+
+/** (S6) A slag walker where its zone is: the size of a man, slow (its model dressed on the characters' skeleton). */
+export function makeWalker(world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean): Entity {
+  const n = BESTIARY.walker;
+  const parts = characterParts({ player, facing, color: 0x3a2a24 });
+  const e = world.createEntity({
+    transform: { position: [...at], rotation: quat.identity() },
+    body: parts.body,
+    character: {
+      ...parts.character,
+      movement: { ...parts.character.movement, walk: { ...parts.character.movement?.walk, speed: n.walk, run: n.run } },
+    },
+    appearance: { ...parts.appearance, model: WALKER_MODEL },
+    health: { most: n.health },
+    brain: { name: WALKER_BRAIN, route: null },
+    game: { [LOADOUT]: loadout(BESTIARY_ARMORY, ['walker_swipe'], {}) },
+  });
+  setComponent(e, FOE, { kind: 'walker', deaf } satisfies Foe);
   return e;
 }
 
@@ -223,6 +341,28 @@ export const makeDrone = (world: World, player: number, at: Vec3, facing: Vec3, 
     brain: DRONE_BRAIN,
     weapon: 'drone_bolt',
   });
+
+/**
+ * (S6) A nest where its zone is, against the wall behind it, looking out: still and heavy (the engine's `hover` at speed
+ * 0, a blast's push nothing to it), no brain (what it does is the forge's step, `slag.ts`), no weapon.
+ */
+export function makeNest(world: World, player: number, at: Vec3, facing: Vec3, deaf: boolean): Entity {
+  const n = BESTIARY.nest;
+  const e = world.createEntity({
+    transform: { position: [...at], rotation: quat.identity() },
+    body: { type: 'character', shape: { kind: 'capsule', halfHeight: 0.25, radius: 0.5 } },
+    character: {
+      player,
+      facing: [...facing],
+      mass: 1e6,
+      can: { hover: true, crouch: false, roll: false, block: false },
+      movement: { hover: { speed: 0, acceleration: 8 } },
+    },
+    health: { most: n.health },
+  });
+  setComponent(e, FOE, { kind: 'nest', deaf } satisfies Foe);
+  return e;
+}
 
 /** The monsters standing (not down). */
 export const foesIn = (world: World) => [...world.with('character')].filter((e) => foeOf(e) && e.health && e.health.down < 0);

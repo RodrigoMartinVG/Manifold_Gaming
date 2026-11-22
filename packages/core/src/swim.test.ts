@@ -14,7 +14,7 @@ const CAPSULE = { kind: 'capsule', halfHeight: 0.5, radius: 0.3 } as const;
 const SURFACE = 3;
 
 /** A floor, water 3 m deep over 20 × 20 m (and a bank 0.4 m over its surface at x > 8), and a character at `at`. */
-function pool(at: Vec3, o: { swim?: boolean; water?: boolean } = {}) {
+function pool(at: Vec3, o: { swim?: boolean; water?: boolean; arc?: boolean } = {}) {
   const world = new World({ seed: 1 });
   world.createEntity({
     transform: { position: [0, -0.5, 0], rotation: quat.identity() },
@@ -32,7 +32,13 @@ function pool(at: Vec3, o: { swim?: boolean; water?: boolean } = {}) {
   const me = world.createEntity({
     transform: { position: [...at], rotation: quat.identity() },
     body: { type: 'character', shape: CAPSULE },
-    character: { player: 1, facing: [1, 0, 0], can: o.swim === false ? {} : { swim: true } },
+    character: {
+      player: 1,
+      facing: [1, 0, 0],
+      can: o.swim === false ? {} : { swim: true },
+      // (The forge's S6) A grounded jump's arc, as the shooters' (`GROUNDED` in the character package): 17 m/s² rising.
+      ...(o.arc ? { movement: { arc: { height: 1.1, time: 0.36, release: 2, fall: 1.4, terminal: 30, corner: 0.1 } } } : {}),
+    },
   });
   const step = (input: PlayerInput = {}, n = 1) => {
     for (let i = 0; i < n; i++) {
@@ -108,6 +114,19 @@ describe('swimming (the forest’s F6)', () => {
     p.step({}, 120);
     p.step({ move: [1, 0, 0] }, 40);
     for (let i = 0; i < 60 && p.me.character!.mode === 'swim'; i++) p.step({ move: [1, 0, 0], jump: true });
+    p.step({ move: [1, 0, 0] }, 60);
+    expect(p.me.transform!.position[0]).toBeGreaterThan(8.5);
+    expect(p.y()).toBeGreaterThan(SURFACE + 0.4 + 0.75);
+    expect(p.me.character!.grounded).toBe(true);
+    p.world.dispose();
+  });
+
+  test('(the forge’s S6) one that jumps by its own arc hops out too: against its arc’s gravity, not the world’s', () => {
+    const p = pool([6, 2.5, 0], { arc: true });
+    p.step({}, 120);
+    p.step({ move: [1, 0, 0] }, 40);
+    for (let i = 0; i < 60 && p.me.character!.mode === 'swim'; i++) p.step({ move: [1, 0, 0], jump: true });
+    p.step({ move: [1, 0, 0], jump: true }, 30);
     p.step({ move: [1, 0, 0] }, 60);
     expect(p.me.transform!.position[0]).toBeGreaterThan(8.5);
     expect(p.y()).toBeGreaterThan(SURFACE + 0.4 + 0.75);

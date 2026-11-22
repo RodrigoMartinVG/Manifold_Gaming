@@ -295,8 +295,11 @@ export const MODES: Record<ModeName, Mode> = {
     jump(c, s, m) {
       c.jump.pending = 0;
       if (submerged(s) > SWIM_HOP) return;
-      // As fast up as its feet must go to clear a bank `SWIM_BANK` over the water: v = √(2 g (depth + bank)).
-      m.vUp = Math.sqrt(2 * s.gravity * (submerged(s) * 2 * s.frame.bottom + SWIM_BANK));
+      // As fast up as its feet must go to clear a bank `SWIM_BANK` over the water: v = √(2 g (depth + bank)), g the gravity
+      // it rises against in the air: its arc's, if it jumps by one (the forge's S6: with the world's, a grounded character,
+      // whose arc pulls 17 m/s², rose a metre and cleared no bank at all).
+      const g = s.arced ? s.arced.gravity : s.gravity;
+      m.vUp = Math.sqrt(2 * g * (submerged(s) * 2 * s.frame.bottom + SWIM_BANK));
       m.leapt = true;
       c.jump.rising = true;
       c.mode = 'air';

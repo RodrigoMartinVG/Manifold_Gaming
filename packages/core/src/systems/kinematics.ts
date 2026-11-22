@@ -45,6 +45,31 @@ export function move(world: World) {
     if (e.mechanism) drive(world, e, e.mechanism);
     world.physics.setKinematicVelocity(e.body.handle, e.body.linearVelocity, e.body.angularVelocity);
   }
+  // (The forge's S6) A mechanism on a zone (no body: water whose level falls, a zone that rides a lift): the physics has
+  // nothing of it to move, so it is put where it has to be at the end of this step, its box with it. Silent: how a
+  // zone sounds moving is its game's.
+  for (const e of world.with('mechanism')) {
+    if (e.body || !e.transform) continue;
+    turnMechanism(world, e.mechanism);
+    const target = mechanismAt(e.mechanism, progressOf(e.mechanism, world.tick));
+    e.transform.position = target.position;
+    e.transform.rotation = target.rotation;
+  }
+}
+
+/**
+ * Where a mechanism goes, from its signal as it was at the end of the last step: all the way while it is on, none while
+ * off; (the forge's S6) with stages, the share its value says (whole, 0 to `stages`). If that changed, it turns from where
+ * it is now; returns whether it did.
+ */
+function turnMechanism(world: World, m: Mechanism): boolean {
+  const value = world.signal(m.signal);
+  const want = m.stages ? Math.min(m.stages, Math.max(0, Math.round(value))) / m.stages : value !== 0 ? 1 : 0;
+  if (want === m.toward) return false;
+  m.from = progressOf(m, world.tick - 1);
+  m.since = world.tick - 1;
+  m.toward = want;
+  return true;
 }
 
 /**
@@ -57,11 +82,7 @@ export function move(world: World) {
  * cosine: the same bits everywhere.
  */
 export function drive(world: World, e: Entity, m: Mechanism) {
-  const want = world.signal(m.signal) !== 0 ? 1 : 0;
-  if (want !== m.toward) {
-    m.from = progressOf(m, world.tick - 1);
-    m.since = world.tick - 1;
-    m.toward = want;
+  if (turnMechanism(world, m)) {
     // Heard when it starts to move (stage 3f): a door creaks, a lift hums, 12 m around.
     world.emit({
       type: 'sound',

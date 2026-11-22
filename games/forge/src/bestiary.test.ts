@@ -3,7 +3,8 @@ import '@manifold/architect';
 import { FIREARMS_ATTACK } from '@manifold/arms';
 import { initPhysics, levelFromText, NO_INPUT, type Entity, type Event, type PlayerInput } from '@manifold/core';
 import { drive } from '@manifold/shell/drive';
-import { foesIn } from './bestiary';
+import { foeOf, foesIn } from './bestiary';
+import { meltOf } from './slag';
 import { createForge, delveOf, FORGE_ZONES } from './rules';
 
 beforeAll(initPhysics);
@@ -234,6 +235,120 @@ describe('the forge’s machines: the turret and the drone (the forge’s S5)', 
     expect(a.world().entities.get(drone.id)).toBeUndefined();
     expect(a.all.some((e) => e.type === 'broke' && e.entity === drone.id)).toBe(true);
     expect(a.all.some((e) => e.type === 'blast')).toBe(true);
+    a.world().dispose();
+  });
+});
+
+/** THE SLAG (the forge's S6): the spitter, the slag walker, the nest, measured where a person meets them. */
+describe('the forge’s bestiary: the slag (the forge’s S6)', () => {
+  test('a spitter keeps its distance, rears back (its tell) and lobs its glob, which leaves a burning puddle where it lands; the puddle bites the delver and fades', () => {
+    const a = arena(['sensor spitter  0 0.75 4  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1']);
+    const spitter = foesIn(a.world())[0]!;
+    let aimed = false;
+    let puddle = -1;
+    for (let i = 0; i < 600 && puddle < 0; i++) {
+      a.step();
+      aimed ||= spitter.game?.['forge.aiming'] !== undefined;
+      if ([...a.world().with('sensor')].some((z) => z.sensor.kind === 'acid')) puddle = i;
+    }
+    expect(aimed).toBe(true);
+    expect(puddle).toBeGreaterThan(0);
+    // It came no nearer than its band (8 m from the delver at the start, 11 m away), and backed off if anything.
+    const p = spitter.transform!.position;
+    const m = a.me().transform!.position;
+    expect(Math.hypot(p[0] - m[0], p[2] - m[2])).toBeGreaterThan(7);
+    // The glob: lobbed (its arc above the line), it lands near where the delver stood.
+    const acid = [...a.world().with('sensor')].find((z) => z.sensor.kind === 'acid')!;
+    expect(Math.hypot(acid.transform!.position[0] - m[0], acid.transform!.position[2] - m[2])).toBeLessThan(2.5);
+    // Standing in it, the delver is bitten; four seconds on, it is gone.
+    a.world().place(a.me(), [acid.transform!.position[0], 0.9, acid.transform!.position[2]]);
+    a.all.length = 0;
+    a.run(60);
+    expect(a.all.some((e) => e.type === 'hurt' && e.target === a.me().id && e.kind === 'acid')).toBe(true);
+    a.run(260);
+    expect(a.world().entities.get(acid.id)).toBeUndefined();
+    a.world().dispose();
+  });
+
+  test('a slag walker shambles at the delver and swipes after raising its arms', () => {
+    const a = arena(['sensor walker  0 0.9 8  0.3 0.3 0.3  rotate y 180  count 1  deaf 0  skill 1']);
+    const walker = foesIn(a.world())[0]!;
+    let aimedAt = -1;
+    let swipedAt = -1;
+    let fastest = 0;
+    for (let i = 0; i < 900 && swipedAt < 0; i++) {
+      const was = [...walker.transform!.position];
+      a.step();
+      const p = walker.transform!.position;
+      if (i > 60) fastest = Math.max(fastest, Math.hypot(p[0] - was[0]!, p[2] - was[2]!) * 60);
+      if (aimedAt < 0 && walker.game?.['forge.aiming']) aimedAt = i;
+      if (a.all.some((e) => e.type === 'fired' && e.from === walker.id)) swipedAt = i;
+    }
+    expect(fastest).toBeLessThan(2.3);
+    expect(aimedAt).toBeGreaterThan(0);
+    expect(swipedAt - aimedAt).toBeGreaterThanOrEqual(20);
+    a.run(30);
+    expect(hurtOn(a.all, a.me().id).length).toBeGreaterThan(0);
+    a.world().dispose();
+  });
+
+  test('struck down by rivets a walker melts and rises again five seconds on; finished by the hammer as it lies, it is gone and counted', () => {
+    // (Far off, looking away: it does not come to the delver while it is tested.)
+    const a = arena(['sensor walker  0 0.9 -16  0.3 0.3 0.3  count 1  deaf 1  skill 1']);
+    const walker = foesIn(a.world())[0]!;
+    a.run(10);
+    a.world().hurt(walker.id, 1000, { from: a.me().id, kind: 'riveter' });
+    a.run(2);
+    expect(meltOf(walker)).toBeDefined();
+    expect(delveOf(a.me())!.felled).toBe(0);
+    a.run(320);
+    expect(walker.health!.down).toBe(-1);
+    expect(meltOf(walker)).toBeUndefined();
+    expect(a.all.some((e) => e.type === 'sound' && e.sound === 'forge.rise')).toBe(true);
+    // Down again; the hammer swung at it where it lies (from beside it, looking down at it).
+    a.world().hurt(walker.id, 1000, { from: a.me().id, kind: 'riveter' });
+    a.run(2);
+    const at = walker.transform!.position;
+    a.world().place(a.me(), [at[0], 0.9, at[2] + 1.2]);
+    a.run(5);
+    a.step({ 'arms.slot1': true });
+    a.run(20);
+    a.step({ [FIREARMS_ATTACK]: true, face: [0, 0, -1], pitch: -0.45 });
+    a.run(3, { face: [0, 0, -1], pitch: -0.45 });
+    expect(a.world().entities.get(walker.id)).toBeUndefined();
+    expect(delveOf(a.me())!.felled).toBe(1);
+    a.world().dispose();
+  });
+
+  test('a walker brought down by a blast is finished at once', () => {
+    const a = arena(['sensor walker  0 0.9 0  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1']);
+    const walker = foesIn(a.world())[0]!;
+    a.run(5);
+    a.world().hurt(walker.id, 1000, { from: a.me().id, kind: 'launcher' });
+    a.run(2);
+    expect(a.world().entities.get(walker.id)).toBeUndefined();
+    expect(delveOf(a.me())!.felled).toBe(1);
+    a.world().dispose();
+  });
+
+  test('a nest wakes on seeing the delver and sends out crawlers, awake, at most three of its own at once; broken, no more', () => {
+    const a = arena(['sensor nest  0 1.5 -19.4  0.3 0.3 0.3  deaf 0  skill 1'.replace('-19.4', '-19.4') + '  rotate y 0']);
+    const nest = foesIn(a.world()).find((e) => foeOf(e)!.kind === 'nest')!;
+    // It faces the delver from the north wall (the zone looks along −z: turned, it looks to +z).
+    nest.character!.facing = [0, 0, 1];
+    a.world().place(a.me(), [0, 0.9, -5]);
+    a.run(260);
+    const brood = () => foesIn(a.world()).filter((e) => foeOf(e)!.from === nest.id);
+    expect(brood().length).toBeGreaterThanOrEqual(1);
+    expect(brood().every((c) => foeOf(c)!.woke)).toBe(true);
+    a.run(1200);
+    expect(brood().length).toBeLessThanOrEqual(3);
+    expect(delveOf(a.me())!.foesHere).toBeGreaterThan(1);
+    // Broken: it sends no more.
+    a.world().hurt(nest.id, 1000, { from: a.me().id, kind: 'riveter' });
+    const before = a.all.filter((e) => e.type === 'sound' && e.sound === 'forge.birth').length;
+    a.run(600);
+    expect(a.all.filter((e) => e.type === 'sound' && e.sound === 'forge.birth').length).toBe(before);
     a.world().dispose();
   });
 });

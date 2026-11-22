@@ -236,6 +236,34 @@ const MACHINES: Armory = {
     raise: 0,
     fire: { kind: 'projectile', damage: 12, speed: 10, radius: 0.15, life: 120, look: { color: 0x7fd0ff, size: 0.3 }, every: 40 },
   },
+  // (The forge's S6) A launcher: a rocket that blows where it strikes; its alternate a grenade, lobbed, that bounces and
+  // bursts at its fuse.
+  launcher: {
+    ammo: null,
+    raise: 0,
+    fire: {
+      kind: 'projectile',
+      damage: 40,
+      speed: 20,
+      radius: 0.1,
+      life: 180,
+      blast: { radius: 3.5, strength: 800, damage: 100 },
+      every: 50,
+    },
+    alt: {
+      kind: 'projectile',
+      damage: 0,
+      speed: 9,
+      radius: 0.09,
+      life: 120,
+      gravity: true,
+      lift: 3,
+      bounce: { normal: 0.45, along: 0.7 },
+      fuse: true,
+      blast: { radius: 3.5, strength: 800, damage: 100 },
+      every: 40,
+    },
+  },
 };
 
 /** A floor, the player with the machines, and a dummy 6 m ahead of it. */
@@ -260,7 +288,7 @@ function machines() {
           body: parts.body,
           character: parts.character,
           health: { most: 1000 },
-          game: player === 1 ? { [LOADOUT]: loadout(MACHINES, ['rotary', 'bolter'], { rivets: 300 }) } : {},
+          game: player === 1 ? { [LOADOUT]: loadout(MACHINES, ['rotary', 'bolter', 'launcher'], { rivets: 300 }) } : {},
         });
       }
     },
@@ -335,5 +363,61 @@ describe('firearms that spin, heat and fly (the forge’s S5)', () => {
     expect(count(m.all, 'impact')).toBe(1);
     expect(hurtOf(m.all)).toBe(12);
     expect([...m.session.world.with('projectile')]).toHaveLength(0);
+  });
+});
+
+describe('firearms that blow, bounce and burst (the forge’s S6)', () => {
+  test('a rocket blows where it strikes: the dummy 6 m on is hurt by its strike and the blast, and thrown away', () => {
+    const m = machines();
+    m.step({ 'arms.slot3': true });
+    m.step(NO_INPUT, 2);
+    m.all.length = 0;
+    m.step({ [FIREARMS_ATTACK]: true });
+    const dummy = m.session.world.named('dummy')!;
+    // Thrown, the step it blows (it lands and stops soon after).
+    let thrown = 0;
+    for (let i = 0; i < 30 && count(m.all, 'blast') === 0; i++) {
+      m.step();
+      thrown = dummy.character!.velocity[2];
+    }
+    m.step(NO_INPUT, 5);
+    expect(count(m.all, 'impact')).toBe(1);
+    expect(count(m.all, 'blast')).toBe(1);
+    // Its strike (40), and the blast where it struck its head, most of a metre from its middle: some four fifths of it.
+    expect(hurtOf(m.all)).toBeGreaterThanOrEqual(40 + 75);
+    expect(thrown).toBeLessThan(-3);
+  });
+
+  test('a rocket at its maker’s feet throws it up (the rocket’s jump), and it is hurt by its share', () => {
+    const m = machines();
+    m.step({ 'arms.slot3': true });
+    m.step(NO_INPUT, 2);
+    m.all.length = 0;
+    m.step({ [FIREARMS_ATTACK]: true, pitch: -1 });
+    m.step({ pitch: -1 }, 5);
+    const me = m.me();
+    expect(count(m.all, 'blast')).toBe(1);
+    expect(me.character!.velocity[1]).toBeGreaterThan(4);
+    expect(me.health!.points).toBeLessThan(1000);
+  });
+
+  test('a grenade is lobbed, bounces off the floor, and bursts at its fuse, two seconds on, where it lies', () => {
+    const m = machines();
+    m.step({ 'arms.slot3': true });
+    m.step(NO_INPUT, 2);
+    m.all.length = 0;
+    m.step({ [ALT]: true, face: [1, 0, 0] });
+    const g = [...m.session.world.with('projectile')][0]!;
+    expect(g.projectile.velocity[1]).toBeGreaterThan(2.9);
+    expect(g.projectile.bounce).toEqual({ normal: 0.45, along: 0.7 });
+    m.step(NO_INPUT, 110);
+    expect(count(m.all, 'blast')).toBe(0);
+    expect(m.all.filter((e) => e.type === 'sound' && e.sound === 'hit').length).toBeGreaterThan(0);
+    m.step(NO_INPUT, 12);
+    expect(count(m.all, 'blast')).toBe(1);
+    const impact = m.all.find((e) => e.type === 'impact') as Extract<Event, { type: 'impact' }>;
+    expect(impact.hit).toBeNull();
+    expect(impact.kind).toBe('launcher:alt');
+    expect(impact.at[1]).toBeLessThan(0.3);
   });
 });

@@ -27,6 +27,7 @@ export const SIGNAL_READS: Readonly<Record<SignalOp, number>> = {
   not: 1,
   toggle: 1,
   latch: 2,
+  count: -1,
 };
 
 /** What is wrong with a signal of `op` reading `count`, in words, or null. */

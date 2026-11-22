@@ -72,3 +72,55 @@ describe('barrels and crates (the forge’s S4b)', () => {
     a.world().dispose();
   });
 });
+
+/** (The forge's S6) THE LAUNCHER, AND THE CRACKED WALLS ONLY A BLAST OPENS. */
+describe('the launcher and the cracked walls (the forge’s S6)', () => {
+  test('taken, the launcher brings five rockets; a rocket at a cracked wall opens it, rivets do not', () => {
+    const a = arena(['sensor weapon  0 1.4 8  1.2 0.7 1.2  kind 6', 'sensor cracked  0 1.5 -2  2 1.5 0.3']);
+    a.run(5);
+    for (let i = 0; i < 30; i++) a.step({ move: [0, 0, -1] });
+    a.run(30);
+    const l = loadoutOf(a.me())!;
+    expect(l.held).toBe('launcher');
+    expect(l.ammo.rockets).toBe(5);
+    const wall = [...a.world().with('health')].find((e) => e.body?.material === 'stone')!;
+    // Rivets: nothing.
+    a.step({ 'arms.slot2': true });
+    a.run(20);
+    for (let k = 0; k < 4; k++) {
+      a.step({ [FIREARMS_ATTACK]: true });
+      a.run(13);
+    }
+    expect(wall.health!.points).toBe(60);
+    // A rocket: open.
+    a.step({ 'arms.slot6': true });
+    a.run(30);
+    a.step({ [FIREARMS_ATTACK]: true });
+    a.run(30);
+    expect(a.world().entities.get(wall.id)).toBeUndefined();
+    expect(a.all.some((e) => e.type === 'broke' && e.entity === wall.id)).toBe(true);
+    expect(l.ammo.rockets).toBe(4);
+    a.world().dispose();
+  });
+
+  test('a rocket at one’s own feet throws one up, and costs half its share', () => {
+    const a = arena(['sensor weapon  0 1.4 8  1.2 0.7 1.2  kind 6']);
+    a.run(5);
+    for (let i = 0; i < 30; i++) a.step({ move: [0, 0, -1] });
+    a.run(30);
+    a.all.length = 0;
+    a.step({ [FIREARMS_ATTACK]: true, pitch: -1 });
+    let up = 0;
+    for (let i = 0; i < 8; i++) {
+      a.step({ pitch: -1 });
+      up = Math.max(up, a.me().character!.velocity[1]);
+    }
+    expect(up).toBeGreaterThan(4);
+    const hurt = a.all.filter((e) => e.type === 'hurt' && e.target === a.me().id);
+    expect(hurt).toHaveLength(1);
+    // Its share near all of the blast's 100, halved.
+    expect(hurt[0]!.type === 'hurt' && hurt[0]!.amount).toBeLessThanOrEqual(50);
+    expect(hurt[0]!.type === 'hurt' && hurt[0]!.amount).toBeGreaterThan(30);
+    a.world().dispose();
+  });
+});

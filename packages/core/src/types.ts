@@ -139,6 +139,13 @@ export interface Projectile {
   kind: string;
   gravity: boolean;
   life: number;
+  /**
+   * (The forge's S6) It bounces off what has no health (a grenade): of its speed into the surface, `normal` kept, back out
+   * of it; of its speed along it, `along` kept. What has health it strikes, as any projectile. Absent, it strikes all.
+   */
+  bounce?: { normal: number; along: number };
+  /** (The forge's S6) Out of its steps it bursts where it is (an `impact` that struck nothing: a fuse), not gone silently. */
+  burst?: boolean;
 }
 
 /** A hit to be taken (stage 4c), as the game's filter sees it: on whom, by whom, where, of what kind, how much. */
@@ -169,11 +176,12 @@ export interface Watcher {
  * - `any`, `all`, `not`: on while one, every one, or none of the signals it reads is on;
  * - `toggle`: flips each time the signal it reads turns on;
  * - `latch`: on when the first it reads is on, off when the second is (the first wins), and as it
- *   was otherwise.
+ *   was otherwise;
+ * - (the forge's S6) `count`: how many of the signals it reads are on (each pump turned on, a stage more).
  * `memory` is what it keeps from one step to the next besides its value: a toggle's, whether what it
  * reads was on; an input's, the value it was set to, which it takes at the step's end.
  */
-export type SignalOp = 'input' | 'zone' | 'used' | 'seen' | 'any' | 'all' | 'not' | 'toggle' | 'latch';
+export type SignalOp = 'input' | 'zone' | 'used' | 'seen' | 'any' | 'all' | 'not' | 'toggle' | 'latch' | 'count';
 export interface Signal {
   name: string;
   op: SignalOp;
@@ -196,7 +204,14 @@ export interface Mechanism {
   closed: Transform;
   door?: { hinge: Vec3; axis: Vec3; degrees: number };
   lift?: { by: Vec3 };
-  toward: 0 | 1;
+  /**
+   * (The forge's S6) Stopping on its way: its signal's value, whole, from 0 to `stages`, says how far it goes (that
+   * share of its way: a lift that stops at each floor, water that falls a stage for each pump). Absent, on is all the way
+   * and off none, as before.
+   */
+  stages?: number;
+  /** Where it goes, 0 (closed) to 1 (open): with stages, a share between. */
+  toward: number;
   since: number;
   from: number;
 }
@@ -886,8 +901,11 @@ export interface ComponentSpecs {
   lamp: Pick<Lamp, 'radius' | 'intensity' | 'signal'>;
   /** A watcher: how far it sees, the cosine of half its field of view, and how lit it needs things. */
   watcher: Pick<Watcher, 'range' | 'cone' | 'threshold'>;
-  /** A mechanism: its signal, its time, and a door's hinge or a lift's way (closed: where it is created). */
-  mechanism: Pick<Mechanism, 'signal' | 'seconds' | 'door' | 'lift'>;
+  /**
+   * A mechanism: its signal, its time, and a door's hinge or a lift's way (closed: where it is created); (the forge's
+   * S6) its stages, if it stops on its way. On a zone (no body), it moves the zone itself: its box goes with it.
+   */
+  mechanism: Pick<Mechanism, 'signal' | 'seconds' | 'door' | 'lift'> & { stages?: number };
   /** A zone: what it is for, half its size, and what it carries (who is inside starts empty). */
   sensor: Pick<Sensor, 'kind' | 'half'> & { params?: Sensor['params'] };
   body: BodySpec;

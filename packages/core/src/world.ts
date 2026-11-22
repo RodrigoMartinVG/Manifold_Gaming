@@ -94,10 +94,13 @@ export function insideLength(center: Vec3, rotation: Quat, half: Vec3, a: Vec3, 
   return (exit - enter) * vec3.length(d);
 }
 
-/** How far a mechanism is from closed (0) to open (1) at a step: from where it last turned, at its speed. */
+/**
+ * How far a mechanism is from closed (0) to open (1) at a step: from where it last turned, at its speed, as far as where
+ * it goes (all the way, or none; with stages, a share between). The same arithmetic as before stages for 0 and 1.
+ */
 export function progressOf(m: Mechanism, tick: number): number {
   const moved = ((tick - m.since) * STEP) / m.seconds;
-  return Math.max(0, Math.min(1, m.toward ? m.from + moved : m.from - moved));
+  return m.toward >= m.from ? Math.min(m.toward, m.from + moved) : Math.max(m.toward, m.from - moved);
 }
 
 /**

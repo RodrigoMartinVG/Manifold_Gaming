@@ -1,0 +1,23 @@
+{
+  "aegis": {
+    "triangles": 760
+  },
+  "ardor": {
+    "triangles": 1288
+  },
+  "fist": {
+    "triangles": 556
+  },
+  "pack": {
+    "triangles": 248
+  },
+  "soul": {
+    "triangles": 1760
+  },
+  "suit": {
+    "triangles": 692
+  },
+  "veil": {
+    "triangles": 584
+  }
+}

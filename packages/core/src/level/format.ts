@@ -40,7 +40,7 @@ import type { Affordance, CollisionGroups, SignalOp } from '../types';
  *   signal plate_on  zone plate               a signal: how many are in the zone named plate
  *   signal pressed   used button              1 at the step a character pressed `use` in it
  *   signal gate      toggle pressed           flips each time `pressed` turns on (any, all, not,
- *                                             toggle, latch; nothing: an input, set by the game)
+ *                                             toggle, latch, count; nothing: an input, set by the game)
  *   box 3 1.1 -4  0.6 1.1 0.06  door -0.6 0 0 y 90 1 gate
  *                                             a door: its hinge (from the box's center), the axis
  *                                             and the degrees it turns, the seconds it takes, its signal

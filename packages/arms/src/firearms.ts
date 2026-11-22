@@ -1,4 +1,4 @@
-import { quat, vec3, type Vec3 } from '@manifold/common';
+import { quat, vec3, type Quat, type Vec3 } from '@manifold/common';
 import {
   aimOf,
   castHit,
@@ -31,7 +31,9 @@ import {
  *   - `slam`: held, it charges (`charge` steps to full); let go, everything within `radius` in front is hurt and thrown,
  *     `least` of it with no charge at all;
  *   - (the forge's S5) `projectile`: one the engine flies (its projectiles' phase), from the eyes at `speed`, `radius`
- *     wide, `damage` to what it strikes first, for `life` steps; slow enough, it can be stepped out of.
+ *     wide, `damage` to what it strikes first, for `life` steps; slow enough, it can be stepped out of. (S6) It may blow
+ *     where it strikes (`blast`: a rocket), bounce off what has no health and burst at its fuse (`bounce`, `fuse`: a
+ *     grenade), be lobbed (`lift`).
  *
  * (The forge's S5) And a weapon that must **spin** first (a rotary: `spin`, steps from still to full and back; it fires
  * only at full, and its alternate button spins it without firing, ready), and one that **heats** (`heat`: each shot adds,
@@ -68,8 +70,22 @@ export type Fire =
       readonly radius: number;
       readonly life: number;
       readonly gravity?: boolean;
-      /** How it is drawn while it flies (a sphere): its color and its size (m). */
-      readonly look?: { readonly color: number; readonly size: number };
+      /**
+       * How it is drawn while it flies (a sphere): its color and its size (m); (the forge's S6) or a model of the game's,
+       * its nose along its way (a rocket).
+       */
+      readonly look?: { readonly color: number; readonly size: number; readonly model?: string };
+      /** (The forge's S6) Thrown a little up besides (m/s, along the up where it is fired): a grenade's lob. */
+      readonly lift?: number;
+      /**
+       * (The forge's S6) Where it strikes (or bursts), a blast: all within `radius` thrown (`strength` at its middle) and
+       * hurt by their share of `damage`, its maker too (a rocket's jump), unless something that does not move shelters.
+       */
+      readonly blast?: { readonly radius: number; readonly strength: number; readonly damage: number };
+      /** (The forge's S6) It bounces off what has no health (the engine's `bounce`: shares of its speed kept). */
+      readonly bounce?: { readonly normal: number; readonly along: number };
+      /** (The forge's S6) It bursts when its `life` is out (a grenade's fuse), not gone silently. */
+      readonly fuse?: boolean;
     };
 
 /** A fire and its rhythm: the steps before the next, and what it spends of the weapon's ammunition (1, if not said). */
@@ -197,7 +213,8 @@ const RELOAD_HEARD = 10;
  * ARMORY)`): for every character with a loadout, on its feet, what its player asks of it: a slot or the last weapon
  * (raised in its steps), a reload (a magazine's, or shell by shell), a burst under way, a slam charging, a shot.
  */
-export function firearms(world: World, _events: readonly Event[], armory: Armory) {
+export function firearms(world: World, events: readonly Event[], armory: Armory) {
+  blasts(world, events, armory);
   for (const e of world.with('character')) {
     const l = loadoutOf(e);
     const c = e.character;
@@ -366,18 +383,27 @@ function shoot(
   } else if (firing.kind === 'projectile') {
     // (S5) Flown by the engine from a little ahead of the eyes (its shooter left out of what it strikes).
     const size = firing.look?.size ?? firing.radius * 2;
+    const velocity = vec3.scale(ahead, firing.speed);
+    const model = firing.look?.model;
     world.createEntity({
-      transform: { position: vec3.add(eye, vec3.scale(ahead, 0.3)), rotation: quat.identity() },
+      transform: { position: vec3.add(eye, vec3.scale(ahead, 0.3)), rotation: model ? along(ahead, up) : quat.identity() },
       projectile: {
         from: e.id,
-        velocity: vec3.scale(ahead, firing.speed),
+        velocity: firing.lift ? vec3.add(velocity, vec3.scale(up, firing.lift)) : velocity,
         radius: firing.radius,
         damage: firing.damage,
         kind,
         gravity: firing.gravity ?? false,
         life: firing.life,
+        ...(firing.bounce ? { bounce: { normal: firing.bounce.normal, along: firing.bounce.along } } : {}),
+        ...(firing.fuse ? { burst: true } : {}),
       },
-      appearance: { shape: 'sphere', size: [size, size, size], color: firing.look?.color ?? 0xffa040 },
+      appearance: {
+        shape: 'sphere',
+        size: [size, size, size],
+        color: firing.look?.color ?? 0xffa040,
+        ...(model ? { model } : {}),
+      },
     });
   } else if (firing.kind === 'melee') {
     const hit = castHit(world, eye, ahead, firing.reach, { back, skip: e.id, radius: firing.radius });
@@ -394,10 +420,40 @@ function shoot(
   }
 }
 
+/** (S6) The turn that points a thing's nose (its −z) along `ahead`, its top as near `up` as it can be (straight up or down: any). */
+function along(ahead: Vec3, up: Vec3): Quat {
+  let side = vec3.cross(ahead, up);
+  if (vec3.length(side) < 1e-6) side = vec3.cross(ahead, [1, 0, 0]);
+  if (vec3.length(side) < 1e-6) side = vec3.cross(ahead, [0, 0, 1]);
+  side = vec3.normalize(side);
+  return quat.look(ahead, vec3.cross(side, ahead));
+}
+
 /** A slam landing: in front of the eyes, a blast that spares its maker; those within it hurt by their share. */
 function slam(world: World, e: Entity, s: Extract<Fire, { kind: 'slam' }>, charged: number, eye: Vec3, ahead: Vec3) {
   const k = s.least + (1 - s.least) * charged;
   const at = vec3.add(eye, vec3.scale(ahead, s.radius * 0.6));
   for (const { entity, share } of world.explode(at, s.radius, s.strength * k, e.id, { spare: e.id }))
     if (world.entities.get(entity)?.health) world.hurt(entity, Math.round(s.damage * k * share), { from: e.id, kind: 'slam' });
+}
+
+/**
+ * (The forge's S6) THE BLASTS OF WHAT WAS FIRED: each of this step's impacts of a projectile whose fire blows (`blast`)
+ * blows there, a hair back the way it came (so the blast is not behind the face it struck: what shelters is asked from
+ * where it blows, as phase 5's rockets), and each one it reached with health is hurt by its share, from who fired it,
+ * of the fire's kind. Its maker too: a rocket at its feet throws it up (and costs it; how much is its game's filter).
+ */
+function blasts(world: World, events: readonly Event[], armory: Armory) {
+  for (const ev of events) {
+    if (ev.type !== 'impact') continue;
+    const [name, alt] = ev.kind.split(':');
+    const gun = armory[name!];
+    const firing = alt === 'alt' ? gun?.alt : gun?.fire;
+    if (!firing || firing.kind !== 'projectile' || !firing.blast) continue;
+    const speed = vec3.length(ev.velocity);
+    const at = speed > 1e-9 ? vec3.sub(ev.at, vec3.scale(ev.velocity, 0.1 / speed)) : ev.at;
+    for (const { entity, share } of world.explode(at, firing.blast.radius, firing.blast.strength, ev.from))
+      if (world.entities.get(entity)?.health)
+        world.hurt(entity, Math.round(firing.blast.damage * share), { from: ev.from, kind: ev.kind });
+  }
 }

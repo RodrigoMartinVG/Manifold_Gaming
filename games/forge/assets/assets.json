@@ -1,8 +1,8 @@
 {
   "firearms.glb": {
-    "what": "The forge's weapons (the forge's S3b, S5): the hammer, the riveter, the scattergun, the double and the rotary, each as it lies on a rack and as it is held in first person (the delver's gloved hands on it), their moving parts as children (the pump, the shell, the piston, the head, the bolt; the double's barrels and shells, the rotary's barrels). Beside it, firearms.json: each one's box, triangles and parts.",
+    "what": "The forge's weapons (the forge's S3b, S5, S6): the hammer, the riveter, the scattergun, the double, the rotary and the launcher, each as it lies on a rack and as it is held in first person (the delver's gloved hands on it), their moving parts as children (the pump, the shell, the piston, the head, the bolt; the double's barrels and shells, the rotary's barrels, the launcher's rocket); and what the launcher fires, the rocket and the grenade, each its own node. Beside it, firearms.json: each one's box, triangles and parts.",
     "madeBy": "art/firearms.py",
-    "sha256": "b84bed50bb28e44f25b0660535fe14353d5f66d3fde9c132689e4a16db231311"
+    "sha256": "132eea40ab3479c6b330c42b4af32916904a584bcbb8824e4613af0d8a8ab308"
   },
   "sentry.glb": {
     "what": "The sentry (the forge's S4b): one of the guild's machines, on the mannequin's skeleton with its every animation, dressed as an automaton: a riveted cowl with one glass eye, a boiler and its flues on its back, shoulder plates and pistons, a triple-barrelled riveter on its right shoulder, a clamp for a hand: one mesh skinned to the skeleton, one draw a material; and its far look, the same in plain boxes (`sentry_far`). Its painted plates the material `body` (tinted with its steel).",
@@ -10,8 +10,18 @@
     "sha256": "019c77279af908efd7a8b137bf1b3d8576166ddbcabd3326fbd77edc6d7d9208"
   },
   "foundry.glb": {
-    "what": "The foundry's pieces (the forge's S4b, S5): the crawler of the slag (one mesh on seven bones: its body's, each leg's at its hip), the barrel of fuel and the crate; the turret (its bracket, its head, its gun and its two shells that swing open) and the drone (its hull, its lens and charge, its four rotors); (S5b) a press's head (its warning band, its pistons). Beside it, foundry.json: the crawler's hips and reach, each piece's size and triangles.",
+    "what": "The foundry's pieces (the forge's S4b, S5, S6): the crawler of the slag (one mesh on seven bones: its body's, each leg's at its hip), the barrel of fuel and the crate; the turret (its bracket, its head, its gun and its two shells that swing open) and the drone (its hull, its lens and charge, its four rotors); (S5b) a press's head (its warning band, its pistons); (S6) the spitter (its slug's body, its neck and jaw, its sac of slag) and the nest (its heap on the wall, its mouth). Beside it, foundry.json: the crawler's hips and reach, each piece's size and triangles.",
     "madeBy": "art/foundry.py",
-    "sha256": "0d92cc434e2802be965eb2e771fcfb8136889622ce920b8aebb7eb48c6f1e7dc"
+    "sha256": "61ff278c2f8190c43811777a20dc493811ad81e51c9705eecdaad6dcc68193ed"
+  },
+  "walker.glb": {
+    "what": "The slag walker (the forge's S6): a thing of the living slag in the shape of a man, on the mannequin's skeleton with its every animation, dressed in lumps of cooled slag cracked with the fire still in them: a low head with two burning sockets and a hanging jaw, a heaped back, boulder shoulders, long arms and heavy fists, thick legs, drips; one mesh skinned to the skeleton, one draw a material; and its far look, the same in plain boxes (`walker_far`). Its crust the material `body` (tinted with its dark).",
+    "madeBy": "art/walker.py",
+    "sha256": "196185b1c066826374e26bc113a38a720c7f93203f20aac1fda88e71596e2360"
+  },
+  "relics.glb": {
+    "what": "The relics of power (the forge's S6): ardor (a flame in a cage of brass), the aegis (a round shield of gold with its runes), the fist (a gauntlet, its knuckles studded with fire), the veil (a lantern of cold light under a cloth), the suit (a diver's helmet, its window lit green), the soul (an orb in two crossing rings) and the pack (a pack of leather with its pouches and rounds), each its own node. Beside it, relics.json: each one's triangles.",
+    "madeBy": "art/relics.py",
+    "sha256": "b52f7c54c2ade4a80ec9fb1e7e83e74a8c3afdd08a6133794af79963b0bc6875"
   }
 }

@@ -6,6 +6,7 @@ import foundry from '../assets/foundry.glb?url';
 import made from '../assets/foundry.json' with { type: 'json' };
 import { BESTIARY, foeOf, type FoeKind } from './bestiary';
 import { AIMING } from './rules';
+import { meltOf } from './slag';
 
 /**
  * THE BESTIARY, DRAWN (the forge's S4b, S5): what the forge's view adds to its monsters, only the view's.
@@ -24,6 +25,14 @@ import { AIMING } from './rules';
  *   - (S5) **The drone** (`art/foundry.py`): where its body is between the last two steps, turned to where it looks,
  *     leaning into how it moves; its rotors spinning; its charge brightening through its wind-up. Broken, it falls with
  *     its rotors slowing, tumbling, burning (a flare on it) until it bursts.
+ *   - (S6) **The spitter** (`art/foundry.py`): gliding where its body is, turned to where it looks, its body heaving as it
+ *     goes; through its wind-up (granted) it rears back, its jaw drops and its sac swells, glowing; as it spits, its head
+ *     snaps forward and its sac empties; down, it sinks into its slick and its fire goes out.
+ *   - (S6) **The nest** (`art/foundry.py`): on its wall, looking out; it breathes (its mouth and its glow), and as a
+ *     crawler comes out of it its mouth gapes; broken, its fire dies.
+ *   - (S6) **The slag walker** (its model the presentation's, `art/walker.py`): melted (`forge.melt`), it is gone into its
+ *     puddle (its model hidden), a glowing pool where it fell that bubbles, brighter as it is about to rise; rising, its
+ *     pool flares.
  */
 export const STRIDE = 2.2;
 const TURN = (720 * Math.PI) / 180;
@@ -60,6 +69,9 @@ type Drawn = {
   /** (S5) A drone's rotors' turn, its tumble once broken. */
   spin: number;
   tumble: number;
+  /** (S6) A spitter's spit (1 as it spits, down to 0), a nest's birth (the same); a spitter's sac, how full. */
+  spat: number;
+  sac: number;
 };
 
 export function mountBestiary(page: GamePage): Piece {
@@ -169,13 +181,32 @@ export function mountBestiary(page: GamePage): Piece {
       open: 0,
       spin: 0,
       tumble: 0,
+      spat: 0,
+      sac: 0,
     };
+  };
+
+  // (S6) A walker's pool, while it lies melted: a disc of glowing slag at its feet, its own material (its glow its own).
+  const poolShape = new THREE.CircleGeometry(0.75, 20);
+  poolShape.rotateX(-Math.PI / 2);
+  const pools = new Map<number, THREE.Mesh<THREE.CircleGeometry, THREE.MeshStandardMaterial>>();
+  const dropPool = (id: number) => {
+    const p = pools.get(id);
+    if (!p) return;
+    scene.remove(p);
+    p.material.dispose();
+    pools.delete(id);
+  };
+  /** The presentation's object for an entity (what it drew with its model), found by the id it carries. */
+  const objectOf = (id: number): THREE.Object3D | undefined => {
+    for (const o of scene.children) if (o.userData.entity === id) return o;
+    return undefined;
   };
 
   page.assets.use(
     foundry,
     (gltf) => {
-      for (const kind of ['crawler', 'turret', 'drone'] as const) {
+      for (const kind of ['crawler', 'turret', 'drone', 'spitter', 'nest'] as const) {
         const node = gltf.scene.getObjectByName(kind);
         if (node) templates.set(kind, node);
       }
@@ -282,9 +313,99 @@ export function mountBestiary(page: GamePage): Piece {
     return down >= 0;
   };
 
+  /** (S6) THE SPITTER, a frame. */
+  const spitter = (d: Drawn, e: Entity, w: World, alpha: number, dt: number, time: number) => {
+    const shape = e.body!.shape;
+    const foot = shape.kind === 'capsule' ? shape.halfHeight + shape.radius : 0;
+    now.set(...e.transform!.position);
+    at.lerpVectors(d.before, now, alpha);
+    const down = e.health && e.health.down >= 0 ? (w.tick - e.health.down + alpha) / 60 : -1;
+    const sunk = down >= 0 ? Math.min(1, down * 1.5) : 0;
+    d.root.position.set(at.x, at.y - foot - sunk * 0.35, at.z);
+    turnToward(d, e, dt);
+    // Its body heaves as it glides (by how far it went).
+    const moved = d.last ? Math.hypot(at.x - d.last.x, at.z - d.last.z) : 0;
+    d.last = (d.last ?? new THREE.Vector3()).copy(at);
+    d.phase += moved * 6;
+    const heave = Math.sin(d.phase) * Math.min(1, dt > 0 ? moved / dt / 2 : 0);
+    d.root.rotation.set(0, d.turn, 0, 'YXZ');
+    d.root.scale.set(1 + 0.04 * heave, (1 - 0.6 * sunk) * (1 - 0.04 * heave), 1 + 0.04 * heave);
+    // Its wind-up: rearing back, its jaw dropping, its sac swelling; its spit: a snap forward, its sac emptied.
+    const since = (e.game?.[AIMING] as { since: number } | undefined)?.since;
+    const through = since !== undefined ? Math.min(1, (w.tick - since + alpha) / Math.max(1, BESTIARY.spitter.windup)) : 0;
+    d.spat = Math.max(0, d.spat - dt * 3);
+    d.sac = since !== undefined ? Math.max(d.sac, through) : Math.max(0, d.sac - dt * 0.8);
+    const sway = 0.04 * Math.sin(time / 300 + e.id);
+    d.parts.neck?.rotation.set(0.55 * through - 0.5 * d.spat + sway, 0, 0);
+    d.parts.jaw?.rotation.set(-0.6 * Math.max(through, d.spat), 0, 0);
+    const sac = 1 + 0.35 * d.sac - 0.25 * d.spat + 0.03 * Math.sin(time / 180 + e.id);
+    d.parts.sac?.scale.set(sac, sac, sac);
+    shine(d, down >= 0 ? Math.max(0, 1 - down / 1.5) : 0.8 + 0.9 * Math.max(d.sac, d.spat), dt);
+    return since !== undefined;
+  };
+
+  /** (S6) THE NEST, a frame. */
+  const nest = (d: Drawn, e: Entity, w: World, alpha: number, dt: number, time: number) => {
+    d.root.position.set(...e.transform!.position);
+    d.root.rotation.set(0, d.wall, 0);
+    const down = e.health && e.health.down >= 0 ? (w.tick - e.health.down + alpha) / 60 : -1;
+    d.spat = Math.max(0, d.spat - dt * 1.5);
+    const breath = 0.5 + 0.5 * Math.sin(time / 400 + e.id);
+    const gape = down >= 0 ? 0 : 0.85 + 0.1 * breath + 0.6 * d.spat;
+    d.parts.mouth?.scale.set(gape, gape, 1);
+    shine(d, down >= 0 ? Math.max(0, 1 - down) : 0.6 + 0.4 * breath + 1.5 * d.spat, dt);
+  };
+
+  /** (S6) A WALKER MELTED, a frame: its model hidden, its pool at its feet, bubbling, flaring as it is about to rise. */
+  const melted = (e: Entity, w: World, alpha: number, time: number) => {
+    const melt = meltOf(e);
+    if (!melt || !e.health || e.health.down < 0) return false;
+    const object = objectOf(e.id);
+    const since = (w.tick - melt.since + alpha) / 60;
+    // (Through its first half second it slumps away; then it is only its pool.)
+    if (object) object.visible = since < 0.45;
+    let pool = pools.get(e.id);
+    if (!pool) {
+      pool = new THREE.Mesh(
+        poolShape,
+        new THREE.MeshStandardMaterial({ color: 0x2a1a12, emissive: 0xff5a10, emissiveIntensity: 1, roughness: 0.35 }),
+      );
+      pool.renderOrder = 1;
+      scene.add(pool);
+      pools.set(e.id, pool);
+    }
+    const shape = e.body!.shape;
+    const foot = shape.kind === 'capsule' ? shape.halfHeight + shape.radius : 0.8;
+    const p = e.transform!.position;
+    pool.position.set(p[0], p[1] - foot + 0.02, p[2]);
+    const grown = Math.min(1, since * 2.5);
+    const left = BESTIARY.walker.rise / 60 - since;
+    const stir = left < 1 ? 1 + 2 * (1 - Math.max(0, left)) : 1;
+    pool.scale.setScalar(0.3 + 0.7 * grown + 0.05 * Math.sin(time / 120 + e.id) * stir);
+    pool.material.emissiveIntensity = (0.9 + 0.3 * Math.sin(time / 90 + e.id)) * stir;
+    // Its bubbles: now and then, more as it stirs.
+    if (Math.random() < 0.06 * stir)
+      page.particles.adds.spawn({
+        kind: 'spark',
+        at: new THREE.Vector3(p[0] + (Math.random() - 0.5) * 1.1, p[1] - foot + 0.05, p[2] + (Math.random() - 0.5) * 1.1),
+        velocity: new THREE.Vector3(0, 0.6 + Math.random() * 0.6, 0),
+        life: 0.5,
+        size: [0.05, 0.01],
+        stops: [
+          [0, 1, 0.7, 0.3, 1],
+          [1, 0.8, 0.2, 0.05, 0],
+        ],
+        gravity: 0.5,
+        drag: 0.5,
+        stretch: 0,
+      });
+    return true;
+  };
+
   return {
     welcome() {
       clear();
+      for (const id of [...pools.keys()]) dropPool(id);
     },
     beforeStep() {
       if (!world) return;
@@ -294,6 +415,17 @@ export function mountBestiary(page: GamePage): Piece {
       }
     },
     event(ev, w) {
+      // (S6) A spitter spitting; a nest giving birth (heard at it).
+      if (ev.type === 'fired') {
+        const d = drawn.get(ev.from);
+        if (d?.kind === 'spitter') d.spat = 1;
+        return;
+      }
+      if (ev.type === 'sound' && ev.sound === 'forge.birth') {
+        const d = drawn.get(ev.source);
+        if (d) d.spat = 1;
+        return;
+      }
       if (ev.type !== 'hurt') return;
       const d = drawn.get(ev.target);
       if (d && w.entities.get(ev.target)) d.flash = 1;
@@ -306,9 +438,18 @@ export function mountBestiary(page: GamePage): Piece {
       const seen = new Set<number>();
       const lit = new Set<number>();
       let aiming = 0;
+      const pooled = new Set<number>();
       for (const e of w.entities.values()) {
         const foe = foeOf(e);
         if (!foe || !e.transform || !e.character) continue;
+        if (foe.kind === 'walker') {
+          if (melted(e, w, alpha, time)) pooled.add(e.id);
+          else {
+            const object = objectOf(e.id);
+            if (object && !object.visible) object.visible = true;
+          }
+          continue;
+        }
         if (foe.kind === 'sentry') {
           const since = (e.game?.[AIMING] as { since: number } | undefined)?.since;
           if (since === undefined || (e.health && e.health.down >= 0)) continue;
@@ -338,14 +479,19 @@ export function mountBestiary(page: GamePage): Piece {
         } else if (foe.kind === 'drone') {
           if (drone(d, e, w, alpha, dt, time)) lit.add(e.id);
           else if (e.game?.[AIMING]) aiming++;
-        }
+        } else if (foe.kind === 'spitter') {
+          if (spitter(d, e, w, alpha, dt, time)) aiming++;
+        } else if (foe.kind === 'nest') nest(d, e, w, alpha, dt, time);
       }
+      for (const id of [...pools.keys()]) if (!pooled.has(id)) dropPool(id);
       for (const id of [...drawn.keys()]) if (!seen.has(id)) forget(id);
       for (const id of [...flares.keys()]) if (!lit.has(id)) dropFlare(id);
       page.container.dataset.aiming = String(aiming);
     },
     stop() {
       clear();
+      for (const id of [...pools.keys()]) dropPool(id);
+      poolShape.dispose();
       flareTexture.dispose();
       flareMaterial.dispose();
     },

@@ -97,9 +97,12 @@ export const MAKERS: { readonly [K in keyof ComponentSpecs]: Maker<K> } = {
     if (!e.transform) throw new Error('A mechanism needs a transform: where is it, closed?');
     if (!(mechanism.seconds > 0)) throw new Error('A mechanism takes some time: its seconds must be more than 0');
     if (!mechanism.door === !mechanism.lift) throw new Error('A mechanism is a door or a lift');
+    if (mechanism.stages !== undefined && !(Number.isInteger(mechanism.stages) && mechanism.stages >= 1))
+      throw new Error('A mechanism stops on its way at a whole number of stages, one or more');
     return {
       signal: mechanism.signal,
       seconds: mechanism.seconds,
+      ...(mechanism.stages !== undefined ? { stages: mechanism.stages } : {}),
       closed: { position: [...e.transform.position], rotation: [...e.transform.rotation] },
       ...(mechanism.door
         ? { door: { hinge: [...mechanism.door.hinge], axis: [...mechanism.door.axis], degrees: mechanism.door.degrees } }

@@ -49,6 +49,9 @@ export function compute(world: World) {
       case 'latch':
         w.value = on(w.reads[0]!) ? 1 : on(w.reads[1]!) ? 0 : w.value;
         break;
+      case 'count':
+        w.value = w.reads.filter(on).length;
+        break;
     }
     value.set(w.name, w.value);
     if (w.value !== was) world.emit({ type: 'signalChanged', signal: w.name, value: w.value, was });

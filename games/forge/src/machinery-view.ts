@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { quat } from '@manifold/common';
 import type { Entity, World } from '@manifold/core';
 import type { GamePage, Piece, Stop } from '@manifold/presentation';
+import { isCracked } from './breakables';
 import { STEAM } from './machinery';
+import { ACID } from './slag';
 
 /**
  * THE MACHINERY, SEEN (the forge's S5b): what the forge's view adds to its machinery, only the view's (the presses' heads
@@ -10,7 +12,9 @@ import { STEAM } from './machinery';
  *
  *   - **steam**: while a vent blows, white puffs rise out of it and spread; while it hisses, a thin wisp (the tell);
  *   - **belts**: slats across each belt, moving along it at its speed;
- *   - **molten metal**: a glowing surface over it, its light slowly flowing, embers rising off it now and then.
+ *   - **molten metal**: a glowing surface over it, its light slowly flowing, embers rising off it now and then;
+ *   - (S6) **burning slag** (a spitter's puddle, `acid`): a glowing pool on the floor, bubbling, fading as it runs out;
+ *   - (S6) **a cracked wall**: its stone, its cracks dark with a little fire in them (the tell: a blast opens it).
  */
 const STEAM_STOPS: readonly Stop[] = [
   [0, 0.92, 0.92, 0.9, 0],
@@ -69,7 +73,94 @@ export function mountMachinery(page: GamePage): Piece {
     roughness: 0.4,
   });
 
+  // (S6) The puddles of burning slag: a disc each, its own material (its glow fading).
+  const puddleShape = new THREE.CircleGeometry(ACID.half[0], 18);
+  puddleShape.rotateX(-Math.PI / 2);
+  const puddles = new Map<number, THREE.Mesh<THREE.CircleGeometry, THREE.MeshStandardMaterial>>();
+  // Its look: a dark crust, bright where it cracks and at its rim (a fixed pattern: the same on every page).
+  const puddleCanvas = document.createElement('canvas');
+  puddleCanvas.width = puddleCanvas.height = 128;
+  const pc = puddleCanvas.getContext('2d')!;
+  const rim = pc.createRadialGradient(64, 64, 20, 64, 64, 64);
+  rim.addColorStop(0, 'rgba(90,30,8,1)');
+  rim.addColorStop(0.75, 'rgba(160,50,10,1)');
+  rim.addColorStop(0.9, 'rgba(255,150,50,1)');
+  rim.addColorStop(1, 'rgba(255,120,30,0)');
+  pc.fillStyle = rim;
+  pc.fillRect(0, 0, 128, 128);
+  pc.strokeStyle = 'rgba(255,190,90,0.9)';
+  pc.lineWidth = 2;
+  for (let k = 0; k < 9; k++) {
+    let x = 64;
+    let y = 64;
+    pc.beginPath();
+    pc.moveTo(x, y);
+    for (let j = 0; j < 5; j++) {
+      x += Math.cos(k * 0.7 + j * 0.5) * 10;
+      y += Math.sin(k * 0.7 + j * 0.9) * 10;
+      pc.lineTo(x, y);
+    }
+    pc.stroke();
+  }
+  const puddleTexture = new THREE.CanvasTexture(puddleCanvas);
+  puddleTexture.colorSpace = THREE.SRGBColorSpace;
+  // (S6) The cracked walls: stone, its cracks drawn on it (a fixed pattern: the same on every page).
+  const crackCanvas = document.createElement('canvas');
+  crackCanvas.width = crackCanvas.height = 256;
+  const c = crackCanvas.getContext('2d')!;
+  c.fillStyle = '#6a625a';
+  c.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 140; k++) {
+    c.fillStyle = k % 2 ? 'rgba(40,36,32,0.25)' : 'rgba(150,140,128,0.2)';
+    c.fillRect((k * 61) % 256, (k * 97) % 256, 6 + (k % 9) * 3, 4 + (k % 5) * 3);
+  }
+  const crackGlow = document.createElement('canvas');
+  crackGlow.width = crackGlow.height = 256;
+  const cg = crackGlow.getContext('2d')!;
+  cg.fillStyle = '#000';
+  cg.fillRect(0, 0, 256, 256);
+  const strokes = (ctx: CanvasRenderingContext2D, style: string, width: number) => {
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      let x = 128 + ((k * 43) % 60) - 30;
+      let y = 128 + ((k * 29) % 50) - 25;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let j = 0; j < 7; j++) {
+        x += Math.cos(k * 1.1 + j * 0.7) * 22;
+        y += Math.sin(k * 1.1 + j * 0.9) * 22;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  };
+  strokes(c, '#1a1612', 5);
+  strokes(cg, '#ff6a1a', 2);
+  const crackTexture = new THREE.CanvasTexture(crackCanvas);
+  crackTexture.colorSpace = THREE.SRGBColorSpace;
+  const crackGlowTexture = new THREE.CanvasTexture(crackGlow);
+  const crackMaterial = new THREE.MeshStandardMaterial({
+    map: crackTexture,
+    emissive: 0xffffff,
+    emissiveMap: crackGlowTexture,
+    emissiveIntensity: 0.8,
+    roughness: 0.9,
+  });
+  const cracked = new Map<number, THREE.Mesh>();
+
   const clear = () => {
+    for (const p of puddles.values()) {
+      scene.remove(p);
+      p.material.dispose();
+    }
+    puddles.clear();
+    for (const m of cracked.values()) {
+      scene.remove(m);
+      m.geometry.dispose();
+    }
+    cracked.clear();
     for (const b of belts) {
       scene.remove(b.mesh);
       b.mesh.dispose();
@@ -146,6 +237,78 @@ export function mountMachinery(page: GamePage): Piece {
         }
         b.mesh.instanceMatrix.needsUpdate = true;
       }
+      // (S6) The puddles of burning slag: made as they come, gone as they go, fading in their last second.
+      const live = new Set<number>();
+      for (const zone of w.with('sensor')) {
+        if (zone.sensor.kind !== 'acid' || !zone.transform) continue;
+        live.add(zone.id);
+        let p = puddles.get(zone.id);
+        if (!p) {
+          p = new THREE.Mesh(
+            puddleShape,
+            new THREE.MeshStandardMaterial({
+              color: 0x1a0c06,
+              emissive: 0xffffff,
+              emissiveMap: puddleTexture,
+              emissiveIntensity: 0.8,
+              roughness: 0.4,
+              transparent: true,
+              depthWrite: false,
+            }),
+          );
+          p.renderOrder = 1;
+          scene.add(p);
+          puddles.set(zone.id, p);
+        }
+        const z = zone.transform.position;
+        p.position.set(z[0], z[1] - zone.sensor.half[1] + 0.02, z[2]);
+        const until = (zone.game?.['forge.acid'] as { until: number } | undefined)?.until ?? w.tick;
+        const left = Math.max(0, (until - w.tick - alpha) / 60);
+        const fade = Math.min(1, left);
+        p.scale.setScalar(Math.min(1, (ACID.steps / 60 - left) * 4) * (0.9 + 0.1 * fade));
+        p.material.emissiveIntensity = (0.7 + 0.2 * Math.sin(clock * 6 + zone.id)) * fade;
+        p.material.opacity = Math.min(1, fade * 1.5);
+        if (Math.random() < dt * 4 * fade)
+          page.particles.adds.spawn({
+            kind: 'spark',
+            at: new THREE.Vector3(z[0] + (Math.random() - 0.5) * 1.6, p.position.y + 0.03, z[2] + (Math.random() - 0.5) * 1.6),
+            velocity: new THREE.Vector3(0, 0.8 + Math.random() * 0.5, 0),
+            life: 0.5,
+            size: [0.04, 0.01],
+            stops: EMBER_STOPS,
+            gravity: 0.6,
+            drag: 0.5,
+            stretch: 0,
+          });
+      }
+      for (const [id, p] of puddles)
+        if (!live.has(id)) {
+          scene.remove(p);
+          p.material.dispose();
+          puddles.delete(id);
+        }
+      // (S6) The cracked walls standing: drawn where their bodies are; gone with them.
+      const standing = new Set<number>();
+      for (const e of w.with('health')) {
+        if (!isCracked(e) || !e.transform || !e.body || e.health.down >= 0) continue;
+        standing.add(e.id);
+        if (!cracked.has(e.id)) {
+          const half = (e.body.shape as { halfExtents: readonly number[] }).halfExtents;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(2 * half[0]!, 2 * half[1]!, 2 * half[2]!), crackMaterial);
+          m.position.set(...e.transform.position);
+          m.quaternion.set(...e.transform.rotation);
+          m.receiveShadow = true;
+          scene.add(m);
+          cracked.set(e.id, m);
+        }
+      }
+      for (const [id, m] of cracked)
+        if (!standing.has(id)) {
+          scene.remove(m);
+          m.geometry.dispose();
+          cracked.delete(id);
+        }
+      crackMaterial.emissiveIntensity = 0.6 + 0.25 * Math.sin(clock * 1.3);
       // Molten metal, flowing; an ember now and then.
       moltenTexture.offset.set((clock * 0.02) % 1, (clock * 0.013) % 1);
       for (const pool of pools)
@@ -199,6 +362,11 @@ export function mountMachinery(page: GamePage): Piece {
       clear();
       slat.dispose();
       slatMaterial.dispose();
+      puddleShape.dispose();
+      puddleTexture.dispose();
+      crackTexture.dispose();
+      crackGlowTexture.dispose();
+      crackMaterial.dispose();
       moltenTexture.dispose();
       moltenMaterial.dispose();
     },

@@ -12,7 +12,10 @@ import { mountBestiary } from './bestiary-view';
 import { mountButtons } from './buttons-view';
 import { mountForgeFeel } from './feel';
 import { mountMachinery } from './machinery-view';
+import { has, powersOf } from './powers';
+import { mountPowers } from './powers-view';
 import { delveOf } from './rules';
+import { mountWater } from './water-view';
 
 /**
  * ITS WORDS (decision 0019). The forge-city of a guild that is gone, under a mountain; its machines still keep it, and
@@ -26,12 +29,13 @@ export const FORGE_WORDS = {
     'forge.level.range': 'El polígono',
     'forge.level.pithead': 'La boca',
     'forge.level.workshops': 'Los talleres',
+    'forge.level.cistern': 'La cisterna',
     'forge.who.foreman': 'La capataz',
     'forge.open.1':
       'Los Fundidores se fueron hace mucho. Sus máquinas siguen cuidando la forja, y algo despertó en su primer horno.',
     'forge.open.2':
       'Empezá por la boca de la mina: la jaula del pozo es el camino hacia abajo. Las armas se prueban en el polígono, desde el título.',
-    'forge.end.1': 'Sabés usar tus armas. Abajo te espera la boca de la mina.',
+    'forge.end.1': 'La cisterna quedó atrás. Más abajo arde la catedral de hornos.',
     'forge.end.2': 'Lo demás todavía se está forjando.',
     'forge.hud.time': 'Tiempo',
     'forge.hud.health': 'Salud',
@@ -44,7 +48,20 @@ export const FORGE_WORDS = {
     'forge.weapon.scattergun': 'escopeta',
     'forge.weapon.double': 'la doble',
     'forge.weapon.rotary': 'rotativa',
+    'forge.weapon.launcher': 'lanzador',
     'forge.hot': 'caliente',
+    'forge.hud.breath': 'Aliento',
+    'forge.hud.ardor': 'Ardor',
+    'forge.hud.aegis': 'Égida',
+    'forge.hud.veil': 'Velo',
+    'forge.hud.suit': 'Traje',
+    'forge.power.ardor': 'Ardor: el triple de daño',
+    'forge.power.aegis': 'Égida: nada te hiere',
+    'forge.power.fist': 'Puño: el martillo, cinco veces más fuerte',
+    'forge.power.veil': 'Velo: apenas te ven',
+    'forge.power.suit': 'Traje: ni metal ni escoria; respirás bajo el agua',
+    'forge.power.soul': 'Alma: cien de salud más',
+    'forge.power.pack': 'Mochila: el doble de munición',
     'forge.use': 'E: usar',
     'forge.reloading': 'recargando…',
     'forge.down': 'Caíste: de vuelta en tres segundos',
@@ -66,11 +83,12 @@ export const FORGE_WORDS = {
     'forge.level.range': 'The range',
     'forge.level.pithead': 'The pithead',
     'forge.level.workshops': 'The workshops',
+    'forge.level.cistern': 'The cistern',
     'forge.who.foreman': 'The forewoman',
     'forge.open.1': 'The founders left long ago. Their machines still keep the forge, and something woke in its first furnace.',
     'forge.open.2':
       'Begin at the pithead: the shaft’s cage is the way down. The weapons can be tried in the range, from the title.',
-    'forge.end.1': 'You know your arms. Below, the mouth of the mine waits.',
+    'forge.end.1': 'The cistern is behind you. Further down, the cathedral of furnaces burns.',
     'forge.end.2': 'The rest is still being forged.',
     'forge.hud.time': 'Time',
     'forge.hud.health': 'Health',
@@ -83,7 +101,20 @@ export const FORGE_WORDS = {
     'forge.weapon.scattergun': 'scattergun',
     'forge.weapon.double': 'the double',
     'forge.weapon.rotary': 'the rotary',
+    'forge.weapon.launcher': 'launcher',
     'forge.hot': 'hot',
+    'forge.hud.breath': 'Breath',
+    'forge.hud.ardor': 'Ardor',
+    'forge.hud.aegis': 'Aegis',
+    'forge.hud.veil': 'Veil',
+    'forge.hud.suit': 'Suit',
+    'forge.power.ardor': 'ardor: three times the damage',
+    'forge.power.aegis': 'aegis: nothing hurts you',
+    'forge.power.fist': 'fist: the hammer five times as strong',
+    'forge.power.veil': 'veil: they barely see you',
+    'forge.power.suit': 'suit: no metal, no slag; you breathe under water',
+    'forge.power.soul': 'soul: a hundred more health',
+    'forge.power.pack': 'pack: twice the ammunition',
     'forge.use': 'E: use',
     'forge.reloading': 'reloading…',
     'forge.down': 'down: back in three seconds',
@@ -121,6 +152,10 @@ export const forgeHud: Hud = ({ world, hero, say, language }) => {
     : '';
   // (S5) A weapon hot, said: it fires no more until it has cooled.
   const hot = l.hot?.includes(l.held) ? ` · ${say('forge.hot')}` : '';
+  // (S6) Its breath under water, as it runs out; each power it has, and how long it has left.
+  const breath = hero.character?.breath;
+  const powers = powersOf(hero);
+  const timed = (['ardor', 'aegis', 'veil', 'suit'] as const).filter((k) => has(world, hero, k));
   return [
     { label: say('forge.hud.time'), value: timeIn(language, seconds) },
     { label: say('forge.hud.health'), value: String(Math.ceil(hero.health?.points ?? 0)) },
@@ -128,6 +163,11 @@ export const forgeHud: Hud = ({ world, hero, say, language }) => {
     ...(gun ? [{ label: say('forge.hud.weapon'), value: `${say(`forge.weapon.${l.held}`)}${ammo}${hot}` }] : []),
     ...(keys ? [{ label: say('forge.hud.keys'), value: keys }] : []),
     ...(h.struck > 0 ? [{ label: say('forge.hud.struck'), value: String(h.struck) }] : []),
+    ...(breath !== undefined ? [{ label: say('forge.hud.breath'), value: `${Math.ceil(breath)} s` }] : []),
+    ...timed.map((k) => ({
+      label: say(`forge.hud.${k}`),
+      value: `${Math.ceil(((powers!.until[k] ?? 0) - world.tick) * STEP)} s`,
+    })),
   ];
 };
 
@@ -148,6 +188,14 @@ const LOOKS: Readonly<Record<string, Tool>> = {
   },
   double: { size: [0.08, 0.2, 1.02], color: 0x2f3439, grips: [0.21, 0.54], lift: 0, sweep: null, model: 'forge.double_view' },
   rotary: { size: [0.14, 0.23, 0.9], color: 0x2f3439, grips: [0.15, 0.45], lift: -4, sweep: null, model: 'forge.rotary_view' },
+  launcher: {
+    size: [0.14, 0.22, 0.95],
+    color: 0x5a5f63,
+    grips: [0.355, 0.655],
+    lift: 2,
+    sweep: null,
+    model: 'forge.launcher_view',
+  },
 };
 
 /** (S5) How far each rotary's barrels have turned, and at which step (the view's: what it drew last). */
@@ -199,6 +247,11 @@ export function forgeTool(world: World, e: Entity): Tool | null {
     r.tick = world.tick;
     rolled.set(e, r);
     parts.barrels = { roll: r.roll };
+  } else if (l.held === 'launcher') {
+    // (S6) Its rocket's nose at the mouth: gone back into the tube as it fires, and forward again as the next is loaded;
+    // none left, none seen.
+    const loading = left > 0 ? left / (gun.fire.every || 1) : 0;
+    parts.rocket = { along: (l.ammo.rockets ?? 0) > 0 ? -0.16 * Math.min(1, loading * 1.4) : -0.3 };
   }
   return {
     ...look,
@@ -210,7 +263,8 @@ export function forgeTool(world: World, e: Entity): Tool | null {
 
 /**
  * HOW ITS WEAPONS FEEL (the view's `Feel`): the hammer's blow a whoosh, its slam a thump; the riveter's rivet a crack
- * (its burst, three); the scattergun's blast a boom with a hard kick, its slug a ring.
+ * (its burst, three); the scattergun's blast a boom with a hard kick, its slug a ring; (S5) the double's two barrels a
+ * bigger boom, the rotary's stream cracks; (S6) the launcher's rocket a roar, its grenade a thump.
  */
 export const FORGE_FEEL: Feel = Object.freeze({
   weapons: Object.freeze({
@@ -220,8 +274,20 @@ export const FORGE_FEEL: Feel = Object.freeze({
     'riveter:alt': { flash: 0.14, kick: 1.4, heard: 30, sound: 'tick' as const },
     scattergun: { flash: 0.36, kick: 6.5, heard: 45, sound: 'boom' as const },
     'scattergun:alt': { flash: 0.24, kick: 5, heard: 50, sound: 'ring' as const },
+    // (S6, found while giving the launcher its own: the double and the rotary had none since S5, and fired as a whoosh with
+    // no flash and no kick.)
+    double: { flash: 0.44, kick: 8, heard: 50, sound: 'boom' as const },
+    'double:alt': { flash: 0.32, kick: 5.5, heard: 45, sound: 'boom' as const },
+    rotary: { flash: 0.14, kick: 0.5, heard: 40, sound: 'crack' as const },
+    launcher: { flash: 0.4, kick: 5, heard: 50, sound: 'roar' as const },
+    'launcher:alt': { flash: 0.2, kick: 2, heard: 30, sound: 'thump' as const },
   }),
-  projectiles: Object.freeze({}),
+  // (S6) The rocket's trail and hiss, the blast its own; the grenade's blast; the spitter's glob, trailing.
+  projectiles: Object.freeze({
+    launcher: { trail: true as const, hiss: true as const, blasts: true as const },
+    'launcher:alt': { blasts: true as const },
+    spitter_glob: { trail: true as const },
+  }),
 });
 
 /** So many beats of silence. */
@@ -283,5 +349,5 @@ export const FORGE: Game = {
     { action: LAST, keys: ['KeyQ'], pad: 3 },
     ...Object.keys(FORGE_ARMORY).map((_, k) => ({ action: `arms.slot${k + 1}`, keys: [`Digit${k + 1}`] })),
   ],
-  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary, mountMachinery, mountButtons],
+  pieces: [mountStructures, mountMarks, mountForgeFeel, mountBestiary, mountMachinery, mountButtons, mountWater, mountPowers],
 };

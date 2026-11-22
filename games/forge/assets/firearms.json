@@ -1,4 +1,12 @@
 {
+  "projectiles": {
+    "grenade": {
+      "triangles": 936
+    },
+    "rocket": {
+      "triangles": 608
+    }
+  },
   "weapons": {
     "double": {
       "parts": [
@@ -23,6 +31,17 @@
         0.95
       ],
       "triangles": 3456
+    },
+    "launcher": {
+      "parts": [
+        "rocket"
+      ],
+      "size": [
+        0.14,
+        0.22,
+        0.95
+      ],
+      "triangles": 6168
     },
     "riveter": {
       "parts": [

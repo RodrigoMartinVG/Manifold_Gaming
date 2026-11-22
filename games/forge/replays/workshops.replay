@@ -1,5 +1,5 @@
 # Manifold replay 50
-rules architect 1 arms 1 character 1 forge 3 shell 1
+rules architect 1 arms 1 character 1 forge 4 shell 1
 # Los talleres: the bay, the press line and its lever, the bridges, the niche, the boilers and the rotary, their lever, the foundry and the red key, the office, its cage.
 # A reference replay (decision 0025): playing it must end with the hash on its last line.
 # Recorded by games/forge/src/references/forge.test.ts;

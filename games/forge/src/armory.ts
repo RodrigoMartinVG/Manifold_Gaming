@@ -18,7 +18,12 @@ import type { Armory } from '@manifold/arms';
  *     second held; its alternate spins it without firing, ready); it heats, and some four seconds' pouring makes it hot
  *     until it has cooled a while (two seconds and a half).
  *
- * Rivets and shells are its ammunition here; rockets and cells come with the launcher and the arc (S6, S7).
+ *   - (S6) **the launcher** (el lanzador): a rocket of 40 that blows where it strikes (100 at its middle, less to 3.5 m;
+ *     at one's own feet, a jump that costs half its share: the forge's filter), at 20 m/s, under once a second; its
+ *     alternate a grenade, lobbed, that bounces off what does not live and bursts at once on what does, or at its fuse,
+ *     two seconds on. Both spend a rocket from what is carried (no magazine).
+ *
+ * Rivets, shells and rockets are its ammunition here; cells come with the arc (S7).
  */
 export const FORGE_ARMORY: Armory = {
   hammer: {
@@ -56,10 +61,38 @@ export const FORGE_ARMORY: Armory = {
     heat: { per: 1, cool: 0.12, most: 30, back: 12 },
     fire: { kind: 'hitscan', damage: 7, reach: 60, spread: 3, every: 4 },
   },
+  launcher: {
+    ammo: 'rockets',
+    raise: 22,
+    fire: {
+      kind: 'projectile',
+      damage: 40,
+      speed: 20,
+      radius: 0.12,
+      life: 180,
+      look: { color: 0xffb060, size: 0.2, model: 'forge.rocket' },
+      blast: { radius: 3.5, strength: 900, damage: 100 },
+      every: 50,
+    },
+    alt: {
+      kind: 'projectile',
+      damage: 0,
+      speed: 10,
+      radius: 0.1,
+      life: 120,
+      gravity: true,
+      lift: 3,
+      bounce: { normal: 0.45, along: 0.7 },
+      fuse: true,
+      look: { color: 0x5a6a3a, size: 0.2, model: 'forge.grenade' },
+      blast: { radius: 3.5, strength: 900, damage: 100 },
+      every: 40,
+    },
+  },
 };
 
 /** The ammunition's kinds, by an `ammo` zone's `kind` (1 rivets, 2 shells…), and the most of each one carries. */
 export const AMMO_KINDS = ['rivets', 'shells', 'rockets', 'cells'] as const;
 export const AMMO_MOST: Readonly<Record<string, number>> = { rivets: 200, shells: 50, rockets: 30, cells: 200 };
 /** What a weapon taken brings of its ammunition. */
-export const AMMO_GIVEN: Readonly<Record<string, number>> = { riveter: 24, scattergun: 8, double: 6, rotary: 60 };
+export const AMMO_GIVEN: Readonly<Record<string, number>> = { riveter: 24, scattergun: 8, double: 6, rotary: 60, launcher: 5 };

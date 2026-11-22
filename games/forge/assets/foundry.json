@@ -57,6 +57,9 @@
     "drone": {
       "triangles": 752
     },
+    "nest": {
+      "triangles": 488
+    },
     "press": {
       "half": [
         1.2,
@@ -64,6 +67,9 @@
         1.2
       ],
       "triangles": 520
+    },
+    "spitter": {
+      "triangles": 540
     },
     "turret": {
       "triangles": 900

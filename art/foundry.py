@@ -13,6 +13,9 @@ triangles, in its own frame):
   middle; **the crate:** planks with their gaps, a brace across each side, iron at its corners. Each centered on its
   origin, as its body's box is (`BARREL.half`, `CRATE.half` in `breakables.ts`).
 
+- (S5) **the turret**, **the drone**, **a press's head**; (S6) **the spitter** (its neck, its jaw and its sac moving
+  parts) and **the nest** (its mouth that opens).
+
 Every piece built from boxes, lumps and tubes in a bmesh, by numbers (no randomness, no modifier): the same file on every
 run.
 """
@@ -454,8 +457,87 @@ def press():
     return obj
 
 
+# ---------------------------------------------------------------- (S6) the spitter and the nest
+
+
+def spitter():
+    """
+    (S6) The spitter, a thing of the slag that keeps its distance (its lumps of one subdivision: a level has eight, and no
+    far look): its root on the ground under its middle, looking at −Z.
+    A slug's body of cooled slag that glides (no legs), its crust in plates cracked with the fire in them; `spitter_neck`
+    (its origin at the neck's foot) rears up from the front of it, a torso and a head with four burning eyes, and in the
+    head `spitter_jaw` (its origin at its hinge), which drops open as it spits; `spitter_sac` (its origin at its middle),
+    a swollen sac of molten slag on its back, which the view swells as it rears back and empties as it spits.
+    """
+    root = new_object("spitter")
+    bm = bmesh.new()
+    add_lump(bm, (0, 0.24, 0.05), (0.42, 0.24, 0.62), SLAG, rough=0.1, subdivisions=1)
+    add_lump(bm, (0, 0.16, 0.66), (0.26, 0.15, 0.3), SLAG, rough=0.12, phase=1.3, subdivisions=1)
+    for k, (x, z) in enumerate(((-0.22, -0.2), (0.24, -0.05), (-0.2, 0.3), (0.2, 0.36), (0.0, 0.1))):
+        add_lump(bm, (x, 0.42, z), (0.16, 0.06, 0.18), CRUST, rough=0.15, phase=k, subdivisions=1)
+    for k, (x, z, turn) in enumerate(((-0.1, -0.1, 20), (0.15, 0.2, -30), (-0.05, 0.45, 70), (0.3, -0.15, 50))):
+        add_box(bm, (x, 0.46, z), (0.01, 0.012, 0.14), EMBER, turn=(0, turn, 0))
+    # The slick it leaves, glowing at its rim.
+    add_lump(bm, (0, 0.02, 0.1), (0.46, 0.03, 0.7), EMBER, rough=0.06, phase=2.1, subdivisions=1)
+    finish(root, bm)
+    neck = new_object("spitter_neck", root, (0, 0.4, -0.3))
+    bm = bmesh.new()
+    add_lump(bm, (0, 0.28, -0.08), (0.26, 0.32, 0.22), SLAG, rough=0.1, phase=0.7, subdivisions=1)
+    add_lump(bm, (0, 0.3, 0.02), (0.22, 0.26, 0.16), CRUST, rough=0.14, phase=1.9, subdivisions=1)
+    add_lump(bm, (0, 0.66, -0.2), (0.21, 0.16, 0.2), SLAG, rough=0.12, phase=2.7, subdivisions=1)
+    add_lump(bm, (0, 0.76, -0.14), (0.17, 0.08, 0.14), CRUST, rough=0.16, phase=3.3, subdivisions=1)
+    for x, y in ((-0.08, 0.7), (0.08, 0.7), (-0.13, 0.65), (0.13, 0.65)):
+        add_lump(bm, (x, y, -0.37), (0.028, 0.024, 0.02), EMBER, subdivisions=1, rough=0.0)
+    add_box(bm, (0, 0.54, -0.35), (0.12, 0.012, 0.02), EMBER)
+    finish(neck, bm)
+    jaw = new_object("spitter_jaw", neck, (0, 0.56, -0.1))
+    bm = bmesh.new()
+    add_lump(bm, (0, -0.04, -0.14), (0.17, 0.06, 0.16), CRUST, rough=0.12, phase=4.1, subdivisions=1)
+    for x in (-0.1, -0.035, 0.035, 0.1):
+        add_tube(bm, (x, -0.0, -0.26), (x, 0.06, -0.27), 0.015, CLAW, radius_b=0.002, sides=5)
+    finish(jaw, bm)
+    sac = new_object("spitter_sac", root, (0, 0.62, 0.3))
+    bm = bmesh.new()
+    add_lump(bm, (0, 0, 0), (0.24, 0.2, 0.26), EMBER, rough=0.08, phase=5.0, subdivisions=1)
+    for k, turn in enumerate((0, 60, 120)):
+        add_box(bm, (0, 0.0, 0), (0.25, 0.012, 0.012), CRUST, turn=(0, turn, 20))
+    add_lump(bm, (0, -0.12, 0.05), (0.18, 0.06, 0.2), CRUST, rough=0.15, phase=5.6, subdivisions=1)
+    finish(sac, bm)
+    return root
+
+
+def nest():
+    """
+    (S6) The nest: the slag grown on a wall, its root at its middle, the wall behind it (+Z), looking out (−Z). A heap of
+    crusted lumps spread flat against the wall, its pods glowing among them, veins of fire across it; `nest_mouth` (its
+    origin at its middle), a ring of lips round a burning throat, which the view opens as a crawler comes out of it.
+    """
+    root = new_object("nest")
+    bm = bmesh.new()
+    add_lump(bm, (0, 0, 0.12), (0.7, 0.6, 0.2), SLAG, rough=0.1, subdivisions=1)
+    for k in range(7):
+        a = k * 2 * math.pi / 7
+        add_lump(bm, (0.5 * math.cos(a), 0.42 * math.sin(a), 0.02), (0.22, 0.2, 0.16), CRUST, rough=0.16, phase=k * 0.9, subdivisions=1)
+    for k in range(5):
+        a = 0.6 + k * 2 * math.pi / 5
+        add_lump(bm, (0.36 * math.cos(a), 0.3 * math.sin(a), -0.12), (0.08, 0.08, 0.07), EMBER, subdivisions=1, rough=0.05, phase=k)
+    for k, turn in enumerate((10, 55, 100, 145)):
+        add_box(bm, (0, 0, -0.06), (0.62, 0.014, 0.012), EMBER, turn=(0, 0, turn))
+    finish(root, bm)
+    mouth = new_object("nest_mouth", root, (0, 0, -0.16))
+    bm = bmesh.new()
+    for k in range(8):
+        a = k * 2 * math.pi / 8
+        add_lump(bm, (0.17 * math.cos(a), 0.17 * math.sin(a), 0), (0.08, 0.08, 0.06), CRUST, rough=0.12, phase=k * 1.1, subdivisions=1)
+    add_lump(bm, (0, 0, 0.03), (0.13, 0.13, 0.04), EMBER, subdivisions=1, rough=0.0)
+    finish(mouth, bm)
+    return root
+
+
 objects = {}
 crawler_rig, objects["crawler"], CRAWLER = crawler()
+objects["spitter"] = spitter()
+objects["nest"] = nest()
 objects["press"] = press()
 objects["turret"] = turret()
 objects["drone"] = drone()
@@ -481,6 +563,8 @@ data = {
         "turret": {"triangles": triangles(objects["turret"])},
         "drone": {"triangles": triangles(objects["drone"])},
         "press": {"half": [1.2, 0.3, 1.2], "triangles": triangles(objects["press"])},
+        "spitter": {"triangles": triangles(objects["spitter"])},
+        "nest": {"triangles": triangles(objects["nest"])},
     },
 }
 with open(os.path.join(os.path.dirname(OUT), "foundry.json"), "w") as f:
