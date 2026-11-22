@@ -298,4 +298,177 @@ describe('the forge’s levels, played to their way out', () => {
       f.world().dispose();
     },
   );
+
+  test(
+    'la cisterna: the gallery and the suit, under the water to the sunk room, the alcove, the ledge and the pump house, its pump, the ring, the aqueduct, the vaults and the launcher, the cache, the second pump, the floor, the sluice and the crypt, the red key, the niche, the red door, the cage',
+    { timeout: 900_000 },
+    async () => {
+      const f = levelOf(3);
+      f.wait(20);
+      // The corridor onto the gallery: the scattergun, its shells, the suit.
+      f.toward(0, 40, 0.5);
+      f.toward(-1, 34, 0.4);
+      f.toward(1, 33, 0.4);
+      f.toward(1, 34.8, 0.4);
+      f.toward(-14, 34.8, 0.4);
+      f.toward(-14, 33, 0.4);
+      expect(f.l().owned).toContain('scattergun');
+      // Into the water: to the south-west corner, under, through the way to the room, its platform.
+      f.toward(-14, 29, 0.4, {}, 200);
+      f.swim(-20, 24, { near: 0.8 });
+      f.swim(-30, 24, { dive: true, near: 0.8 });
+      f.swim(-34, 24, { near: 0.8 });
+      f.swim(-36.5, 24, { out: true });
+      f.toward(-37, 22, 0.3, {}, 200);
+      f.toward(-37, 26.5, 0.3, {}, 300);
+      expect(f.h().secrets).toBe(1);
+      // Back under the way to the hall, across it to the north alcove (hopped into: its pack and rivets).
+      f.toward(-34, 24, 0.5, {}, 200);
+      f.swim(-33, 24, { near: 0.8, most: 200 });
+      f.swim(-21, 24, { dive: true, near: 0.8, most: 600 });
+      f.swim(-16, 13, { near: 1 });
+      f.swim(-16, 2, { near: 1 });
+      f.swim(-6, -2, { near: 1 });
+      f.swim(-6, -16, { near: 1 });
+      f.swim(-2, -19.5, { near: 0.8 });
+      f.swim(-2, -23.2, { out: true });
+      f.toward(-2.8, -23.6, 0.3, {}, 200);
+      f.toward(-1, -23.6, 0.3, {}, 200);
+      // Back into the water, east to the ledge, hopped onto; the pump house's door.
+      f.toward(-2, -21.5, 0.4, {}, 200);
+      f.swim(-2, -16, { near: 1 });
+      f.swim(16, -2, { near: 1 });
+      f.swim(19.5, 1, { out: true });
+      f.fight();
+      f.go(20, 6.5, 0.4);
+      f.fight();
+      f.go(25, 6.5, 0.4);
+      f.fight();
+      f.finish();
+      f.go(28, 8, 0.4);
+      f.fight();
+      f.go(30, 10, 0.4);
+      expect(f.l().owned).toContain('double');
+      f.go(31.9, 6, 0.3);
+      f.use(60);
+      // Down its stairs to the low corridor, onto the ring (out of the water now).
+      f.go(28, 1, 0.4);
+      f.go(28, -9, 0.4);
+      f.fight();
+      f.go(24, -10, 0.4);
+      f.fight();
+      f.go(20, -10, 0.4);
+      f.go(20, -20, 0.4);
+      f.fight();
+      f.finish();
+      // West along the ring's north side, over the sluice's slab; south along the west side to the aqueduct.
+      f.go(4, -20, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-12, -20, 0.4);
+      f.go(-20, -20, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-20, 0, 0.4);
+      f.fight();
+      f.go(-25, 0, 0.4);
+      f.go(-40, 0, 0.4);
+      f.fight();
+      f.go(-46, 0, 0.4);
+      f.go(-51, 0, 0.4);
+      f.fight();
+      f.finish();
+      // The launcher; those who come when it is taken.
+      f.go(-56, 0, 0.4);
+      f.go(-58, 0, 0.3);
+      expect(f.l().owned).toContain('launcher');
+      f.wait(40);
+      f.fight();
+      f.finish();
+      f.fight();
+      f.finish();
+      // The cracked wall: a rocket at it from six metres; its cache.
+      f.go(-58, 8, 0.4);
+      f.wait(10, { 'arms.slot6': true });
+      f.wait(25);
+      f.fireAt(() => [-58, 6.25, 14.2], 1);
+      f.wait(30);
+      f.go(-58, 13, 0.4);
+      f.go(-58, 16, 0.3);
+      f.go(-59, 16.6, 0.3);
+      f.go(-57, 16.6, 0.3);
+      // The second pump.
+      f.go(-58, 10, 0.4);
+      f.go(-63.6, 6, 0.3);
+      f.use(60);
+      // Back down the stairs, through the aqueduct, round the ring, down its north-west ramp to the hall's floor.
+      f.go(-56, 0, 0.4);
+      f.go(-49, 0, 0.4);
+      f.go(-44, 0, 0.4);
+      f.go(-23, 0, 0.4);
+      f.go(-20, -3, 0.4);
+      f.go(-20, -19.5, 0.4);
+      f.go(-16.5, -18.5, 0.4);
+      f.go(-16.5, -7, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-6, 12, 0.4);
+      f.fight();
+      f.finish();
+      f.go(6, -2, 0.4);
+      f.fight();
+      f.finish();
+      // The sluice: under the slab, through the gate, to the crypt.
+      f.go(-12, -14, 0.4);
+      f.go(-12, -21, 0.4);
+      f.go(-12, -30, 0.4);
+      f.go(-12, -43, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-12, -48, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-10, -56, 0.4);
+      f.fight();
+      f.finish();
+      f.go(-10, -63.5, 0.3);
+      f.fight();
+      f.finish();
+      // The crypt's cracked wall: a rocket; its niche.
+      f.go(-2, -54.5, 0.4);
+      f.wait(10, { 'arms.slot6': true });
+      f.wait(25);
+      f.fireAt(() => [4.2, 1.5, -54.5], 1);
+      f.wait(30);
+      f.go(3, -54.5, 0.4);
+      f.go(6.6, -55.5, 0.3);
+      f.go(6.6, -53.5, 0.3);
+      // Back through the sluice to the floor, up the north-east ramp to the ring, the red door, its way, the cage.
+      f.go(-1, -54.5, 0.4);
+      f.go(-12, -45, 0.4);
+      f.go(-12, -23, 0.4);
+      f.go(-12, -16, 0.4);
+      f.go(6, -5, 0.4);
+      f.go(6, -19, 0.4);
+      f.go(12, -20, 0.4);
+      f.go(12, -24, 0.4);
+      f.fight();
+      f.go(12, -38, 0.4);
+      f.fight();
+      f.go(12, -42.5, 0.3);
+      f.wait(10);
+      expect(f.h().finish).toBeGreaterThan(0);
+      expect(f.h().secrets).toBe(4);
+      expect(f.h().felled).toBeGreaterThanOrEqual(36);
+      expect(f.h().downs).toBe(0);
+      await expect(
+        referenceText(
+          f.session,
+          'La cisterna: the gallery and the suit, under the water to the sunk room, the alcove, the ledge and the pump house, its pump, the ring, the aqueduct, the vaults and the launcher, the cache, the second pump, the floor, the sluice and the crypt, the red key, the niche, the red door, the cage.',
+          HERE,
+        ),
+      ).toMatchFileSnapshot('../../replays/cistern.replay');
+      f.world().dispose();
+    },
+  );
 });

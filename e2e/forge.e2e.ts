@@ -192,3 +192,49 @@ test('the forge: Play begins at La boca; the range is practice, and its button s
   await expect(page.locator('.mg-use')).toHaveText('E: usar');
   expect(list).toEqual([]);
 });
+
+/**
+ * (The forge's S6) LA CISTERNA, ITS PAGE: reached from the title once Los talleres are behind, its light worked out
+ * apart, its first frame within the floor's budget; its water drawn, and under it the screen tinted (the delver put under
+ * the surface, by the hall's south-west corner); the suit taken on the gallery: its tint on the screen's edges while it
+ * lasts (`data-powers`), its seconds on the HUD.
+ */
+test('the forge: La cisterna from the title, its first frame within budget, under its water, the suit taken', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const list = errors(page);
+  const game = page.locator('#game');
+  await page.addInitScript(() => {
+    localStorage.setItem('mg-forge-hint-seen', '1');
+    localStorage.setItem('manifold.forge.progress', JSON.stringify({ version: 1, started: true, reached: 3, best: {} }));
+  });
+  await page.goto('jugar/forja/');
+  await page.getByRole('button', { name: /^Seguir: La cisterna/ }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-level', 'cistern');
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-preparing', 'no');
+  await expect.poll(async () => Number(await game.getAttribute('data-draws')), { timeout: 30_000 }).toBeGreaterThan(10);
+  const [draws, triangles, most, mostTriangles] = await Promise.all(
+    ['data-draws', 'data-triangles', 'data-budget-draws', 'data-budget-triangles'].map(async (a) =>
+      Number(await game.getAttribute(a)),
+    ),
+  );
+  expect(draws).toBeLessThanOrEqual(most!);
+  expect(triangles).toBeLessThanOrEqual(mostTriangles!);
+  await expect(game).toHaveAttribute('data-under', 'no');
+  // Under the water by the hall's south-west corner: the screen tinted.
+  await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+-18+1.2+26');
+  await page.getByRole('button', { name: /^Seguir: La cisterna/ }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-under', 'yes', { timeout: 20_000 });
+  await expect(page.locator('.mg-under')).toBeVisible();
+  // On the suit, at the gallery's west end: its tint, its seconds.
+  await page.goto('jugar/forja/#recipe=wait+1;set+delver+transform.position+-14+6.9+33');
+  await page.getByRole('button', { name: /^Seguir: La cisterna/ }).click({ timeout: 30_000 });
+  await expect(game).toHaveAttribute('data-baked', 'yes', { timeout: 60_000 });
+  await expect(game).toHaveAttribute('data-powers', 'suit', { timeout: 20_000 });
+  await expect(page.locator('.mg-power')).toBeVisible();
+  await expect(page.locator('#game')).toContainText('Traje');
+  expect(list).toEqual([]);
+});

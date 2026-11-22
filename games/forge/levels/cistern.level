@@ -1,0 +1,246 @@
+# Manifold level 12
+# La cisterna, the cistern (the forge's S6, decision 0038): the forge's third level, its vaults half drowned. Its trick
+# is the water's level: two pumps lower it a stage each (in either order), and each stage opens ways that were under it
+# and closes others: the same halls, changed, walked again.
+#
+# Down the cage from Los talleres onto the south gallery, 6 m over the great cistern's water (its surface at 4.6). The
+# scattergun on the gallery, the suit at its west end. Into the water: swum across to the east ledge (4.9 m: a hop out)
+# under the spitters' globs, to the east pump house, its sentries and its nest, the double. Its pump lowers the water to
+# 2.6: the ring of walkways round the hall comes out of it, and the west aqueduct (its ceiling 4.6: under the water till
+# now) is dry. Along the ring and the aqueduct to the west vaults: the launcher on its pedestal, and those who come when
+# it is taken; a cracked wall; the second pump. The water down to 0.6: the hall's floor walked, its slag risen, and the
+# sluice gate at its north open (it opens drained). Through the sluice to the crypt, its nests, the red key. Back up
+# the hall's north-east ramp to the ring, the red door, the cage down.
+#
+# Four secrets: a room under the water off the hall's south-west (dived to while the water is high: its platform is out
+# of reach once it is lower), an alcove in the hall's north wall (hopped into from the high water: out of reach after),
+# a cache behind the vaults' cracked wall, a niche behind the crypt's.
+title La cisterna
+spawn 0 6.9 53.5
+facing 0 0 -1
+ambient 0.36
+sky 18
+
+structure architect.structure  0 0 0  name the_cistern
+surfaces walls brick  floor flagstone  ceil stone
+# The cage down from Los talleres, the corridor onto the gallery.
+rect cage_in  6 9  -1.5 52 1.5 55  walls grate  floor platform  ceil grate
+rect arrival  6 9.5  -3 36 3 52  walls stone
+# The south gallery over the water.
+rect gallery  6 10  -16 30 12 36  walls brick  floor flagstone  ceil stone
+block gallery_pedestal  6 6.9  -1.5 32.5 -0.5 33.5  surface stone  top metal
+# The great cistern: the hall, its six pillars; the ring of walkways at 2.6 (north, west; the east one north of the
+# ledge), the east ledge at 4.9 (a hop out of the high water); the gap at the north for the sluice, its slab over it; the ramps up from the floor to the
+# ring; the plinth at the middle (its top 2.6).
+rect hall  0 14  -22 -22 22 30  walls brick  floor flagstone  ceil stone
+block pillar_a  0 14  -12 -11 -10 -9  surface brick
+block pillar_b  0 14  10 -11 12 -9  surface brick
+block pillar_c  0 14  -12 5 -10 7  surface brick
+block pillar_d  0 14  10 5 12 7  surface brick
+block pillar_e  0 14  -12 19 -10 21  surface brick
+block pillar_f  0 14  10 19 12 21  surface brick
+block ring_w  0 2.6  -22 -18 -18 18  surface stone  top flagstone
+block ring_n_w  0 2.6  -22 -22 -15 -18  surface stone  top flagstone
+block ring_n_e  0 2.6  -9 -22 22 -18  surface stone  top flagstone
+block ring_e  0 2.6  18 -18 22 -6  surface stone  top flagstone
+block ledge_e  0 4.9  18 -6 22 26  surface stone  top flagstone
+block sluice_bridge  2.2 2.6  -15 -22 -9 -18  surface stone  top flagstone
+ramp nw_ramp  -18 -18 -15 -6  0 2.6 -z
+ramp ne_ramp  4 -18 8 -6  0 2.6 -z
+block plinth  0 2.6  -2 2 2 6  surface stone  top flagstone
+# An alcove in the north wall, its floor at 4.9 (a secret: hopped into from the high water).
+rect alcove_n  4.9 7.3  -4 -25 0 -22  walls brick
+# Under the water, off the hall's south-west: a way at its floor and a room with a platform (a secret).
+rect sunk_way  0 3  -32 22 -22 26  walls stone
+rect sunk_room  0 6.5  -40 18 -32 30  walls stone  floor flagstone  ceil stone
+block sunk_plinth  0 4.2  -39 20 -35 28  surface stone  top flagstone
+# East: the pump house off the ledge, its pump, the double's pedestal; its stairs down to the low corridor onto the ring.
+rect pa_door  5 8  22 5 24 8  walls stone
+rect pumphouse_a  5 10  24 0 34 12  walls rust  floor metal  ceil metal
+block pump_a_box  5 7.5  32.6 3.5 34 8.5  surface rust  top metal
+block double_pedestal  5 5.9  29.5 9.5 30.5 10.5  surface metal  top grate
+stairs pa_down  2.6 5 +3  26 -8 30 0  8 +z
+rect pa_low  2.6 6  22 -12 30 -8  walls rust  floor grate  ceil metal
+# West: the aqueduct (its ceiling 4.6: under the high water; higher at its end, for its stairs), its stairs up to the vaults, the vaults, the launcher's
+# pedestal, the closet that opens when it is taken, the cache behind a cracked wall, the second pump.
+rect aqueduct  2.6 4.6  -42 -2 -22 2  walls stone  floor flagstone  ceil stone
+rect aq_end  2.6 5.4  -44 -2 -42 2  walls stone  floor flagstone  ceil stone
+stairs aq_up  2.6 5 +3  -50 -2 -44 2  8 -x
+rect vaults_w  5 11  -66 -14 -50 14  walls brick  floor flagstone  ceil stone
+block launcher_pedestal  5 5.9  -58.5 -0.5 -57.5 0.5  surface metal  top grate
+block pump_b_box  5 7.5  -66 4 -64.6 8.5  surface rust  top metal
+door closet_door  5 8  -64 -14.4 -60 -14  signal launcher_taken  seconds 1.2  surface grate
+rect closet_w  5 8  -66 -22 -58 -14.4  walls rust
+rect cache_door  5 7.5  -59 14 -57 14.4  walls stone
+rect cache_w  5 7.5  -60 14.4 -56 18  walls rust
+# North: the sluice gate (it opens drained), the sluice, the crypt, its tombs, its niche behind a cracked wall.
+door sluice_gate  0 2.2  -14 -22.4 -10 -22  signal drained  seconds 3  surface grate
+rect sluice  0 2.2  -14 -44 -10 -22.4  walls stone  floor flagstone  ceil stone
+rect crypt  0 7  -24 -66 4 -44  walls stone  floor flagstone  ceil stone  light 0.35
+block tomb_a  0 1  -20 -52 -16 -50  surface stone  top stone
+block tomb_b  0 1  -4 -52 0 -50  surface stone  top stone
+block tomb_c  0 1  -20 -60 -16 -58  surface stone  top stone
+block tomb_d  0 1  -4 -60 0 -58  surface stone  top stone
+block key_tomb  0 0.3  -12 -65 -8 -62  surface stone  top flagstone
+rect crypt_crack  0 3  4 -56 4.4 -53  walls stone
+rect crypt_niche  0 3  4.4 -57 8 -52  walls rust
+# The red door off the ring's north-east, its way north, the cage down.
+door exit_door  2.6 5.6  10 -22.4 14 -22  signal key_red  seconds 1.5  surface door
+rect exit_way  2.6 6  10 -40 14 -22.4  walls rust  floor grate  ceil metal
+rect cage_out  2.6 6.5  9 -45 15 -40  walls grate  floor platform  ceil grate
+end
+
+# The water: the whole cistern under 4.6, falling 4 m in two stages, a stage for each pump turned on (`cistern` counts
+# them), five seconds a stage.
+sensor water  -10 2.3 -13  40 2.3 55  density 1000  drop 4  stages 2  seconds 5  name cistern
+sensor area  31.9 6 6  0.9 1 0.9  name pump_a
+sensor area  -63.9 6 6  0.9 1 0.9  name pump_b
+signal never
+signal pump_a_used  used pump_a
+signal pump_b_used  used pump_b
+signal pump_a_on  latch pump_a_used never
+signal pump_b_on  latch pump_b_used never
+signal cistern  count pump_a_on pump_b_on
+signal drained  all pump_a_on pump_b_on
+
+# The launcher taken (whoever stands at its pedestal): the closet opens.
+sensor area  -58 6 0  1.2 1 1.2  name launcher_spot
+signal launcher_at  zone launcher_spot
+signal launcher_taken  latch launcher_at never
+
+# The red key on its tomb at the crypt's north end (taken, the red door opens).
+signal key_red
+sensor key  -10 1.3 -63.5  0.6 0.8 0.6  color 1
+
+# The cracked walls: the vaults' cache, the crypt's niche.
+sensor cracked  -58 6.25 14.2  1 1.25 0.2
+sensor cracked  4.2 1.5 -54.5  0.2 1.5 1.5
+
+# The weapons: the scattergun on the gallery, the double in the pump house, the launcher in the vaults.
+sensor weapon  -1 7.4 33  1.2 0.7 1.2  kind 3
+sensor ammo  1 6.8 33  0.5 0.8 0.5  kind 2 amount 8
+sensor weapon  30 6.4 10  1.2 0.7 1.2  kind 4
+sensor weapon  -58 6.4 0  1.2 0.7 1.2  kind 6
+sensor ammo  -56 5.8 -2  0.5 0.8 0.5  kind 3 amount 5
+
+# The relics: the suit at the gallery's west end (on the way: its breath under water).
+sensor power  -14 7 33  0.6 0.8 0.6  kind 5
+
+# Secrets: the room under the water (the soul), the north alcove (the pack), the vaults' cache (ardor), the crypt's niche.
+sensor secret  -37 5 24  1.5 0.8 3
+sensor power  -37 5 22  0.6 0.8 0.6  kind 6
+sensor armor  -37 5 26.5  0.6 0.8 0.6  amount 50
+sensor secret  -2 6 -23.5  1.5 1 1.2
+sensor power  -2.8 5.8 -23.6  0.6 0.8 0.6  kind 7
+sensor ammo  -1 5.8 -23.6  0.5 0.8 0.5  kind 1 amount 50
+sensor secret  -58 6 16.2  1.6 1 1.4
+sensor power  -59 5.8 16.6  0.6 0.8 0.6  kind 1
+sensor ammo  -57 5.8 16.6  0.5 0.8 0.5  kind 3 amount 5
+sensor secret  6.2 1 -54.5  1.5 1 2
+sensor health  6.6 0.8 -55.5  0.5 0.8 0.5  amount 25
+sensor ammo  6.6 0.8 -53.5  0.5 0.8 0.5  kind 3 amount 5
+
+# What is about: shells and health in the pump house, rivets on the ring, shells and armor on the plinth, rivets in the
+# aqueduct, health in the vaults, rockets and health on the hall's floor, rockets in the crypt (and by its cracked wall).
+sensor ammo  27 5.8 10  0.5 0.8 0.5  kind 2 amount 8
+sensor health  26 5.8 2  0.5 0.8 0.5  amount 25
+sensor ammo  14 3.4 -20  0.5 0.8 0.5  kind 1 amount 30
+sensor health  -20 3.4 -10  0.5 0.8 0.5  amount 25
+sensor armor  -1 3.4 4  0.6 0.8 0.6  amount 50
+sensor ammo  1 3.4 4  0.5 0.8 0.5  kind 2 amount 8
+sensor ammo  -33 3.4 0  0.5 0.8 0.5  kind 1 amount 30
+sensor health  -54 5.8 10  0.5 0.8 0.5  amount 25
+sensor health  -54 5.8 -10  0.5 0.8 0.5  amount 25
+sensor ammo  -6 0.8 12  0.5 0.8 0.5  kind 3 amount 5
+sensor health  6 0.8 -2  0.5 0.8 0.5  amount 25
+sensor ammo  -12 0.8 -46  0.5 0.8 0.5  kind 3 amount 5
+# (Rockets by the crypt's cracked wall: what opens it, where it is.)
+sensor ammo  -2 0.8 -54.5  0.5 0.8 0.5  kind 3 amount 5
+sensor health  -2 0.8 -46  0.5 0.8 0.5  amount 25
+
+# Crates afloat on the high water, and among the hall's pillars.
+sensor crate  -6 4.4 18  0.3 0.3 0.3  loot 2 amount 8
+sensor crate  6 4.4 24  0.3 0.3 0.3  loot 0 amount 0
+sensor crate  -14 4.4 10  0.3 0.3 0.3  loot 3 amount 25
+sensor barrel  -63 5.45 -11  0.3 0.3 0.3
+sensor barrel  -63 5.45 11  0.3 0.3 0.3
+
+# Its monsters. The east ledge's spitters, over the water; the pump house's sentries and its nest.
+sensor spitter  20 5.75 18  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+sensor spitter  20 5.75 10  0.3 0.3 0.3  rotate y 90  deaf 0  skill 2
+sensor sentry  28 5.9 6  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+sensor sentry  32 5.9 1.5  0.3 0.3 0.3  rotate y 90  deaf 0  skill 2
+sensor nest  28 6.6 0.6  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor turret  21.6 8.5 12  0.3 0.3 0.3  rotate y 90  deaf 0  skill 3
+# The ring: two walkers that waited under the water on its north side.
+sensor walker  4 3.5 -20  0.3 0.3 0.3  count 1  deaf 1  skill 1
+sensor walker  -18 3.5 -20  0.3 0.3 0.3  rotate y -90  count 1  deaf 1  skill 2
+# The aqueduct: a pack, and a spitter at its stairs' top.
+sensor crawler  -36 3.2 0  0.3 0.3 0.3  rotate y -90  count 3  deaf 1  skill 1
+sensor spitter  -49 5.75 0  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+# The vaults: two spitters, the nest on the west wall; the closet's walkers and pack.
+sensor spitter  -63 5.75 9  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor spitter  -63 5.75 -7  0.3 0.3 0.3  rotate y -90  deaf 0  skill 2
+sensor nest  -65.4 6.6 -2  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor walker  -62 5.9 -18  0.3 0.3 0.3  count 2  deaf 1  skill 1
+sensor crawler  -62 5.6 -20.5  0.3 0.3 0.3  count 3  deaf 1  skill 2
+# The hall's floor: walkers that waited under the water; a spitter on the ledge's north end.
+sensor walker  -6 0.9 -12  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1
+sensor walker  6 0.9 14  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1
+sensor walker  -6 0.9 22  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 2
+sensor spitter  20 5.75 -4  0.3 0.3 0.3  rotate y 90  deaf 0  skill 1
+# The crypt: its nests on its walls, its walkers, its spitters, a pack by the key.
+sensor nest  -23.4 2 -56  0.3 0.3 0.3  rotate y -90  deaf 0  skill 1
+sensor nest  3.4 2 -61  0.3 0.3 0.3  rotate y 90  deaf 0  skill 2
+sensor walker  -14 0.9 -50  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1
+sensor walker  -6 0.9 -56  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 1
+sensor walker  -18 0.9 -62  0.3 0.3 0.3  rotate y 180  count 1  deaf 1  skill 2
+sensor spitter  -2 0.75 -64  0.3 0.3 0.3  rotate y 180  deaf 0  skill 1
+sensor spitter  -21 0.75 -46  0.3 0.3 0.3  rotate y 180  deaf 0  skill 2
+sensor crawler  -10 0.6 -60  0.3 0.3 0.3  rotate y 180  count 3  deaf 1  skill 1
+# The red door's way: two sentries waiting.
+sensor sentry  11 3.5 -32  0.3 0.3 0.3  deaf 1  skill 1
+sensor sentry  13 3.5 -36  0.3 0.3 0.3  deaf 1  skill 2
+
+# The way down: the cage.
+sensor goal  12 3.6 -42.5  1.2 1 1.2
+
+# Where the delver comes back to.
+sensor checkpoint  0 7 40  2 1 2
+sensor checkpoint  27 6 6  2 1 2
+sensor checkpoint  26 3.6 -10  2 1 2
+sensor checkpoint  -54 6 0  2 1 2
+sensor checkpoint  -12 3.6 -2  2 1 2
+sensor checkpoint  -12 1 -46  2 1 2
+sensor checkpoint  12 3.6 -26  2 1 2
+
+# Light under the mountain: the arrival's, the gallery's, the hall's lamps on its pillars, the pump house's, its low
+# corridor's, the aqueduct's, the vaults', the crypt's, the red door's way and its cage, the secrets'.
+lamp 0 8.5 44  8 0.9
+lamp -8 9 33  10 1.1
+lamp 6 9 33  10 1.1
+lamp 0 12 12  26 1.1
+lamp 0 12 -10  26 1.1
+lamp -9.4 9 -10  18 1.7
+lamp 9.4 9 -10  18 1.7
+lamp -9.4 9 6  18 1.7
+lamp 9.4 9 6  18 1.7
+lamp -9.4 9 20  18 1.7
+lamp 9.4 9 20  18 1.7
+lamp 28 9 4  10 1.4
+lamp 28 9 10  10 1.2
+lamp 26 5.4 -10  8 1
+lamp -28 4 0  8 0.9
+lamp -38 4 0  8 0.9
+lamp -58 10 -8  14 1.4
+lamp -58 10 8  14 1.4
+lamp -62 7.5 -18  6 0.8
+lamp -10 6 -48  12 1.1
+lamp -10 6 -60  12 1.2
+lamp -12 2 -33  6 0.8
+lamp 12 5.4 -30  8 1
+lamp 12 5.8 -42.5  6 1.2
+lamp -37 6 24  6 1.1
+lamp -2 7 -23.5  4 1.2
+lamp -58 7 16.2  4 1.2
+lamp 6.2 2.6 -54.5  4 1.2

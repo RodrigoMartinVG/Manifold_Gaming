@@ -7,6 +7,7 @@ export const FORGE_LEVEL_LIST = [
   { id: 'range', recipe: 'forge.level range', name: 'forge.level.range', gold: 35 },
   { id: 'pithead', recipe: 'forge.level pithead', name: 'forge.level.pithead', gold: 125 },
   { id: 'workshops', recipe: 'forge.level workshops', name: 'forge.level.workshops', gold: 250 },
+  { id: 'cistern', recipe: 'forge.level cistern', name: 'forge.level.cistern', gold: 405 },
 ];
 
 /**
